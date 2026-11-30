@@ -1,0 +1,890 @@
+/* Kronos FUI + Obsidian brain. Real data only: data/kronos.json (built from kronos-v3 + the old site's public json)
+   and data/brain-layout.json (the real obsidian graph, 5,659 anonymous nodes / 5,871 links, laid out in 2d).
+   Nothing personal is invented. Sample data (now playing) is labeled sample. */
+(() => {
+  'use strict';
+  const Q = new URLSearchParams(location.search);
+  const SHOT = Q.get('shot') === '1';
+  /* ?rec=1: deterministic clock for video capture, the recorder calls __fuiStep(ms) instead of rAF */
+  const REC = Q.get('rec') === '1'; let recT = 0; const recBase = Date.now();
+  const NOW = () => (REC ? recT : performance.now());
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement;
+  if (SHOT) root.classList.add('shot');
+  const DPR = Math.min(2, Math.max(1, devicePixelRatio || 1)) * (Q.get('dpr') ? +Q.get('dpr') / (devicePixelRatio || 1) : 1);
+  const dpr = SHOT ? 2 : Math.min(2, devicePixelRatio || 1);
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+  const f1 = n => (Math.round(n * 10) / 10).toString();
+  const md = s => String(s || '').slice(5).replace('-', '.');
+  const lc = s => String(s == null ? '' : s).toLowerCase();
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  /* ---------- theme ---------- */
+  let COL = {};
+  function readColors() {
+    const s = getComputedStyle(root); const g = n => s.getPropertyValue(n).trim();
+    COL = { bg: g('--bg'), ink: g('--ink'), ink2: g('--ink2'), teal: g('--teal'), teal2: g('--teal2'), gold: g('--gold'), goldtxt: g('--goldtxt'), line: g('--line'), line2: g('--line2'), panel: g('--panel'), light: root.dataset.theme === 'light' };
+  }
+  function setTheme(t, save) {
+    root.dataset.theme = t;
+    if (save) { try { localStorage.setItem('kronos-fui-theme', t); } catch (e) {} }
+    document.querySelectorAll('#tog button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t ? 'true' : 'false'));
+    readColors(); drawGrid(); redrawStatic();
+  }
+  document.querySelectorAll('#tog button').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t, true)));
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
+    if (Q.get('theme')) return; try { if (localStorage.getItem('kronos-fui-theme')) return; } catch (x) {}
+    setTheme(e.matches ? 'light' : 'dark', false);
+  });
+
+  /* ---------- wireframe grid with + crosshairs ---------- */
+  const stage = $('stage'), gridC = $('grid'), gctx = gridC.getContext('2d');
+  function drawGrid() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    gridC.width = w * dpr; gridC.height = h * dpr;
+    gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gctx.clearRect(0, 0, w, h);
+    const step = 40, major = 120;
+    gctx.lineWidth = 1; gctx.strokeStyle = COL.line;
+    gctx.beginPath();
+    for (let x = 0; x <= w; x += step) { gctx.moveTo(x + .5, 0); gctx.lineTo(x + .5, h); }
+    for (let y = 0; y <= h; y += step) { gctx.moveTo(0, y + .5); gctx.lineTo(w, y + .5); }
+    gctx.stroke();
+    gctx.strokeStyle = COL.light ? '#9AA1AD' : '#4a5767'; gctx.beginPath();
+    for (let x = 0; x <= w; x += major) for (let y = 0; y <= h; y += major) {
+      gctx.moveTo(x - 4 + .5, y + .5); gctx.lineTo(x + 5 + .5, y + .5); gctx.moveTo(x + .5, y - 4 + .5); gctx.lineTo(x + .5, y + 5 + .5);
+    }
+    gctx.stroke();
+  }
+
+  /* ---------- data ---------- */
+  let K = null, B = null;
+  let targets = [], hubs = [], active = 0, activeT0 = 0;
+  const T0 = NOW();
+
+  function buildTargets() {
+    const core = {}; K.core.forEach(c => core[c.id] = c);
+    const R = K.raw, L = K.life, H = K.habit30;
+    const lobeName = ['journal', 'moments', 'media-songs-inspiration', 'agents-circle-root'];
+    const lobeCount = B.g.reduce((a, g) => { a[g]++; return a; }, [0, 0, 0, 0]);
+    // top-degree real nodes: global hub + one per lobe
+    const order = Array.from({ length: B.n }, (_, i) => i).sort((a, b) => B.deg[b] - B.deg[a]);
+    const topIn = (g, skip) => order.find(i => B.g[i] === g && i !== skip);
+    const vaultHub = order[0];
+    const lobeNode = [topIn(0, vaultHub), topIn(1, vaultHub), topIn(2, vaultHub), topIn(3, vaultHub)];
+        const rj = (k) => K.sparks[k];
+    const ring = { sleep: [-150, 1], steps: [-122, 1], training: [-92, 1], faith: [-56, 1], build: [-22, 1], medialog: [12, 1], now: [44, 1], quotes: [78, 1], terminal: [112, 1], btc: [146, 1], names: [180, 1] };
+    const rx = 440, ry = 255;
+    const pos = k => { const a = ring[k][0] * Math.PI / 180; return [Math.cos(a) * rx, Math.sin(a) * ry]; };
+    const q0 = K.quotes[0];
+    const hitsTxt = k => `${H.hits[k]}/${H.total[k]}`;
+    const pct = (a, b) => Math.round(a / b * 100) + '%';
+    const mean = a => a.reduce((s, v) => s + v, 0) / (a.length || 1);
+    const btcUp = (() => { const y = K.series.btc.ys; let u = 0; for (let i = 1; i < y.length; i++) if (y[i] >= y[i - 1]) u++; return [u, y.length - 1]; })();
+    const namesUp = (() => { const y = K.sparks.names.ys; let u = 0; for (let i = 1; i < y.length; i++) if (y[i] >= y[i - 1]) u++; return [u, y.length - 1]; })();
+    const T = [];
+    const add = o => { T.push(o); return o; };
+    add({ key: 'vault', label: 'obsidian-vault', crumb: 'OBSIDIAN BRAIN', node: vaultHub, zoom: 1.05, lobe: 1, tree: 'vault', axis: -1, series: 'life', tags: ['obsidian - vault - graph', 'journal - moments - media', 'teal - gold - italic'],
+      kv: [['NOTES', fmt(B.n)], ['LINKS', fmt(B.m)], ['HUB DEG', fmt(B.deg[vaultHub])], ['LOBES', '4']], stat: { n: fmt(B.n), l: 'notes in vault' },
+      sum: `${fmt(B.n)} notes · ${fmt(B.m)} links`, desc: `the real obsidian graph, anonymous ids. biggest hub links ${fmt(B.deg[vaultHub])} notes. four lobes: journal, moments, media, agents`,
+      ratio: { n: fmt(B.n), c: '4/4', l: 'LOBES LOADED', note: `${fmt(B.m)} links` }, kpi: `vault ${fmt(B.n)} notes` });
+    add({ key: 'life', label: 'life-score', crumb: 'LIFE SCORE', hub: [0, 0], zoom: 1.5, tree: 'kronos', treeKey: 'habits', axis: -1, series: 'life', tags: ['sleep - steps - exercise', 'faith - code - index', 'teal - gold - italic'],
+      kv: [['SCORE', L.last.toFixed(2)], ['7D AVG', L.a7.toFixed(2)], ['30D AVG', L.a30.toFixed(2)], ['THRU', md(L.through)]], stat: { n: L.last.toFixed(1), l: 'life score', gold: true },
+      sum: `${L.last.toFixed(2)} · 7d ${L.a7.toFixed(1)}`, desc: `ex 40, code 20, steps 15, faith 15, sleep 10. 60m x 6d, 6h sleep, 10k steps. through ${md(L.through)}`,
+      ratio: { n: `${H.hits.steps}/${H.total.steps}`, c: pct(H.hits.steps, H.total.steps), l: 'DAYS 10K STEPS / 30D' }, kpi: `7d ${L.a7.toFixed(1)} · 30d ${L.a30.toFixed(1)}` });
+    add({ key: 'sleep', label: 'sleep-score', crumb: 'HEALTH', hub: pos('sleep'), zoom: 1.75, core: 'sleep', tree: 'kronos', treeKey: 'habits', axis: 0, series: 'sleep', tags: ['sleep - steps - strength', 'health - apple-health - real', 'teal - gold - italic'],
+      kv: [['VALUE', core.sleep.value], ['7D AVG', `${R.sleep.avg_h_7}h`], ['SCORE', `${R.sleep.score_7}`], ['LAST', `${R.sleep.last.asleep_min}m / ${R.sleep.last.score}`], ['THRU', md(core.sleep.through)]],
+      stat: { n: `${R.sleep.avg_h_7}h`, l: '7d avg / night' }, sum: `${core.sleep.value} · ${core.sleep.status}`, desc: `${core.sleep.unit}. ${core.sleep.sub}`,
+      ratio: { n: hitsTxt('sleep'), c: pct(H.hits.sleep, H.total.sleep), l: 'NIGHTS 6H+ / 30D' }, kpi: `${core.sleep.value} · 7d ${R.sleep.avg_h_7}h` });
+    add({ key: 'steps', label: 'steps', crumb: 'HEALTH', hub: pos('steps'), zoom: 1.75, core: 'steps', tree: 'kronos', treeKey: 'habits', axis: 1, series: 'steps', tags: ['steps - walking - 10k', 'health - apple-health - real', 'teal - gold - italic'],
+      kv: [['VALUE', core.steps.value], ['7D AVG', fmt(R.steps.avg_7)], ['30D AVG', fmt(R.steps.avg_30)], ['YESTERDAY', fmt(R.steps.yesterday)], ['10K DAYS', `${R.steps.days_10k_7}/7`]],
+      stat: { n: fmt(R.steps.avg_7), l: '7d avg steps' }, sum: `${core.steps.value} · ${core.steps.status}`, desc: `${core.steps.unit}. ${core.steps.sub}`,
+      ratio: { n: hitsTxt('steps'), c: pct(H.hits.steps, H.total.steps), l: 'DAYS 10K STEPS / 30D' }, kpi: `${core.steps.value} · 7d avg` });
+    add({ key: 'training', label: 'training-load', crumb: 'HEALTH', hub: pos('training'), zoom: 1.75, core: 'training', tree: 'kronos', treeKey: 'habits', axis: 2, series: 'training', tags: ['strength - rides - workouts', 'health - apple-health - strava', 'teal - gold - italic'],
+      kv: [['VALUE', core.training.value], ['7D AVG', `${f1(R.training.avg_7)}m`], ['30D AVG', `${f1(R.training.avg_30)}m`], ['RING DAYS', `${R.training.ring_days_7}/7`], ['LAST', md(R.training.last_session)]],
+      stat: { n: `${Math.round(R.training.avg_7)}m`, l: '7d avg exercise' }, sum: `${core.training.value} · ${core.training.status}`, desc: `${core.training.unit}. ${core.training.sub}`,
+      ratio: { n: hitsTxt('exercise'), c: pct(H.hits.exercise, H.total.exercise), l: 'DAYS 60M+ EXERCISE / 30D' }, kpi: `${core.training.value}` });
+    add({ key: 'faith', label: 'faith-streak', crumb: 'HABITS', hub: pos('faith'), zoom: 1.75, core: 'faith', tree: 'kronos', treeKey: 'habits', axis: 3, series: 'life', tags: ['faith - streak - calendar', 'habits - calendar-rule - real', 'teal - gold - italic'],
+      kv: [['STREAK', core.faith.value], ['START', md(R.faith.start)], ['FULL SINCE', md(R.faith.full)], ['MISSES', String(R.faith.no.length)]],
+      stat: { n: core.faith.value, l: 'no misses', gold: true }, sum: `${core.faith.value} · ${core.faith.status}`, desc: `${core.faith.unit}. started ${md(R.faith.start)}, full since ${md(R.faith.full)}`,
+      ratio: { n: hitsTxt('faith'), c: pct(H.hits.faith, H.total.faith), l: 'DAYS HIT / 30D' }, kpi: `${core.faith.value} streak` });
+    add({ key: 'journal', label: 'journal-lobe', crumb: 'OBSIDIAN BRAIN', node: lobeNode[0], zoom: 1.35, lobe: 0, tree: 'vault', treeKey: 'journal', axis: -1, series: 'life', tags: ['journal - notes - daily', 'obsidian - lobe-0 - real', 'teal - gold - italic'],
+      kv: [['LOBE', 'journal'], ['NOTES', fmt(lobeCount[0])], ['SHARE', pct(lobeCount[0], B.n)], ['TOP DEG', fmt(B.deg[lobeNode[0]])]], stat: { n: fmt(lobeCount[0]), l: 'journal notes' },
+      sum: `${fmt(lobeCount[0])} notes · lobe 0`, desc: `journal lobe of the real vault. anonymous node id ${B.id[lobeNode[0]]}, ${fmt(B.deg[lobeNode[0]])} links`, ratio: { n: fmt(lobeCount[0]), c: pct(lobeCount[0], B.n), l: `OF ${fmt(B.n)} NOTES` }, kpi: `journal ${fmt(lobeCount[0])} notes` });
+    const CD = K.code, cdDays = Object.keys(CD.per_day).sort().slice(-7);
+    const c7 = cdDays.reduce((s, d) => s + CD.per_day[d].commits, 0), a7 = cdDays.filter(d => CD.active[d]).length, boxN = new Set(Object.values(CD.box_days).flat()).size;
+    add({ key: 'build', label: 'build-cadence', crumb: 'PROJECTS', hub: pos('build'), zoom: 1.75, tree: 'kronos', treeKey: 'habits', axis: 4, series: 'life', tags: ['build - commits - code', 'jayroddi-dev - kronos - box', 'teal - gold - italic'],
+      kv: [['COMMITS 7D', `${c7}+`], ['ACTIVE DAYS', `${a7}/7`], [`SINCE ${md(CD.since)}`, `${CD.totals.commits_floor}+`], ['BOX DAYS', String(boxN)]],
+      stat: { n: `${c7}+`, l: 'commits 7d' }, sum: `${c7}+ commits · ${a7}/7 days`, desc: `real site commits (git + github, jayroddi.dev) plus box builds in kronos-v3, v2 and fui since ${md(CD.since)}. duohabittracker not reachable`,
+      ratio: { n: `${a7}/7`, c: pct(a7, 7), l: 'DAYS WITH CODE / 7D' }, kpi: `${c7}+ commits 7d · ${a7}/7 days` });
+    add({ key: 'medialog', label: 'media-log', crumb: 'MEDIA LOG', hub: pos('medialog'), zoom: 1.75, core: 'life', tree: 'kronos', treeKey: 'log', axis: -1, series: 'log', tags: ['albums - movies - books', 'media-log - snaps - real', 'teal - gold - italic'],
+      kv: [['VALUE', core.life.value], ['LOG 7D', String(R.life.log_7)], ['LOG 30D', String(R.life.log_30)], ['SNAPS 7D', String(R.life.snaps_7)]],
+      stat: { n: String(R.life.log_7), l: 'log items 7d' }, sum: `${core.life.value} · ${core.life.status}`, desc: `${core.life.unit}. ${core.life.sub}`,
+      ratio: { n: hitsTxt('log'), c: pct(H.hits.log, H.total.log), l: 'DAYS LOGGED / 30D' }, kpi: `${core.life.value}` });
+    add({ key: 'moments', label: 'moments-lobe', crumb: 'OBSIDIAN BRAIN', node: lobeNode[1], zoom: 1.35, lobe: 1, tree: 'vault', treeKey: 'moments', axis: -1, series: 'life', tags: ['moments - notes - capture', 'obsidian - lobe-1 - real', 'teal - gold - italic'],
+      kv: [['LOBE', 'moments'], ['NOTES', fmt(lobeCount[1])], ['SHARE', pct(lobeCount[1], B.n)], ['TOP DEG', fmt(B.deg[lobeNode[1]])]], stat: { n: fmt(lobeCount[1]), l: 'moments notes' },
+      sum: `${fmt(lobeCount[1])} notes · lobe 1`, desc: `moments lobe, the biggest of the four. anonymous node id ${B.id[lobeNode[1]]}, ${fmt(B.deg[lobeNode[1]])} links`, ratio: { n: fmt(lobeCount[1]), c: pct(lobeCount[1], B.n), l: `OF ${fmt(B.n)} NOTES` }, kpi: `moments ${fmt(lobeCount[1])} notes` });
+    add({ key: 'quotes', label: 'quote-of-the-day', crumb: 'QUOTES', hub: pos('quotes'), zoom: 1.75, tree: 'kronos', treeKey: 'quote-of-the-day', axis: -1, series: 'life', tags: ['quotes - authors - daily', 'quotes-json - 61 - real', 'teal - gold - italic'],
+      kv: [['QUOTES', String(K.quotes.length)], ['AUTHORS', String(new Set(K.quotes.map(q => lc(q.author))).size)], ['TODAY', md(q0.date)], ['BY', lc(q0.author)]], stat: { n: String(K.quotes.length), l: 'real quotes' },
+      sum: `${K.quotes.length} quotes · no repeats`, desc: `today: “${q0.text.length > 70 ? q0.text.slice(0, 68) + '…' : q0.text}” — ${lc(q0.author)}`,
+      ratio: { n: `${new Set(K.quotes.map(q => lc(q.author))).size}/${K.quotes.length}`, c: '100%', l: 'UNIQUE AUTHORS' }, kpi: `${K.quotes.length} quotes · ${lc(q0.author)}` });
+    add({ key: 'terminal', label: 'terminal', crumb: 'TERMINAL', hub: pos('terminal'), zoom: 1.75, tree: 'kronos', treeKey: 'terminal', axis: -1, series: 'life' });
+    applyTerminal(byKey0(T, 'terminal'));
+    add({ key: 'now', label: 'now-playing', crumb: 'MEDIA LOG', hub: pos('now'), zoom: 1.75, tree: 'kronos', treeKey: 'music', axis: -1, series: 'log' });
+    applyNow(byKey0(T, 'now'));
+    add({ key: 'btc', label: 'btc-vs-fair', crumb: 'MARKETS', hub: pos('btc'), zoom: 1.75, core: 'btc', tree: 'kronos', treeKey: 'brain', axis: -1, series: 'btc', tags: ['btc - power-law - fair', 'markets - coinmetrics - real', 'teal - gold - italic'],
+      kv: [['VALUE', core.btc.value], ['SPOT', fmt(R.btc.spot)], ['FAIR', fmt(R.btc.fair)], ['VS FAIR', `${R.btc.spot_over_fair}x`], ['VS ATH', `${R.btc.vs_ath_pct}%`]],
+      stat: { n: `${R.btc.spot_over_fair}x`, l: 'spot / fair' }, sum: `${core.btc.value} · ${R.btc.spot_over_fair}x fair`, desc: `${core.btc.unit}. spot ${fmt(R.btc.spot)}, fair ${fmt(R.btc.fair)}`,
+      ratio: { n: `${btcUp[0]}/${btcUp[1]}`, c: pct(btcUp[0], btcUp[1]), l: `UP DAYS / ${btcUp[1]}D` }, kpi: `${core.btc.value}` });
+    add({ key: 'names', label: 'stocks vs s&p500', crumb: 'MARKETS', hub: pos('names'), zoom: 1.75, core: 'names', tree: 'kronos', treeKey: 'brain', axis: -1, series: 'btc', tags: ['stocks - spcx - tsla', 'markets - yahoo - real', 'teal - gold - italic'],
+      kv: [['VALUE', core.names.value], ['EW 21D', `${R.names_ew.ew_21}%`], ['S&P 21D', `${R.names_ew.spx_21}%`], ['GAP', `${R.names_ew.vs_spx_pp}pp`]],
+      stat: { n: `+${R.names_ew.vs_spx_pp}`, l: 'pp vs s&p' }, sum: `${core.names.value} · ${core.names.status}`, desc: `${core.names.unit.replace(/\bnames\b/g, "stocks")}. ${lc(core.names.sub)}`,
+      ratio: { n: `${namesUp[0]}/${namesUp[1]}`, c: pct(namesUp[0], namesUp[1]), l: `UP SESSIONS / ${namesUp[1]}` }, kpi: `${core.names.value}` });
+    add({ key: 'media', label: 'media-lobe', crumb: 'OBSIDIAN BRAIN', node: lobeNode[2], zoom: 1.35, lobe: 2, tree: 'vault', treeKey: 'media', axis: -1, series: 'log', tags: ['media - songs - inspiration', 'obsidian - lobe-2 - real', 'teal - gold - italic'],
+      kv: [['LOBE', 'media/songs'], ['NOTES', fmt(lobeCount[2])], ['SHARE', pct(lobeCount[2], B.n)], ['TOP DEG', fmt(B.deg[lobeNode[2]])]], stat: { n: fmt(lobeCount[2]), l: 'media notes' },
+      sum: `${fmt(lobeCount[2])} notes · lobe 2`, desc: `media, songs and inspiration lobe. anonymous node id ${B.id[lobeNode[2]]}, ${fmt(B.deg[lobeNode[2]])} links`, ratio: { n: fmt(lobeCount[2]), c: pct(lobeCount[2], B.n), l: `OF ${fmt(B.n)} NOTES` }, kpi: `media ${fmt(lobeCount[2])} notes` });
+    add({ key: 'slate', label: 'agents-lobe', crumb: 'OBSIDIAN BRAIN', node: lobeNode[3], zoom: 1.35, lobe: 3, tree: 'vault', treeKey: 'agents', axis: -1, series: 'life', tags: ['agents - circle - root', 'obsidian - lobe-3 - real', 'teal - gold - italic'],
+      kv: [['LOBE', 'agents/root'], ['NOTES', fmt(lobeCount[3])], ['SHARE', pct(lobeCount[3], B.n)], ['TOP DEG', fmt(B.deg[lobeNode[3]])]], stat: { n: fmt(lobeCount[3]), l: 'agents notes' },
+      sum: `${fmt(lobeCount[3])} notes · lobe 3`, desc: `food & drink, agents, circle and root lobe. anonymous node id ${B.id[lobeNode[3]]}, ${fmt(B.deg[lobeNode[3]])} links`, ratio: { n: fmt(lobeCount[3]), c: pct(lobeCount[3], B.n), l: `OF ${fmt(B.n)} NOTES` }, kpi: `agents ${fmt(lobeCount[3])} notes` });
+    // reorder: put the lobe targets between domains for variety
+    const byKey = k => T.find(t => t.key === k);
+    targets = ['vault', 'life', 'sleep', 'steps', 'training', 'faith', 'journal', 'build', 'medialog', 'moments', 'quotes', 'terminal', 'now', 'btc', 'names', 'media', 'slate'].map(byKey);
+    // hubs (kronos domain nodes) are the targets that have a hub position; brain targets use real node positions
+    hubs = targets.filter(t => t.hub);
+    targets.forEach((t, i) => {
+      t.i = i;
+      if (t.hub) { t.wx = t.hub[0]; t.wy = t.hub[1]; } else { t.wx = B.x[t.node]; t.wy = B.y[t.node]; }
+    });
+  }
+
+  /* ---------- spotify.json (written by scripts/sync_spotify.py, polled every 30s) ---------- */
+  const SP_URL = Q.get('spotify') || 'data/spotify.json';
+  let SP = null;
+  const mmss = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
+  function NP() {
+    if (SP && SP.is_sample === false && SP.track) {
+      const at = Date.parse(SP.updated_at) || 0, dur = SP.duration_ms || 0, base = SP.progress_ms || 0;
+      let status = String(SP.status || 'RECENT').toUpperCase(), prog = base;
+      if (!SHOT && !REC && status === 'PLAYING') {
+        const el = Date.now() - at;
+        if (el > Math.max(0, dur - base) + 15000) status = 'RECENT'; else prog = Math.min(dur, base + el);
+      } else if (!SHOT && !REC && status === 'PAUSED' && Date.now() - at > 3600000) status = 'RECENT';
+      return { real: true, status, track: SP.track, artist: SP.artist, album: SP.album, cover: SP.cover, url: SP.spotify_url, dur, prog: status === 'RECENT' ? null : prog, played_at: SP.played_at, updated: SP.updated_at };
+    }
+    const n = K.now || {};
+    return { real: false, status: 'SAMPLE', track: n.track || '', artist: n.artist || '', album: n.album || '', cover: null, url: null, dur: n.duration_ms || 0, prog: n.progress_ms || 0, played_at: null, updated: null };
+  }
+  const ago = iso => { const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000); if (!(s >= 0)) return ''; if (s < 90) return 'just now'; if (s < 5400) return `${Math.round(s / 60)}m ago`; if (s < 129600) return `${Math.round(s / 3600)}h ago`; return `${Math.round(s / 86400)}d ago`; };
+  function applyNow(T) {
+    const n = NP(), st = n.status.toLowerCase();
+    T.kv = [['TRACK', lc(n.track)], ['ARTIST', lc(n.artist)], ['STATE', st], ['LENGTH', mmss(n.dur)]];
+    T.stat = { n: st, l: 'now playing', gold: true, small: true };
+    T.sum = `${lc(n.track)} · ${st}`;
+    T.desc = n.real ? `${st} on spotify: ${lc(n.track)} by ${lc(n.artist)}${n.album ? ` from ${lc(n.album)}` : ''}. synced from the spotify api` : `sample data, not live. ${lc(n.track)} by ${lc(n.artist)}. the real helper polls spotify`;
+    T.tags = ['spotify - track - ' + (n.real ? 'live' : 'sample'), 'now-playing - ' + st, 'teal - gold - italic'];
+    T.ratio = { n: n.real ? '1/1' : '0/1', c: n.real ? 'live' : 'sample', l: n.real ? 'LIVE FEEDS · SPOTIFY' : 'LIVE FEEDS · SAMPLE' };
+    T.kpi = `now playing · ${st}`;
+  }
+  async function loadSpotify() {
+    const r = await fetch(`${SP_URL}${SP_URL.includes('?') ? '&' : '?'}_=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error('spotify.json ' + r.status);
+    return r.json();
+  }
+  async function pollSpotify() {
+    try {
+      const next = await loadSpotify();
+      const sig = x => x ? [x.status, x.track, x.updated_at, x.cover].join('|') : '';
+      if (sig(next) === sig(SP)) return;
+      SP = next; refreshNow();
+    } catch (e) { /* keep last good copy */ }
+  }
+  function refreshNow() {
+    const T = targets[active]; applyNow(byKey0(targets, 'now'));
+    setTags(T); setInspector(T); setTooltip(T); setStat(T);
+  }
+  const spEl = $('sp'); let spSig = '', spBar = null, spTime = null;
+  function setTags() {
+    const n = NP(), tSp = $('t10');
+    tSp.textContent = n.status; tSp.className = n.status === 'PLAYING' ? 'pl' : n.status === 'PAUSED' ? 'pa' : 'rc';
+    const sig = [n.status, n.track, n.cover, n.url, SP && SP.updated_at].join('|');
+    if (sig === spSig) return; spSig = sig;
+    const cover = n.cover ? `<img src="${esc(n.cover)}?v=${encodeURIComponent(n.updated || '')}" alt="" draggable="false">` : `<span class="nc">♪</span>`;
+    /* the card opens the playlist lightbox; only the small `↗ open` link goes to the current track */
+    const foot = n.prog == null
+      ? `<span class="pt">${n.played_at ? 'played ' + esc(ago(n.played_at)) : 'recent'}</span>`
+      : `<span class="pb"><i></i></span><span class="pt"></span>`;
+    spEl.innerHTML = `<span class="cv">${cover}</span><span class="si"><span class="s1">♪ ${esc(lc(n.track))}</span><span class="s2">${esc(lc(n.artist))}</span><span class="s3">${esc(lc(n.album))}</span><span class="s4">${foot}${n.url ? `<a class="go" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer" aria-label="open ${esc(n.track)} on spotify">↗ open</a>` : '<span class="go">sample</span>'}</span></span>`;
+    const goA = spEl.querySelector('a.go'); if (goA) goA.addEventListener('click', e => e.stopPropagation());
+    const im = spEl.querySelector('img'); if (im) im.addEventListener('error', () => { im.replaceWith(Object.assign(document.createElement('span'), { className: 'nc', textContent: '♪' })); });
+    spBar = spEl.querySelector('.pb i'); spTime = spEl.querySelector('.s4 .pt');
+    tickSp(true);
+  }
+  let spLast = '', spN = 0;
+  function tickSp(force) {
+    if (!spBar) return; const n = NP(); if (n.prog == null) return;
+    const txt = `${mmss(n.prog)} / ${mmss(n.dur)}`; if (!force && txt === spLast) return; spLast = txt;
+    spBar.style.width = (n.dur ? Math.min(100, n.prog / n.dur * 100) : 0).toFixed(1) + '%'; spTime.textContent = txt;
+  }
+
+  /* ---------- terminal.json (runtime, cache-busted, polled) ---------- */
+  const TERM_URL = Q.get('term') || 'data/terminal.json';
+  let TERM = [];
+  const byKey0 = (T, k) => T.find(t => t.key === k);
+  const ctParts = iso => { const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date(iso)); const g = k => (p.find(x => x.type === k) || {}).value; return { d: `${g('year')}-${g('month')}-${g('day')}`, md: `${g('month')}.${g('day')}`, hm: `${g('hour') === '24' ? '00' : g('hour')}:${g('minute')}` }; };
+  /* every terminal line renders as `MM.DD text` (america/chicago date, never a time) */
+  const termStamp = iso => ctParts(iso).md;
+  const termFull = iso => ctParts(iso).md;
+  function normTerm(arr) {
+    return (Array.isArray(arr) ? arr : []).filter(e => e && typeof e.text === 'string' && e.text.trim() && e.ts && !isNaN(new Date(e.ts))).map(e => ({ id: String(e.id || e.ts), ts: e.ts, text: e.text.trim() })).sort((a, b) => new Date(a.ts) - new Date(b.ts));
+  }
+  function applyTerminal(T) {
+    const n = TERM.length, last = TERM[n - 1];
+    T.kv = [['ENTRIES', String(n)], ['STATE', n ? 'live' : 'ready'], ['LAST', last ? termFull(last.ts) : '—'], ['FILE', 'terminal.json']];
+    T.stat = { n: String(n), l: n === 1 ? 'entry' : 'entries', gold: n > 0 };
+    T.sum = n ? `${n} ${n === 1 ? 'entry' : 'entries'} · ${termFull(last.ts)}` : 'awaiting first entry';
+    T.desc = n ? `latest ${termFull(last.ts)} ${last.text.length > 70 ? last.text.slice(0, 68) + '…' : last.text}` : 'terminal is empty and ready. each short entry lands here as `mm.dd text`';
+    T.tags = n ? ['terminal - entries - mm.dd', `terminal-json - ${n} - live`, 'teal - gold - italic'] : ['terminal - entries - mm.dd', 'terminal-json - 0 - ready', 'teal - gold - italic'];
+    T.ratio = { n: String(n), c: n ? 'live' : 'ready', l: 'ENTRIES IN TERMINAL' };
+    T.kpi = `terminal ${n} ${n === 1 ? 'entry' : 'entries'}`;
+  }
+  async function loadTerminal() {
+    const r = await fetch(`${TERM_URL}${TERM_URL.includes('?') ? '&' : '?'}_=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error('terminal.json ' + r.status);
+    return normTerm(await r.json());
+  }
+  async function pollTerminal() {
+    try {
+      const next = await loadTerminal();
+      const sig = a => a.map(e => e.id + '|' + e.text).join('~');
+      if (sig(next) === sig(TERM)) return;
+      const grew = next.length > TERM.length;
+      TERM = next; applyTerminal(byKey0(targets, 'terminal'));
+      const T = targets[active]; setTooltip(T); setInspector(T); setTags(T); setRatio(T); setLife(T); setStat(T);
+      setTerm(T, grew); if (tlb.classList.contains('on')) { const st = tlist.scrollTop; renderTlb(); tlist.scrollTop = st; }
+    } catch (e) { /* keep last good copy */ }
+  }
+
+  /* ---------- graph canvas ---------- */
+  const gc = $('graph'), ctx = gc.getContext('2d'), top = $('top');
+  let W = 0, Hh = 0, s0 = 1;
+  const cam = { x: 0, y: 0, z: 1 };
+  let camT = { x: 0, y: 0, z: 1 };
+  let pausedUntil = 0, lastPan = 0;
+  const PAN_MS = 4600;
+  function resizeGraph() {
+    W = top.clientWidth; Hh = top.clientHeight;
+    gc.width = Math.round(W * dpr); gc.height = Math.round(Hh * dpr);
+    const bw = 1250, bh = 800;
+    s0 = Math.min(W / bw, Hh / bh);
+  }
+  const anchorX = () => W * 0.38, anchorY = () => Hh * 0.56;
+  const toS = (x, y) => { const k = s0 * cam.z; return [(x - cam.x) * k + anchorX(), (y - cam.y) * k + anchorY()]; };
+  function lobeCol(g) {
+    return [COL.teal, COL.teal2, COL.ink2, COL.light ? '#9AA1AD' : '#556070'][g];
+  }
+  function drawGraph(now, t) {
+    const k = s0 * cam.z, ax = anchorX(), ay = anchorY();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, Hh);
+    const n = B.n, X = B.x, Y = B.y, G = B.g, L = B.links, D = B.deg;
+    // links, one path per lobe color
+    ctx.lineWidth = 1;
+    for (let g = 0; g < 4; g++) {
+      ctx.beginPath();
+      for (let e = 0; e < B.m; e++) {
+        const a = L[2 * e], b = L[2 * e + 1];
+        if (G[a] !== g) continue;
+        const x1 = (X[a] - cam.x) * k + ax, y1 = (Y[a] - cam.y) * k + ay, x2 = (X[b] - cam.x) * k + ax, y2 = (Y[b] - cam.y) * k + ay;
+        if ((x1 < 0 && x2 < 0) || (x1 > W && x2 > W) || (y1 < 0 && y2 < 0) || (y1 > Hh && y2 > Hh)) continue;
+        ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+      }
+      ctx.strokeStyle = lobeCol(g); ctx.globalAlpha = COL.light ? 0.2 : 0.17; ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // nodes
+    const rr = Math.min(1.8, Math.sqrt(cam.z));
+    for (let g = 0; g < 4; g++) {
+      ctx.fillStyle = lobeCol(g); ctx.globalAlpha = COL.light ? 0.78 : 0.85;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        if (G[i] !== g) continue;
+        const sx = (X[i] - cam.x) * k + ax, sy = (Y[i] - cam.y) * k + ay;
+        if (sx < -6 || sx > W + 6 || sy < -6 || sy > Hh + 6) continue;
+        const r = (0.75 + Math.min(3.4, Math.sqrt(D[i]) * 0.2)) * rr;
+        ctx.moveTo(sx + r, sy); ctx.arc(sx, sy, r, 0, 6.2832);
+      }
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // kronos domain hubs: links to the life-score hub, orbit
+    const life = targets[1];
+    const [lx, ly] = toS(life.wx, life.wy);
+    ctx.save();
+    ctx.strokeStyle = COL.ink2; ctx.globalAlpha = 0.35; ctx.setLineDash([2, 4]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(lx, ly, 440 * k, 255 * k, 0, 0, 6.2832); ctx.stroke(); ctx.restore();
+    hubs.forEach(h => {
+      if (h.key === 'life') return;
+      const [sx, sy] = toS(h.wx, h.wy);
+      const on = h === targets[active];
+      ctx.strokeStyle = on ? COL.gold : COL.teal; ctx.globalAlpha = on ? 0.95 : 0.5; ctx.lineWidth = on ? 1.4 : 1;
+      ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(sx, sy); ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+    ctx.font = `italic 700 ${Math.max(8, 9 * Math.min(1.15, cam.z))}px "JetBrains Mono", monospace`;
+    ctx.textBaseline = 'middle';
+    hubs.forEach(h => {
+      const [sx, sy] = toS(h.wx, h.wy);
+      if (sx < -20 || sx > W + 20 || sy < -20 || sy > Hh + 20) return;
+      const on = h === targets[active], r = h.key === 'life' ? 7 : 4.6;
+      ctx.fillStyle = COL.bg; ctx.beginPath(); ctx.arc(sx, sy, r + 2.5, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = on ? COL.gold : COL.teal;
+      if (!COL.light) { ctx.shadowColor = on ? COL.gold : COL.teal; ctx.shadowBlur = on ? 14 : 8; }
+      ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.2832); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.strokeStyle = COL.gold; ctx.lineWidth = 1; ctx.globalAlpha = on ? 1 : 0.7;
+      ctx.beginPath(); ctx.arc(sx, sy, r + 3.2, 0, 6.2832); ctx.stroke(); ctx.globalAlpha = 1;
+      if (!on) {
+        const txt = h.label; const tw = ctx.measureText(txt).width;
+        let lxp = sx + r + 7; if (lxp + tw + 6 > W - 6) lxp = sx - r - 7 - tw - 6; ctx.fillStyle = COL.panel; ctx.fillRect(lxp - 3, sy - 7, tw + 6, 14);
+        ctx.fillStyle = COL.ink2; ctx.fillText(txt, lxp, sy + 0.5);
+      }
+    });
+    // radar sweep
+    const sw = SHOT ? 0.62 : ((now / 7200) % 1);
+    const sxp = -180 + sw * (W + 360);
+    const gr = ctx.createLinearGradient(sxp - 150, 0, sxp + 4, 0);
+    gr.addColorStop(0, 'rgba(26,173,179,0)'); gr.addColorStop(1, COL.light ? 'rgba(26,173,179,.14)' : 'rgba(26,173,179,.17)');
+    ctx.fillStyle = gr; ctx.fillRect(sxp - 150, 0, 154, Hh);
+    ctx.fillStyle = COL.teal; ctx.globalAlpha = 0.5; ctx.fillRect(sxp + 3, 0, 1, Hh); ctx.globalAlpha = 1;
+    drawActive(t);
+  }
+  let labelText = '', labelT0 = 0;
+  const GL = 'ABCDEF0123456789#%+/<>';
+  function drawActive(t) {
+    const T = targets[active];
+    const [sx, sy] = toS(T.wx, T.wy);
+    const age = SHOT ? 9 : (NOW() - activeT0) / 1000;
+    // reticle: expanding concentric teal rings + gold hairline crosshair
+    ctx.save();
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < 3; i++) {
+      const ph = SHOT ? (0.12 + i * 0.33) : (((t * 0.55) + i / 3) % 1);
+      const r = 12 + ph * 46;
+      ctx.strokeStyle = COL.teal; ctx.globalAlpha = (1 - ph) * 0.95;
+      ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.2832); ctx.stroke();
+    }
+    ctx.globalAlpha = 1; ctx.strokeStyle = COL.teal; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(sx, sy, 12, 0, 6.2832); ctx.stroke();
+    ctx.strokeStyle = COL.gold; ctx.lineWidth = 1;
+    const lock = SHOT ? 1 : clamp(age / 0.5, 0, 1); const e = ease(lock);
+    const o1 = 17, o2 = 17 + 78 * e;
+    ctx.beginPath();
+    ctx.moveTo(sx - o2, sy + .5); ctx.lineTo(sx - o1, sy + .5); ctx.moveTo(sx + o1, sy + .5); ctx.lineTo(sx + o2, sy + .5);
+    ctx.moveTo(sx + .5, sy - o2); ctx.lineTo(sx + .5, sy - o1); ctx.moveTo(sx + .5, sy + o1); ctx.lineTo(sx + .5, sy + o2);
+    ctx.stroke();
+    // corner brackets
+    const b = 22, bl = 7;
+    ctx.beginPath();
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([dx, dy]) => { ctx.moveTo(sx + dx * b, sy + dy * (b - bl)); ctx.lineTo(sx + dx * b, sy + dy * b); ctx.lineTo(sx + dx * (b - bl), sy + dy * b); });
+    ctx.stroke();
+    ctx.restore();
+    // glitch / type-in label
+    const full = `${T.label} / MATCHED`;
+    let shown = full;
+    if (!SHOT && age < 0.75) {
+      const n = Math.floor(full.length * ease(clamp(age / 0.6, 0, 1)));
+      shown = full.slice(0, n) + Array.from({ length: Math.min(3, full.length - n) }, () => GL[Math.floor(Math.random() * GL.length)]).join('');
+    }
+    ctx.font = 'italic 800 10px "JetBrains Mono", monospace'; ctx.textBaseline = 'middle';
+    const base = T.label.length; const tw = ctx.measureText(full).width;
+    // place label chip below-left of the node so the leader (up/right) stays clear
+    let lx = sx - 30 - tw - 8, ly = sy + 34;
+    if (lx < 12) lx = sx + 30;
+    ctx.fillStyle = COL.panel; ctx.fillRect(lx - 5, ly - 9, tw + 10, 18);
+    ctx.strokeStyle = COL.teal; ctx.lineWidth = 1; ctx.strokeRect(lx - 5 + .5, ly - 9 + .5, tw + 10, 18);
+    const head = shown.slice(0, base), tail = shown.slice(base);
+    ctx.fillStyle = COL.ink; ctx.fillText(head, lx, ly + 0.5);
+    ctx.fillStyle = COL.goldtxt; ctx.fillText(tail, lx + ctx.measureText(head).width, ly + 0.5);
+    // leader line to the tooltip
+    positionTip(sx, sy, age);
+  }
+  const tip = $('tip');
+  let tipW = 206, tipH = 100;
+  let tipPos = null;
+  function positionTip(sx, sy, age) {
+    // diagonal up/down-right then horizontal to the tooltip's left edge
+    const down = sy < 150;
+    const dx = 54, dy = down ? 54 : -54;
+    const ex = sx + dx, ey = sy + dy;
+    let tx = ex + 30;
+    let flip = false;
+    if (tx + tipW > W - 12) { flip = true; tx = sx - dx - 30 - tipW; }
+    let ty = ey - tipH / 2;
+    ty = clamp(ty, 78, Hh - tipH - 24);
+    const jy = clamp(ey, ty + 12, ty + tipH - 12);
+    const x0 = flip ? sx - 14 * 0.7 : sx + 14 * 0.7, y0 = sy + (down ? 14 * 0.7 : -14 * 0.7);
+    const ex2 = flip ? sx - dx : ex;
+    const jx = flip ? tx + tipW : tx;
+    ctx.save();
+    ctx.strokeStyle = COL.gold; ctx.lineWidth = 1.2; ctx.globalAlpha = SHOT ? 1 : clamp((age - 0.15) / 0.3, 0, 1);
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(ex2, ey); ctx.lineTo(ex2, ey); ctx.lineTo(jx, jy === ey ? ey : jy); ctx.stroke();
+    ctx.fillStyle = COL.gold; ctx.beginPath(); ctx.arc(jx, jy === ey ? ey : jy, 2.2, 0, 6.2832); ctx.fill();
+    ctx.restore();
+    tip.style.transform = `translate(${Math.round(tx)}px, ${Math.round(ty)}px)`;
+    tip.style.opacity = SHOT ? 1 : clamp((age - 0.2) / 0.3, 0, 1);
+  }
+
+  /* ---------- widgets ---------- */
+  const bars = $('bars');
+  let barDefs = [];
+  function buildBars() {
+    const R = K.raw, L = K.life, H = K.habit30;
+    barDefs = [
+      { k: 'sleep', l: 'SLEEP', p: R.sleep.avg_h_7 / 6, v: `${R.sleep.avg_h_7}H / 6H` },
+      { k: 'steps', l: 'STEPS', p: R.steps.avg_7 / 10000, v: `${(R.steps.avg_7 / 1000).toFixed(1)}K / 10K` },
+      { k: 'training', l: 'EXERCISE', p: R.training.avg_7 / 60, v: `${Math.round(R.training.avg_7)}M / 60M` },
+      { k: 'workouts', l: 'RING DAYS', p: R.training.ring_days_7 / 7, v: `${R.training.ring_days_7} / 7` },
+      { k: 'faith', l: 'FAITH', p: H.hits.faith / H.total.faith, v: `${H.hits.faith} / ${H.total.faith}D` },
+      { k: 'log', l: 'MEDIA LOG', p: Math.min(1, R.life.log_7 / ((R.life.log_30 / 30) * 7)), v: `${R.life.log_7}/${(R.life.log_30 / 30 * 7).toFixed(0)} PACE` }
+    ];
+    const top = barDefs.reduce((a, b) => (b.p > a.p ? b : a), barDefs[0]);
+    barDefs.forEach(b => { b.top = b === top; });
+    bars.innerHTML = barDefs.map(b => `<li data-k="${b.k}"><span class="l">${b.l}</span><span class="t"><i class="f"></i></span><span class="v">${b.v}</span></li>`).join('');
+  }
+  function updateBars(T) {
+    const keyFor = { sleep: 'sleep', steps: 'steps', training: 'training', faith: 'faith', medialog: 'log', life: null };
+    const hot = keyFor[T.key];
+    bars.querySelectorAll('li').forEach((li, i) => {
+      const b = barDefs[i];
+      li.classList.toggle('on', hot ? b.k === hot : b.top);
+      li.querySelector('.f').style.width = clamp(b.p, 0, 1) * 100 + '%';
+    });
+  }
+
+  /* terminal lightbox: every entry, newest at the top, one continuous scroll */
+  const tlb = $('tlb'), tlist = $('tlist');
+  const termStampFull = iso => ctParts(iso).md;
+  function renderTlb() {
+    const n = TERM.length;
+    $('tlb-n').textContent = `${n} ${n === 1 ? 'ENTRY' : 'ENTRIES'}`;
+    tlist.innerHTML = n ? TERM.slice().reverse().map(e => `<div class="te"><span class="ts">${esc(termStampFull(e.ts))}</span><span class="tx">${esc(e.text)}</span></div>`).join('')
+      : '<div class="te empty"><span class="p">&gt;</span> terminal --ready<br><span class="d">awaiting first entry<span class="caret"></span></span></div>';
+  }
+  function openTlb() { renderTlb(); tlb.classList.add('on'); tlb.setAttribute('aria-hidden', 'false'); tlist.scrollTop = 0; tlist.focus({ preventScroll: true }); }
+  function closeTlb() { tlb.classList.remove('on'); tlb.setAttribute('aria-hidden', 'true'); }
+  tlb.addEventListener('click', e => { if (e.target === tlb || e.target.closest('#tlb-x')) closeTlb(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && tlb.classList.contains('on')) closeTlb(); });
+  $('termbtn').addEventListener('click', openTlb);
+  /* quote lightbox: every daily quote, newest at the top, one continuous scroll (same treatment as the terminal lightbox) */
+  const qlb = $('qlb'), qlist = $('qlist');
+  function renderQlb() {
+    const n = K.quotes.length;
+    $('qlb-n').textContent = `${n} ${n === 1 ? 'QUOTE' : 'QUOTES'}`;
+    qlist.innerHTML = K.quotes.map(q => `<div class="qe"><span class="qd">${esc(String(q.date).replace(/-/g, '.'))}</span><span class="qx">“${esc(q.text)}”<b>— ${esc(q.author)}</b></span></div>`).join('');
+  }
+  function openQlb() { renderQlb(); qlb.classList.add('on'); qlb.setAttribute('aria-hidden', 'false'); qlist.scrollTop = 0; qlist.focus({ preventScroll: true }); }
+  function closeQlb() { qlb.classList.remove('on'); qlb.setAttribute('aria-hidden', 'true'); }
+  qlb.addEventListener('click', e => { if (e.target === qlb || e.target.closest('#qlb-x')) closeQlb(); });
+  addEventListener('keydown', e => {
+    if (!qlb.classList.contains('on')) return;
+    if (e.key === 'Escape') closeQlb();
+    else if (e.key === 'ArrowDown') { e.preventDefault(); qlist.scrollBy({ top: 70 }); } else if (e.key === 'ArrowUp') { e.preventDefault(); qlist.scrollBy({ top: -70 }); }
+    else if (e.key === 'PageDown') { e.preventDefault(); qlist.scrollBy({ top: qlist.clientHeight * .85 }); } else if (e.key === 'PageUp') { e.preventDefault(); qlist.scrollBy({ top: -qlist.clientHeight * .85 }); }
+    else if (e.key === 'Home') { e.preventDefault(); qlist.scrollTop = 0; } else if (e.key === 'End') { e.preventDefault(); qlist.scrollTop = qlist.scrollHeight; }
+  });
+  $('qbtn').addEventListener('click', openQlb);
+  $('qbtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openQlb(); } });
+  /* spotify lightbox: the official playlist embed, created on open and removed on close (nothing loads from spotify until it is clicked) */
+  const SP_EMBED = 'https://open.spotify.com/embed/playlist/2gnGKUyfcjB5aecShkH33N?utm_source=generator&theme=0';
+  const slb = $('slb'), sfb = $('sfb');
+  function openSlb() {
+    if (!sfb.firstChild) {
+      const f = document.createElement('iframe'); f.id = 'sf'; f.title = 'spotify playlist'; f.src = SP_EMBED; f.loading = 'eager'; f.setAttribute('frameborder', '0');
+      f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'; sfb.appendChild(f);
+    }
+    slb.classList.add('on'); slb.setAttribute('aria-hidden', 'false'); $('slb-x').focus({ preventScroll: true });
+  }
+  function closeSlb() { slb.classList.remove('on'); slb.setAttribute('aria-hidden', 'true'); sfb.innerHTML = ''; }
+  slb.addEventListener('click', e => { if (e.target === slb || e.target.closest('#slb-x')) closeSlb(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && slb.classList.contains('on')) closeSlb(); });
+  spEl.addEventListener('click', openSlb);
+  spEl.addEventListener('keydown', e => { if (e.target === spEl && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openSlb(); } });
+  $('termbtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTlb(); } });
+
+  // terminal: entries from data/terminal.json, newest at the bottom, newest one types in
+  let typeTxt = '', typeFull = '', typeI = 0, termTimer = 0;
+  const termEl = $('term');
+  function setTerm(T, typeNewest) {
+    const n = TERM.length;
+    typeI = (typeNewest && !SHOT && n) ? 0 : 1e9; typeFull = n ? TERM[n - 1].text : '';
+    renderTerm();
+  }
+  function renderTerm() {
+    const n = TERM.length; let html = '';
+    const caret = '<span class="caret"></span>';
+    if (!n) {
+      html = `<div class="pl"><span class="p">&gt;</span> terminal --ready</div><div class="pl d">awaiting first entry${caret}</div>`;
+      termEl.innerHTML = html; return;
+    }
+    const row = (e, last) => {
+      const txt = last ? typeFull.slice(0, Math.min(typeFull.length, typeI)) : e.text;
+      return `<div class="ln"><span class="ts">${esc(termStamp(e.ts))}</span><span class="tx">${esc(txt)}${last ? caret : ''}</span></div>`;
+    };
+    const head = `<div class="pl"><span class="p">&gt;</span> terminal --tail ${n}</div>`;
+    // newest at the bottom; add older rows while they fit
+    let take = 1;
+    const build = k => head + TERM.slice(n - k).map((e, i, a) => row(e, i === a.length - 1)).join('');
+    termEl.innerHTML = build(take);
+    // measure with the full text so the box does not jump while typing
+    const saveI = typeI; typeI = 1e9;
+    termEl.innerHTML = build(take);
+    while (take < n && take < 24) { termEl.innerHTML = build(take + 1); if (termEl.scrollHeight > termEl.clientHeight + 1) break; take++; }
+    termEl.innerHTML = build(take); typeI = saveI;
+    termEl.innerHTML = build(take);
+  }
+  function termTick(dt) {
+    if (typeI >= typeFull.length) return;
+    termTimer += dt * 48; if (termTimer < 1) return;
+    typeI += Math.floor(termTimer); termTimer %= 1;
+    const last = termEl.querySelector('.ln:last-child .tx');
+    if (last) last.innerHTML = esc(typeFull.slice(0, Math.min(typeFull.length, typeI))) + '<span class="caret"></span>';
+  }
+  // node inspector, tooltip, tags, ratio, life score, pulse, radar, habit, tree, feed, quote
+  function setTooltip(T) {
+    $('tip-t').textContent = T.label; $('tip-s').textContent = 'MATCHED';
+    $('tip-kv').innerHTML = T.kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+    tipH = tip.offsetHeight || 100;
+  }
+  function setInspector(T) {
+    $('i-t').textContent = T.label;
+    $('i-m').textContent = `${T.crumb} / ${T.hub ? 'KRONOS HUB' : 'VAULT NODE'} / MATCHED`;
+    $('i-d').textContent = T.desc;
+    $('t02').textContent = T.key === 'now' ? (NP().real ? 'REAL' : 'SAMPLE') : 'REAL';
+  }
+  function setRatio() { /* slot 12 is the dev portfolio countdown now, nothing per target */ }
+  function setLife(T) {
+    const L = K.life;
+    $('ls-n').textContent = L.last.toFixed(2);
+    const dl = L.a7 - L.a30;
+    $('t04').textContent = `INDEX · ${md(L.through)}`; /* headline = latest COMPLETE day, never the partial export day */
+    $('ls-a').textContent = `7d ${L.a7.toFixed(1)} · 30d ${L.a30.toFixed(1)} · ${dl >= 0 ? '+' : '-'}${Math.abs(dl).toFixed(1)}`;
+    $('ls-b').textContent = `ex ${L.weights.exercise} · code ${L.weights.code} · stp ${L.weights.steps} · fth ${L.weights.faith} · slp ${L.weights.sleep}`;
+    $('w04').title = `targets: ${L.targets.exercise_min}m x ${L.targets.exercise_days_per_week}d a week · ${L.targets.sleep_min / 60}h sleep · ${L.targets.steps / 1000}k steps · through ${md(L.through)}`;
+  }
+  function setStat(T) {
+    const s = $('stat-n'); if (!s) return; s.textContent = T.stat.n; s.className = T.stat.gold ? 'gold' : '';
+    s.style.fontSize = T.stat.small ? '15px' : ''; $('stat-l').textContent = T.stat.l;
+  }
+
+  // pulse stream
+  const pulseC = $('pulse'), pctx = pulseC.getContext('2d');
+  let pulseY = [], pulseLabel = '', pulseT0 = 0;
+  function sizeCanvas(c) { const r = c.getBoundingClientRect(); const w = Math.max(10, c.offsetWidth), h = Math.max(10, c.offsetHeight); if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); } return [w, h]; }
+  function setPulse(T) {
+    const s = T.series === 'life' ? K.series.life : (K.series[T.series] || K.series.life);
+    pulseY = s.ys.slice(-64); pulseLabel = s.label; pulseT0 = NOW();
+    const ys = pulseY, avg = ys.reduce((a, b) => a + b, 0) / ys.length;
+    const f = v => (Math.abs(v) >= 1000 ? fmt(v) : f1(v));
+    $('t11').textContent = s.label.split(' · ')[1].toUpperCase();
+    $('pr').innerHTML = `${esc(s.label.split(' · ')[0].toUpperCase())} · LAST <b>${f(ys[ys.length - 1])}</b> · AVG ${f(avg)}`;
+  }
+  function drawPulse(now, t) {
+    const [w, h] = sizeCanvas(pulseC); pctx.setTransform(dpr, 0, 0, dpr, 0, 0); pctx.clearRect(0, 0, w, h);
+    const ys = pulseY; if (!ys.length) return;
+    const lo = Math.min(0, ...ys), hi = Math.max(...ys) || 1; const n = ys.length;
+    const gap = 1, bw = Math.max(1.5, (w - gap * (n - 1)) / n);
+    const age = SHOT ? 9 : (now - pulseT0) / 1000; const scan = SHOT ? n - 3 : Math.floor(((now / 90) % (n + 8)));
+    pctx.strokeStyle = COL.line2; pctx.lineWidth = 1; pctx.beginPath(); pctx.moveTo(0, h - .5); pctx.lineTo(w, h - .5); pctx.stroke();
+    for (let i = 0; i < n; i++) {
+      const rv = ease(clamp(age * 1.6 - i / n * 0.8, 0, 1));
+      const bh = Math.max(1.5, (ys[i] - lo) / (hi - lo || 1) * (h - 5)) * rv;
+      const x = i * (bw + gap);
+      pctx.fillStyle = i === n - 1 ? COL.gold : (Math.abs(i - scan) <= 1 ? COL.teal2 : COL.teal);
+      pctx.globalAlpha = i === n - 1 ? 1 : (0.55 + 0.45 * (i / n));
+      pctx.fillRect(x, h - 1 - bh, bw, bh);
+    }
+    pctx.globalAlpha = 1;
+  }
+
+  // life radar
+  const radarC = $('radar'), rctx = radarC.getContext('2d');
+  const AX = ['sleep', 'steps', 'exercise', 'faith', 'code'];
+  const AXL = ['SLEEP', 'STEPS', 'EXERCISE', 'FAITH', 'CODE'];
+  let rv = [0, 0, 0, 0, 0], rt = [0, 0, 0, 0, 0], rAxis = -1, rMode = 0;
+  const MODES = [['7D', 'parts7'], ['30D', 'parts30'], ['1D', 'parts1']];
+  function setRadar(T) {
+    rAxis = T.axis;
+    if (!SHOT) rMode = (rMode + 1) % 3;
+    const m = MODES[rMode]; $('t01').textContent = m[0];
+    rt = AX.map(a => (K.life[m[1]][a] || 0) * 100);
+    if (SHOT) { rv = rt.slice(); }
+  }
+  function drawRadar(dt) {
+    const [w, h] = sizeCanvas(radarC); rctx.setTransform(dpr, 0, 0, dpr, 0, 0); rctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < 5; i++) rv[i] += (rt[i] - rv[i]) * (SHOT ? 1 : Math.min(1, dt * 3.2));
+    const cx = Math.min(w * 0.3, 112), cy = h / 2 + 1, R = Math.min(h / 2 - 14, 40);
+    const ang = i => -Math.PI / 2 + i * 2 * Math.PI / 5;
+    rctx.lineWidth = 1; rctx.strokeStyle = COL.line2;
+    [0.33, 0.66, 1].forEach(s => { rctx.beginPath(); for (let i = 0; i < 5; i++) { const x = cx + Math.cos(ang(i)) * R * s, y = cy + Math.sin(ang(i)) * R * s; i ? rctx.lineTo(x, y) : rctx.moveTo(x, y); } rctx.closePath(); rctx.stroke(); });
+    rctx.beginPath(); for (let i = 0; i < 5; i++) { rctx.moveTo(cx, cy); rctx.lineTo(cx + Math.cos(ang(i)) * R, cy + Math.sin(ang(i)) * R); } rctx.stroke();
+    // 30d outline in gold hairline
+    rctx.beginPath(); AX.forEach((a, i) => { const v = (K.life.parts30[a] || 0), x = cx + Math.cos(ang(i)) * R * v, y = cy + Math.sin(ang(i)) * R * v; i ? rctx.lineTo(x, y) : rctx.moveTo(x, y); }); rctx.closePath();
+    rctx.strokeStyle = COL.gold; rctx.setLineDash([3, 3]); rctx.stroke(); rctx.setLineDash([]);
+    // morphing fill
+    rctx.beginPath(); rv.forEach((v, i) => { const x = cx + Math.cos(ang(i)) * R * v / 100, y = cy + Math.sin(ang(i)) * R * v / 100; i ? rctx.lineTo(x, y) : rctx.moveTo(x, y); }); rctx.closePath();
+    rctx.fillStyle = COL.light ? 'rgba(26,173,179,.28)' : 'rgba(26,173,179,.34)'; rctx.fill(); rctx.strokeStyle = COL.teal; rctx.lineWidth = 1.6; rctx.stroke();
+    rv.forEach((v, i) => { const x = cx + Math.cos(ang(i)) * R * v / 100, y = cy + Math.sin(ang(i)) * R * v / 100; rctx.fillStyle = i === rAxis ? COL.gold : COL.teal; rctx.beginPath(); rctx.arc(x, y, i === rAxis ? 3 : 1.8, 0, 6.2832); rctx.fill(); });
+    // perimeter numbers
+    rctx.font = 'italic 700 7.5px "JetBrains Mono", monospace'; rctx.textBaseline = 'middle';
+    AX.forEach((a, i) => {
+      const c = Math.cos(ang(i)), s = Math.sin(ang(i));
+      const x = cx + c * (R + 5), y = cy + s * (R + 5);
+      const txt = `${AXL[i]} ${Math.round(rv[i])}`;
+      rctx.fillStyle = i === rAxis ? COL.goldtxt : COL.ink2;
+      rctx.textAlign = Math.abs(c) < 0.2 ? 'center' : (c > 0 ? 'left' : 'right');
+      rctx.fillText(txt, x, y + (s < -0.5 ? -3 : (s > 0.5 ? 4 : 0)));
+    });
+    // legend
+    const lx = Math.min(cx + R + 62, w - 72); rctx.textAlign = 'left'; rctx.font = 'italic 600 8.5px "JetBrains Mono", monospace';
+    const rows = [['7D', K.life.parts7], ['30D', K.life.parts30], ['1D', K.life.parts1]];
+    rctx.fillStyle = COL.ink2; rctx.fillText('WINDOW / AVG', lx, cy - 24);
+    rows.forEach(([n, p], i) => {
+      const on = MODES[rMode][0] === n, y = cy - 10 + i * 13;
+      rctx.fillStyle = on ? COL.teal : COL.ink2; rctx.fillRect(lx, y - 3, 6, 6);
+      rctx.fillStyle = on ? COL.ink : COL.ink2; rctx.fillText(`${n}  ${(AX.reduce((s, a) => s + (p[a] || 0), 0) / 5 * 100).toFixed(0)}`, lx + 11, y + .5);
+    });
+  }
+
+  // habit matrix
+  const habitC = $('habit'), hctx = habitC.getContext('2d');
+  const HROWS = [['STEPS 10K', 'steps'], ['EX 60M', 'exercise'], ['SLEEP 6H', 'sleep'], ['FAITH', 'faith'], ['LOG', 'log']];
+  const hotRow = { steps: 0, training: 1, sleep: 2, faith: 3, medialog: 4, life: -1 };
+  function drawHabit(now) {
+    const [w, h] = sizeCanvas(habitC); hctx.setTransform(dpr, 0, 0, dpr, 0, 0); hctx.clearRect(0, 0, w, h);
+    const Hh2 = K.habit30, lw = 52, top = 10, n = 30;
+    const cw = (w - lw) / n, rh = (h - top - 2) / HROWS.length;
+    hctx.font = 'italic 700 7.5px "JetBrains Mono", monospace'; hctx.textBaseline = 'middle';
+    hctx.fillStyle = COL.ink2; hctx.textAlign = 'left'; hctx.fillText('30D', lw, 4); hctx.textAlign = 'right'; hctx.fillText('0D', w, 4);
+    const hr = hotRow[targets[active].key]; const pulse = SHOT ? 1 : (0.5 + 0.5 * Math.sin(now / 300));
+    HROWS.forEach(([lab, key], r) => {
+      const y = top + r * rh;
+      hctx.fillStyle = r === hr ? COL.goldtxt : COL.ink2; hctx.textAlign = 'left'; hctx.fillText(lab, 0, y + rh / 2);
+      const bar = Hh2.bars[key];
+      for (let c = 0; c < n; c++) {
+        const v = Hh2.cells[key][c]; const x = lw + c * cw;
+        if (v == null) { hctx.strokeStyle = COL.line2; hctx.strokeRect(x + 1.5, y + 1.5, cw - 3, rh - 3); continue; }
+        const frac = clamp(v / bar, 0, 1);
+        if (frac >= 1) { hctx.fillStyle = COL.teal; hctx.globalAlpha = 1; }
+        else if (frac > 0) { hctx.fillStyle = COL.teal; hctx.globalAlpha = 0.18 + 0.4 * frac; }
+        else { hctx.fillStyle = COL.line2; hctx.globalAlpha = 0.9; }
+        hctx.fillRect(x + 1, y + 1, cw - 2, rh - 2); hctx.globalAlpha = 1;
+        if (c === n - 1) { hctx.strokeStyle = COL.gold; hctx.lineWidth = 1.4; hctx.globalAlpha = 0.6 + 0.4 * pulse; hctx.strokeRect(x + .5, y + .5, cw - 1, rh - 1); hctx.globalAlpha = 1; hctx.lineWidth = 1; }
+      }
+    });
+  }
+
+  // daily snap: data/snaps.json, newest first [{ date, src, caption?, v? }], polled and cache-busted. card shows the latest, lightbox flips through all
+  const SNAP_URL = Q.get('snap') || 'data/snaps.json';
+  let SNAPS = [], lbI = 0;
+  const snapDate = d => (d ? String(d).replace(/-/g, '.') : '');
+  const snapSrc = s => `${s.src}${s.src.includes('?') ? '&' : '?'}v=${encodeURIComponent(s.v || s.date)}`;
+  const snapEl = $('snap'), lb = $('lb');
+  function normSnaps(a) {
+    return (Array.isArray(a) ? a : []).filter(s => s && s.src && s.date).map(s => ({ date: snapDate(s.date), src: String(s.src), caption: s.caption ? String(s.caption) : '', v: s.v || null }))
+      .sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : 0));
+  }
+  function setSnap() {
+    const n = SNAPS.length, s = SNAPS[0];
+    $('t05').textContent = n ? s.date : 'AWAITING';
+    if (!n) {
+      snapEl.innerHTML = '<div class="snap-empty"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><span>awaiting daily snap<span class="caret"></span></span></div>';
+      closeLb(); return;
+    }
+    snapEl.innerHTML = `<button class="snap-btn" type="button" aria-label="open daily snap"><img alt="daily snap" src="${esc(snapSrc(s))}"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></button>`;
+    snapEl.querySelector('button').addEventListener('click', () => openLb(0));
+    if (lb.classList.contains('on')) showLb(Math.min(lbI, n - 1));
+  }
+  let lbBusy = 0;
+  function showLb(i) {
+    const n = SNAPS.length; if (!n) return;
+    lbI = clamp(i, 0, n - 1); const s = SNAPS[lbI];
+    const img = $('lb-img'); img.classList.remove('in'); img.src = snapSrc(s); void img.offsetWidth; img.classList.add('in');
+    $('lb-n').textContent = `${lbI + 1} / ${n}`;
+    /* the date is the caption under the photo, with the written caption after it if there is one */
+    $('lb-c').innerHTML = `<span class="cd">${esc(s.date)}</span>${s.caption ? ` <span class="cs">·</span> ${esc(s.caption)}` : ''}`;
+    document.querySelector('.lbf:not(.tf) .lbk').style.visibility = n > 1 ? '' : 'hidden';
+    $('lb-up').hidden = lbI === 0; $('lb-dn').hidden = lbI === n - 1; /* top arrow only once you are on an older snap, bottom arrow until the oldest */
+    [lbI - 1, lbI + 1].forEach(k => { if (SNAPS[k]) { const p = new Image(); p.src = snapSrc(SNAPS[k]); } });
+  }
+  function stepLb(d) { if (!lb.classList.contains('on')) return; showLb(lbI + d); }
+  function openLb(i) { if (!SNAPS.length) return; lb.classList.add('on'); lb.setAttribute('aria-hidden', 'false'); showLb(i || 0); }
+  function closeLb() { lb.classList.remove('on'); lb.setAttribute('aria-hidden', 'true'); }
+  lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('#lb-x')) closeLb(); });
+  $('lb-up').addEventListener('click', () => stepLb(-1)); $('lb-dn').addEventListener('click', () => stepLb(1));
+  addEventListener('keydown', e => {
+    if (!lb.classList.contains('on')) return;
+    if (e.key === 'Escape') closeLb();
+    else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); stepLb(1); }
+    else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); stepLb(-1); }
+  });
+  /* wheel down / swipe up = older snap, wheel up / swipe down = newer snap */
+  lb.addEventListener('wheel', e => { e.preventDefault(); const t = performance.now(); if (t - lbBusy < 320 || Math.abs(e.deltaY) < 4) return; lbBusy = t; stepLb(e.deltaY > 0 ? 1 : -1); }, { passive: false });
+  let ty0 = null, tx0 = null;
+  lb.addEventListener('touchstart', e => { ty0 = e.touches[0].clientY; tx0 = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchmove', e => { if (ty0 !== null) e.preventDefault(); }, { passive: false });
+  lb.addEventListener('touchend', e => { if (ty0 === null) return; const dy = e.changedTouches[0].clientY - ty0, dx = e.changedTouches[0].clientX - tx0; ty0 = null; if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx)) stepLb(dy < 0 ? 1 : -1); }, { passive: true });
+  async function loadSnaps() {
+    const r = await fetch(`${SNAP_URL}${SNAP_URL.includes('?') ? '&' : '?'}_=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error('snaps.json ' + r.status);
+    return normSnaps(await r.json());
+  }
+  async function pollSnap() {
+    try { const n = await loadSnaps(); const sig = a => a.map(s => `${s.date}|${s.src}|${s.v}|${s.caption}`).join('~'); if (sig(n) === sig(SNAPS)) return; SNAPS = n; setSnap(); } catch (e) { /* keep last */ }
+  }
+
+  // live feed
+  const feedEl = $('feed');
+  let feedBase = 0, navLines = [];
+  function feedRows(T) {
+    const n = 5;
+    const all = K.feed;
+    const kind = { log: 'LOG', quote: 'QUOTE', health: 'HEALTH', sync: 'SYNC' };
+    const rows = [];
+    for (let i = 0; i < n; i++) { const e = all[(feedBase + i) % all.length]; rows.push({ k: kind[e.k] || e.k.toUpperCase(), x: lc(e.t), d: md(e.d), h: false }); }
+    rows.push({ k: 'NAV', x: `focus ${T.label}`, d: 'now', h: true });
+    return rows.slice(-6);
+  }
+  let feedChars = 40;
+  function setFeed(T) {
+    if (!SHOT) feedBase = (feedBase + 1) % K.feed.length;
+    const rows = feedRows(T);
+    feedEl.innerHTML = rows.map(r => {
+      let x = r.x; if (x.length > feedChars) x = x.slice(0, feedChars - 1) + '…';
+      return `<li><span class="k${r.h ? ' h' : ''}">${esc(r.k)} -&gt;</span><span class="x">${esc(x)}</span><span class="dt">${esc(r.d)}</span></li>`;
+    }).join('');
+  }
+  function measureFeed() {
+    const w = feedEl.clientWidth; feedChars = Math.max(18, Math.floor((w - 58 - 34 - 12) / 5.5));
+  }
+
+  // quote / now
+  let qIdx = 0, qTimer = 0, qTyped = 0, qCur = null;
+  const qT = $('q-t'), qA = $('q-a');
+  const quotePool = () => K.quotes.filter(q => q.text.length <= 125);
+  /* slot 09 DAILY QUOTE: always the newest quote in the file (today's), typed once; every past day is in the lightbox */
+  let qShown = null;
+  const todayCT = () => ctParts(new Date().toISOString()).d;
+  function setQuote() {
+    const q = K.quotes[0]; if (!q) return;
+    if (qShown === q) { fitQuote(); return; }
+    qShown = q;
+    qCur = { text: `“${q.text}”`, author: `— ${q.author} · ${md(q.date)}` }; $('t09').textContent = q.date === todayCT() ? 'TODAY' : md(q.date);
+    qTyped = SHOT ? 1e9 : 0; qA.textContent = qCur.author; fitQuote(); showQuote(SHOT ? qCur.text.length : 0);
+  }
+  /* typed part visible, the rest invisible but still laid out, so the centered block never jumps while typing */
+  function showQuote(n) { qT.innerHTML = `${esc(qCur.text.slice(0, n))}<span style="visibility:hidden">${esc(qCur.text.slice(n))}</span>`; }
+  function fitQuote() {
+    qT.style.fontSize = '10px';
+    let fs = 10; const box = qT.parentElement;
+    const room = () => box.clientHeight - qA.offsetHeight - 22;
+    if (qCur && qCur.text) { const save = qT.textContent; qT.textContent = qCur.text; while (qT.scrollHeight > room() && fs > 8) { fs -= 0.5; qT.style.fontSize = fs + 'px'; } qT.textContent = save; }
+  }
+
+  /* ---------- target switching ---------- */
+  function setTarget(i, immediate) {
+    active = (i + targets.length) % targets.length; const T = targets[active];
+    activeT0 = NOW(); lastPan = activeT0;
+    camT = { x: T.wx, y: T.wy, z: T.zoom };
+    if (immediate || SHOT) { cam.x = camT.x; cam.y = camT.y; cam.z = camT.z; }
+    $('crumb').textContent = `> ${T.crumb}`;
+    setTooltip(T); setInspector(T); setTags(T); setRatio(T); setLife(T); setStat(T); setPulse(T); setRadar(T); setFeed(T); setTerm(T, false); updateBars(T);
+    setQuote();
+  }
+  function redrawStatic() { if (!K || !targets.length) return; const T = targets[active]; drawHabit(NOW()); drawPulse(NOW(), 0); }
+
+  /* 12 dev portfolio: live countdown to 2027-01-01 00:00:00 america/chicago (cst, -06:00) */
+  const LAUNCH = Date.parse('2027-01-01T00:00:00-06:00');
+  const cdEl = { d: $('cd-d'), h: $('cd-h'), m: $('cd-m'), s: $('cd-s') };
+  let cdLast = -1;
+  function tickCountdown(now) {
+    const nowMs = REC ? recBase + now : Date.now();
+    const s = Math.max(0, Math.floor((LAUNCH - nowMs) / 1000));
+    if (s === cdLast) return; cdLast = s;
+    const pad = n => String(n).padStart(2, '0');
+    cdEl.d.textContent = String(Math.floor(s / 86400)); cdEl.h.textContent = pad(Math.floor(s % 86400 / 3600));
+    cdEl.m.textContent = pad(Math.floor(s % 3600 / 60)); cdEl.s.textContent = pad(s % 60);
+    if (s === 0) { $('t12').textContent = 'LIVE'; $('cd-l').textContent = 'launched jan 1, 2027'; }
+  }
+
+  /* ---------- loop ---------- */
+  let last = NOW();
+  function frame(now) {
+    if (!REC) requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const t = SHOT ? 2.1 : (now - T0) / 1000;
+    if (!SHOT && now > pausedUntil && now - lastPan > PAN_MS) setTarget(active + 1);
+    const e = 1 - Math.exp(-dt * 2.6);
+    cam.x += (camT.x - cam.x) * e; cam.y += (camT.y - cam.y) * e; cam.z += (camT.z - cam.z) * e;
+    drawGraph(now, t); drawPulse(now, t); drawRadar(dt); drawHabit(now);
+    tickCountdown(now);
+    if (!SHOT && (spN = (spN + 1) % 30) === 0) setTags(); else if (!SHOT) tickSp();
+    // timecode
+    const d = new Date(REC ? recBase + now : Date.now());
+    const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(d);
+    $('tc').textContent = `${p}:${String(Math.floor(d.getMilliseconds() / 1000 * 30)).padStart(2, '0')}`;
+    // terminal typing
+    if (!SHOT) termTick(dt);
+    if (!SHOT && qCur && qTyped < qCur.text.length + 1) { qTyped += dt * 55; showQuote(Math.min(qCur.text.length, Math.floor(qTyped))); }
+  }
+
+  /* ---------- click to target ---------- */
+  gc.addEventListener('click', ev => {
+    const r = gc.getBoundingClientRect(); const x = ev.clientX - r.left, y = ev.clientY - r.top;
+    let best = -1, bd = 26;
+    targets.forEach((T, i) => { const [sx, sy] = toS(T.wx, T.wy); const d = Math.hypot(sx - x, sy - y); if (d < bd) { bd = d; best = i; } });
+    if (best >= 0) { setTarget(best); pausedUntil = NOW() + 15000; }
+  });
+
+  /* ---------- tests / hooks ---------- */
+  window.__fui = {
+    get terminalCount() { return TERM.length; }, pollTerminal, pollSnap, pollSpotify, get spotify() { return NP(); }, tlbOpen: () => tlb.classList.contains('on'), qlbOpen: () => qlb.classList.contains('on'), slbOpen: () => slb.classList.contains('on'), openSlb, closeSlb, openQlb, quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'),
+    get targets() { return targets.map(t => t.label); }, setTarget, get active() { return active; },
+    overflow() {
+      const bad = [];
+      document.querySelectorAll('.w, .w *, #tip, #tip *, #hdr *').forEach(el => {
+        if (el.tagName === 'CANVAS' || el.tagName === 'I' || el.classList.contains('tx')) return; /* .tx is a deliberate clamp */
+        const cs = getComputedStyle(el);
+        if (cs.textOverflow === 'ellipsis') return; /* deliberate single-line truncation */
+        if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && cs.display !== 'inline') bad.push(`${el.id || el.className || el.tagName}: w ${el.scrollWidth}>${el.clientWidth} "${(el.textContent || '').slice(0, 40)}"`);
+        if (el.scrollHeight > el.clientHeight + 1 && el.clientHeight > 0 && cs.display !== 'inline') bad.push(`${el.id || el.className || el.tagName}: h ${el.scrollHeight}>${el.clientHeight} "${(el.textContent || '').slice(0, 40)}"`);
+      });
+      return bad;
+    },
+    tip: () => tip.getBoundingClientRect().toJSON(), top: () => top.getBoundingClientRect().toJSON()
+  };
+
+  async function start() {
+    try { await Promise.all([document.fonts.load('italic 500 10px "JetBrains Mono"'), document.fonts.load('italic 800 10px "JetBrains Mono"')]); } catch (e) {}
+    const [k, b] = await Promise.all([fetch('data/kronos.json').then(r => r.json()), fetch('data/brain-layout.json').then(r => r.json())]);
+    K = k; B = b;
+    try { SNAPS = await loadSnaps(); } catch (e) { console.error('snaps.json failed', e); SNAPS = []; }
+    try { SP = await loadSpotify(); } catch (e) { SP = null; }
+    try { TERM = await loadTerminal(); } catch (e) { console.error('terminal.json failed', e); TERM = []; } B.x = Float32Array.from(b.x); B.y = Float32Array.from(b.y);
+    readColors();
+    setTheme(root.dataset.theme, false);
+    $('gcount').textContent = `GRAPH / ${fmt(B.n)} NODES - ${fmt(B.m)} LINKS`;
+    buildTargets(); buildBars(); resizeGraph(); drawGrid(); measureFeed();
+    const fq = Q.get('focus'); const fi = fq != null && fq !== '' ? clamp(parseInt(fq, 10) || 0, 0, targets.length - 1) : (SHOT ? 2 : 0);
+    setTarget(fi, true); cam.x = camT.x; cam.y = camT.y; cam.z = camT.z;
+    if (Q.get('focus') != null) pausedUntil = Infinity;
+    setTimeout(() => { measureFeed(); setFeed(targets[active]); setTooltip(targets[active]); fitQuote(); setTerm(targets[active], true); }, 50);
+    addEventListener('resize', () => { resizeGraph(); drawGrid(); measureFeed(); setFeed(targets[active]); setTooltip(targets[active]); fitQuote(); });
+    setSnap();
+    if (!SHOT && !REC) { setInterval(pollTerminal, 3000); setInterval(pollSnap, 3000); setInterval(pollSpotify, 30000); }
+    tickCountdown(NOW());
+    document.documentElement.classList.add('ready'); window.__ready = true;
+    if (REC) { window.__fuiStep = ms => { recT += ms; frame(recT); }; } else requestAnimationFrame(frame);
+  }
+  start().catch(e => { console.error(e); document.body.insertAdjacentHTML('beforeend', '<pre style="position:fixed;left:12px;bottom:12px;color:#FFD700">load failed</pre>'); });
+})();
