@@ -235,3 +235,29 @@ html.shot .lba i { animation: none; }
 #q-a .qa-n { color: var(--teal); } #q-a .qa-d { color: var(--goldtxt); }
 /* outer dashed teal frame around the whole stage (thin, above the grid, never catches a click) */
 #stage::after { content: ""; position: absolute; inset: 0; border: 1px dashed var(--teal); pointer-events: none; z-index: 6; }
+
+/* ---- overlays: sized to the visual viewport (fitOverlays), touch targets and small text scale with --ui on zoomed-out phone layouts ---- */
+#lb .lbf, #tlb .lbf, #qlb .lbf, #slb .lbf { max-width: 100%; max-height: 100%; }
+#lb .lbf { width: 94%; height: 94%; }
+.lbf.tf { width: min(calc(760px * var(--ui, 1)), 94%); max-height: 90%; }
+.lbf.sf { width: min(calc(820px * var(--ui, 1)), 94%); height: min(86%, calc(720px * var(--ui, 1))); }
+.lbh { font-size: calc(10px * var(--ui, 1)); gap: calc(10px * var(--ui, 1)); padding: calc(7px * var(--ui, 1)) calc(10px * var(--ui, 1)); }
+.lbh button { font-size: calc(9px * var(--ui, 1)); min-height: 44px; padding: 0 calc(10px * var(--ui, 1)); display: inline-flex; align-items: center; box-sizing: border-box; white-space: nowrap; }
+.lbc { font-size: calc(11px * var(--ui, 1)); padding: calc(6px * var(--ui, 1)) 12px calc(10px * var(--ui, 1)); line-height: 1.35; }
+.lbk { font-size: calc(8px * var(--ui, 1)); }
+.tlist { font-size: calc(11px * var(--ui, 1)); }
+.te { grid-template-columns: calc(46px * var(--ui, 1)) minmax(0, 1fr); }
+.te .ts { font-size: calc(10px * var(--ui, 1)); }
+.qe { grid-template-columns: calc(96px * var(--ui, 1)) minmax(0, 1fr); }
+.qe .qd { font-size: calc(10px * var(--ui, 1)); } .qe .qx { font-size: calc(12px * var(--ui, 1)); } .qe .qx b { font-size: calc(9.5px * var(--ui, 1)); }
+/* snap nav arrows: solid teal, dark chevron, >= 44 device px, always visible in light and dark */
+.lba { width: calc(52px * var(--ui, 1)); height: calc(44px * var(--ui, 1)); margin-left: calc(-26px * var(--ui, 1)); background: var(--teal); border: 2px solid var(--bg); opacity: 1; box-shadow: 0 0 0 1px var(--teal), 0 2px 10px rgba(0,0,0,.35); }
+.lba:hover, .lba:focus-visible { background: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 2px 10px rgba(0,0,0,.35); border-color: var(--bg); }
+.lba.up { top: calc(12px * var(--ui, 1)); } .lba.dn { bottom: calc(12px * var(--ui, 1)); }
+.lba i { width: calc(13px * var(--ui, 1)); height: calc(13px * var(--ui, 1)); border-color: #07090C; border-width: 0 calc(3px * var(--ui, 1)) calc(3px * var(--ui, 1)) 0; }
+@media (max-width: 560px) { .qe { grid-template-columns: 1fr; gap: 3px; } }
+
+/* snap lightbox: photo + caption are a centred group inside .lbi (fitSnap sizes the photo; until then the image fills the free area) */
+#lb .lbi { flex-direction: column; padding: 10px; }
+#lb .lbi img { position: static; inset: auto; flex: 1 1 0; min-height: 0; width: 100%; height: auto; max-width: none; max-height: none; object-fit: contain; }
+#lb .lbi .lbc { flex: 0 0 auto; align-self: stretch; padding: calc(8px * var(--ui, 1)) 12px 0; }

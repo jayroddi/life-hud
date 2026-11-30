@@ -720,7 +720,7 @@
   function showLb(i) {
     const n = SNAPS.length; if (!n) return;
     lbI = clamp(i, 0, n - 1); const s = SNAPS[lbI];
-    const img = $('lb-img'); img.classList.remove('in'); img.src = snapSrc(s); void img.offsetWidth; img.classList.add('in');
+    const img = $('lb-img'); img.classList.remove('in'); img.style.width = img.style.height = img.style.flex = ''; img.src = snapSrc(s); void img.offsetWidth; img.classList.add('in');
     $('lb-n').textContent = `${n - lbI} / ${n}`; /* chronological: oldest = 1, newest = n / n */
     /* the date is the caption under the photo, with the written caption after it if there is one */
     $('lb-c').innerHTML = `<span class="cdt">${esc(s.date)}</span>${s.caption ? ` <span class="cs">·</span> ${esc(s.caption)}` : ''}`;
@@ -728,10 +728,38 @@
     $('lb-up').hidden = lbI === n - 1; $('lb-dn').hidden = lbI === 0; /* newest is at the bottom: the top arrow goes back in time until the oldest, the bottom arrow comes forward until the newest */
     [lbI - 1, lbI + 1].forEach(k => { if (SNAPS[k]) { const p = new Image(); p.src = snapSrc(SNAPS[k]); } });
   }
+  /* the photo and its date caption are one group, centred in the frame: until the photo has loaded the image fills the free area (so the first frame is the same
+     for every snap); once loaded it is sized to exactly its contained size, so the caption sits directly below it at any screen size or orientation */
+  function fitSnap() {
+    const img = $('lb-img'), box = $('lb-box'), cap = $('lb-c'); if (!img.naturalWidth || !lb.classList.contains('on')) return;
+    const cs = getComputedStyle(box), aw = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), ah = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - cap.offsetHeight;
+    if (aw < 20 || ah < 20) return; const k = Math.min(aw / img.naturalWidth, ah / img.naturalHeight);
+    img.style.flex = '0 0 auto'; img.style.width = Math.floor(img.naturalWidth * k) + 'px'; img.style.height = Math.floor(img.naturalHeight * k) + 'px';
+  }
+  $('lb-img').addEventListener('load', fitSnap); addEventListener('resize', fitSnap); if (window.visualViewport) visualViewport.addEventListener('resize', fitSnap);
+  new MutationObserver(() => { fitSnap(); requestAnimationFrame(fitSnap); }).observe(lb, { attributes: true, attributeFilter: ['class', 'style'] });
   /* stepLb(+1) = one snap EARLIER (up), stepLb(-1) = one snap LATER (down); lbI 0 is the newest, shown on open */
   function stepLb(d) { if (!lb.classList.contains('on')) return; showLb(lbI + d); }
   function openLb(i) { if (!SNAPS.length) return; lb.classList.add('on'); lb.setAttribute('aria-hidden', 'false'); showLb(i || 0); }
   function closeLb() { lb.classList.remove('on'); lb.setAttribute('aria-hidden', 'true'); }
+  /* fit the overlays to what is actually visible: on phones the page is laid out 1180 wide and zoomed out, and the layout viewport can run under the browser
+     toolbars, which pushed the snap caption off screen. size each open overlay to the visual viewport, and publish --ui (how much to enlarge touch targets and
+     small text so they stay about as big as they are on a normal screen) */
+  function fitOverlays() {
+    const vv = window.visualViewport, W = vv ? vv.width : innerWidth, H = vv ? vv.height : innerHeight, L = vv ? vv.offsetLeft : 0, T = vv ? vv.offsetTop : 0;
+    const land = innerWidth > innerHeight, a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), dev = land ? b : a;
+    const ui = Math.max(1, Math.min(3.2, W / Math.min(dev || W, W)));
+    document.documentElement.style.setProperty('--ui', ui.toFixed(3));
+    ['lb', 'tlb', 'qlb', 'slb'].forEach(id => {
+      const o = document.getElementById(id); if (!o) return;
+      if (o.classList.contains('on')) { o.style.inset = 'auto'; o.style.left = L + 'px'; o.style.top = T + 'px'; o.style.width = W + 'px'; o.style.height = H + 'px'; }
+      else { o.style.inset = ''; o.style.left = o.style.top = o.style.width = o.style.height = ''; }
+    });
+  }
+  ['lb', 'tlb', 'qlb', 'slb'].forEach(id => { const o = document.getElementById(id); if (o) new MutationObserver(fitOverlays).observe(o, { attributes: true, attributeFilter: ['class'] }); });
+  addEventListener('resize', fitOverlays); addEventListener('orientationchange', fitOverlays);
+  if (window.visualViewport) { visualViewport.addEventListener('resize', fitOverlays); visualViewport.addEventListener('scroll', fitOverlays); }
+  fitOverlays();
   lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('#lb-x')) closeLb(); });
   $('lb-up').addEventListener('click', () => stepLb(1)); $('lb-dn').addEventListener('click', () => stepLb(-1));
   addEventListener('keydown', e => {
