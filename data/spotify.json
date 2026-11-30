@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "Washed Wine",
-  "artist": "LAVE",
-  "album": "Washed Wine",
+  "track": "Dare Me",
+  "artist": "Hotel Apache",
+  "album": "I’ll Explain Later",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/6ZEdXD3Eeh34PPNXcF0Tdz",
-  "progress_ms": 26579,
-  "duration_ms": 219457,
+  "spotify_url": "https://open.spotify.com/track/3UbisgFyhAQcZPx9yhVKkl",
+  "progress_ms": 171489,
+  "duration_ms": 239722,
   "played_at": null,
-  "updated_at": "2026-11-30T11:37:57-06:00",
+  "updated_at": "2026-11-30T11:58:43-06:00",
   "recent": [
     {
-      "track": "i'll still feel for you",
-      "artist": "PRETTY BLEAK",
-      "album": "i'll still feel for you",
-      "spotify_url": "https://open.spotify.com/track/0qNOicj66xgqIEf6h5FHc7",
-      "duration_ms": 211839,
-      "played_at": "2026-11-30T11:37:29-06:00"
+      "track": "Too Bad! I'm In Love With You",
+      "artist": "Kev Kelly",
+      "album": "Disaster, Baby!",
+      "spotify_url": "https://open.spotify.com/track/0bltp1cdwGQ0AiE9h8tDTZ",
+      "duration_ms": 196360,
+      "played_at": "2026-11-30T11:55:51-06:00"
     },
     {
-      "track": "leave in five",
-      "artist": "The Maine",
-      "album": "The Maine",
-      "spotify_url": "https://open.spotify.com/track/7BJvQLJsWdXb5cQ4deyHhA",
-      "duration_ms": 217945,
-      "played_at": "2026-11-30T11:33:57-06:00"
+      "track": "IWAYF",
+      "artist": "Honestly",
+      "album": "Inside Your Eyes, Without You Beside Me",
+      "spotify_url": "https://open.spotify.com/track/5ocwkIWEWL2W2KfdWq84AY",
+      "duration_ms": 205713,
+      "played_at": "2026-11-30T11:52:34-06:00"
     },
     {
-      "track": "Backslide",
-      "artist": "The Strike",
-      "album": "Backslide",
-      "spotify_url": "https://open.spotify.com/track/3kdd7AimavOw9LIBW2nyTd",
-      "duration_ms": 238008,
-      "played_at": "2026-11-30T11:30:18-06:00"
+      "track": "Never Know",
+      "artist": "ROM COM",
+      "album": "Never Know",
+      "spotify_url": "https://open.spotify.com/track/1GVFJb1V1CuXXn16E7ViRH",
+      "duration_ms": 194536,
+      "played_at": "2026-11-30T11:49:08-06:00"
     },
     {
-      "track": "Runaround",
-      "artist": "The Catalina",
-      "album": "Runaround",
-      "spotify_url": "https://open.spotify.com/track/4EyroIb0uLZLqhnLn8ymCH",
-      "duration_ms": 197706,
-      "played_at": "2026-11-30T11:26:20-06:00"
+      "track": "Sooner",
+      "artist": "Heart Of Gold",
+      "album": "Human Nature",
+      "spotify_url": "https://open.spotify.com/track/3I3cztm9B7DIryjEegY1AY",
+      "duration_ms": 212416,
+      "played_at": "2026-11-30T11:45:53-06:00"
     },
     {
-      "track": "Falling Back",
-      "artist": "Vacation Manor",
-      "album": "Girl, Say",
-      "spotify_url": "https://open.spotify.com/track/2oG6CtoUoaXQ4ycSEJGglJ",
-      "duration_ms": 250026,
-      "played_at": "2026-11-30T11:23:02-06:00"
+      "track": "Washed Wine",
+      "artist": "LAVE",
+      "album": "Washed Wine",
+      "spotify_url": "https://open.spotify.com/track/6ZEdXD3Eeh34PPNXcF0Tdz",
+      "duration_ms": 219457,
+      "played_at": "2026-11-30T11:41:09-06:00"
     }
   ]
 }

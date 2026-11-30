@@ -41,6 +41,15 @@
 
   /* ---------- wireframe grid with + crosshairs ---------- */
   const stage = $('stage'), gridC = $('grid'), gctx = gridC.getContext('2d');
+  /* center the stage in the viewport. flex `margin: auto` does it when the stage fits; when the stage is larger than the viewport (phones in landscape,
+     windows narrower than 1180) it is panned, so scroll once to the middle on load / orientation change, never after the user has panned */
+  let userPan = false;
+  function recenter(force) {
+    if (!force && userPan) return;
+    const de = document.documentElement, mx = Math.max(0, de.scrollWidth - de.clientWidth), my = Math.max(0, de.scrollHeight - de.clientHeight);
+    scrollTo({ left: Math.round(mx / 2), top: Math.round(my / 2), behavior: 'instant' });
+    if (force) userPan = false;
+  }
   function drawGrid() {
     const w = stage.clientWidth, h = stage.clientHeight;
     gridC.width = w * dpr; gridC.height = h * dpr;
@@ -562,15 +571,15 @@
     $('i-d').textContent = T.desc;
     $('t02').textContent = T.key === 'now' ? (NP().real ? 'REAL' : 'SAMPLE') : 'REAL';
   }
-  function setRatio() { /* slot 12 is the dev portfolio countdown now, nothing per target */ }
+  function setRatio() { /* slot 07 is the dev portfolio countdown now, nothing per target */ }
   function setLife(T) {
     const L = K.life;
     $('ls-n').textContent = L.last.toFixed(2);
     const dl = L.a7 - L.a30;
-    $('t04').textContent = `INDEX · ${md(L.through)}`; /* headline = latest COMPLETE day, never the partial export day */
+    $('t12').textContent = `INDEX · ${md(L.through)}`; /* headline = latest COMPLETE day, never the partial export day */
     $('ls-a').textContent = `7d ${L.a7.toFixed(1)} · 30d ${L.a30.toFixed(1)} · ${dl >= 0 ? '+' : '-'}${Math.abs(dl).toFixed(1)}`;
     $('ls-b').textContent = `ex ${L.weights.exercise} · code ${L.weights.code} · stp ${L.weights.steps} · fth ${L.weights.faith} · slp ${L.weights.sleep}`;
-    $('w04').title = `targets: ${L.targets.exercise_min}m x ${L.targets.exercise_days_per_week}d a week · ${L.targets.sleep_min / 60}h sleep · ${L.targets.steps / 1000}k steps · through ${md(L.through)}`;
+    $('w12').title = `targets: ${L.targets.exercise_min}m x ${L.targets.exercise_days_per_week}d a week · ${L.targets.sleep_min / 60}h sleep · ${L.targets.steps / 1000}k steps · through ${md(L.through)}`;
   }
   function setStat(T) {
     const s = $('stat-n'); if (!s) return; s.textContent = T.stat.n; s.className = T.stat.gold ? 'gold' : '';
@@ -586,7 +595,7 @@
     pulseY = s.ys.slice(-64); pulseLabel = s.label; pulseT0 = NOW();
     const ys = pulseY, avg = ys.reduce((a, b) => a + b, 0) / ys.length;
     const f = v => (Math.abs(v) >= 1000 ? fmt(v) : f1(v));
-    $('t11').textContent = s.label.split(' · ')[1].toUpperCase();
+    $('t03').textContent = s.label.split(' · ')[1].toUpperCase();
     $('pr').innerHTML = `${esc(s.label.split(' · ')[0].toUpperCase())} · LAST <b>${f(ys[ys.length - 1])}</b> · AVG ${f(avg)}`;
   }
   function drawPulse(now, t) {
@@ -803,7 +812,7 @@
   }
   function redrawStatic() { if (!K || !targets.length) return; const T = targets[active]; drawHabit(NOW()); drawPulse(NOW(), 0); }
 
-  /* 12 dev portfolio: live countdown to 2027-01-01 00:00:00 america/chicago (cst, -06:00) */
+  /* 07 dev portfolio: live countdown to 2027-01-01 00:00:00 america/chicago (cst, -06:00) */
   const LAUNCH = Date.parse('2027-01-01T00:00:00-06:00');
   const cdEl = { d: $('cd-d'), h: $('cd-h'), m: $('cd-m'), s: $('cd-s') };
   let cdLast = -1;
@@ -814,7 +823,7 @@
     const pad = n => String(n).padStart(2, '0');
     cdEl.d.textContent = String(Math.floor(s / 86400)); cdEl.h.textContent = pad(Math.floor(s % 86400 / 3600));
     cdEl.m.textContent = pad(Math.floor(s % 3600 / 60)); cdEl.s.textContent = pad(s % 60);
-    if (s === 0) { $('t12').textContent = 'LIVE'; $('cd-l').textContent = 'launched jan 1, 2027'; }
+    if (s === 0) { $('t07').textContent = 'LIVE'; $('cd-l').textContent = 'launched jan 1, 2027'; }
   }
 
   /* ---------- loop ---------- */
@@ -848,7 +857,7 @@
 
   /* ---------- tests / hooks ---------- */
   window.__fui = {
-    get terminalCount() { return TERM.length; }, pollTerminal, pollSnap, pollSpotify, get spotify() { return NP(); }, tlbOpen: () => tlb.classList.contains('on'), qlbOpen: () => qlb.classList.contains('on'), slbOpen: () => slb.classList.contains('on'), openSlb, closeSlb, openQlb, quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'),
+    recenter, get terminalCount() { return TERM.length; }, pollTerminal, pollSnap, pollSpotify, get spotify() { return NP(); }, tlbOpen: () => tlb.classList.contains('on'), qlbOpen: () => qlb.classList.contains('on'), slbOpen: () => slb.classList.contains('on'), openSlb, closeSlb, openQlb, quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'),
     get targets() { return targets.map(t => t.label); }, setTarget, get active() { return active; },
     overflow() {
       const bad = [];
@@ -879,7 +888,12 @@
     setTarget(fi, true); cam.x = camT.x; cam.y = camT.y; cam.z = camT.z;
     if (Q.get('focus') != null) pausedUntil = Infinity;
     setTimeout(() => { measureFeed(); setFeed(targets[active]); setTooltip(targets[active]); fitQuote(); setTerm(targets[active], true); }, 50);
-    addEventListener('resize', () => { resizeGraph(); drawGrid(); measureFeed(); setFeed(targets[active]); setTooltip(targets[active]); fitQuote(); });
+    addEventListener('resize', () => { resizeGraph(); drawGrid(); measureFeed(); setFeed(targets[active]); setTooltip(targets[active]); fitQuote(); recenter(false); });
+    addEventListener('orientationchange', () => { setTimeout(() => recenter(true), 120); setTimeout(() => recenter(true), 450); });
+    if (window.visualViewport) visualViewport.addEventListener('resize', () => recenter(false));
+    /* the user took over (touch, wheel, keys, pointer): stop auto-recentering on resize so panning and pinch are never fought */
+    ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, () => { userPan = true; }, { passive: true, capture: true }));
+    recenter(true); addEventListener('load', () => recenter(true));
     setSnap();
     if (!SHOT && !REC) { setInterval(pollTerminal, 3000); setInterval(pollSnap, 3000); setInterval(pollSpotify, 30000); }
     tickCountdown(NOW());

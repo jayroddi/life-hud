@@ -18,7 +18,12 @@ html, body { margin: 0; background: var(--bg); color: var(--ink);
   font-family: var(--mono); font-style: italic; font-weight: 500; font-size: 10px; line-height: 1.3;
   font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt' 0; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; transition: background .25s, color .25s; }
 /* the dashboard is always a landscape stage: at least 1180x820, about 16:11 or wider, and it can be panned on smaller screens */
-#stage { --sh: max(820px, min(100vh, calc(max(100vw, 1180px) * .72))); position: relative; width: max(100%, 1180px); height: var(--sh); overflow: hidden; }
+/* centering: body is a flex box at least one dynamic viewport tall (dvh follows the mobile url bar), the stage sits on `margin: auto` so it is centered both ways
+   when it is smaller than the viewport (tall phone screens, big monitors) and falls back to top-left + panning when it is bigger (fui.js then scrolls to the middle once).
+   safe-area insets keep the fitted stage clear of notches / the duo hinge on the cover screen. */
+body { min-height: 100vh; min-height: 100dvh; display: flex; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+#stage { --sh: max(820px, min(100vh, calc(max(100vw, 1180px) * .72))); position: relative; flex: 0 0 auto; margin: auto; width: max(100%, 1180px); height: var(--sh); overflow: hidden; }
+@supports (height: 100dvh) { #stage { --sh: max(820px, min(100dvh, calc(max(100vw, 1180px) * .72))); } }
 #grid { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
 #shell { position: absolute; inset: 0; z-index: 1; display: grid; grid-template-rows: 58% 42%; }
 em, i, b, strong, span, small, dt, dd, pre, li, button, p { font-style: italic; }
@@ -127,6 +132,9 @@ html.shot #term .caret { animation: none; }
 .sp .pb i { position: absolute; left: 0; top: 2px; height: 3px; width: 0; background: var(--teal); box-shadow: var(--glow); }
 .sp .pb i::after { content: ""; position: absolute; right: -2px; top: -2px; width: 3px; height: 7px; background: var(--gold, var(--goldtxt)); }
 .sp .pt { color: var(--ink2); white-space: nowrap; flex: 0 0 auto; }
+/* shared `↗ open` label: same look as the spotify card's .go (gold, 8px, uppercase, .06em), pinned bottom-right of every module that opens full screen (05 snap, 08 terminal, 09 quote). clicks fall through to the module */
+.opn { position: absolute; right: 5px; bottom: 3px; z-index: 3; padding: 0 3px; background: var(--panel); font-size: 8px; letter-spacing: .06em; line-height: 1.3; color: var(--goldtxt); font-weight: 800; white-space: nowrap; text-transform: uppercase; pointer-events: none; }
+.b:hover > .opn, .b:focus-within > .opn { text-decoration: underline; }
 .sp a.go { text-decoration: none; } .sp a.go:hover { text-decoration: underline; } .sp .go { margin-left: auto; color: var(--goldtxt); font-weight: 800; white-space: nowrap; text-transform: uppercase; flex: 0 0 auto; }
 #t10.pl { color: var(--teal); font-weight: 800; } #t10.pl::before { content: "● "; font-size: 7px; vertical-align: 1px; }
 #t10.pa { color: var(--goldtxt); font-weight: 800; } #t10.rc { color: var(--ink2); }
@@ -217,3 +225,4 @@ html.shot .lba i { animation: none; }
 .qe .qx { color: var(--ink); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 .qe .qx b { display: block; margin-top: 5px; font-size: 9.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--teal); }
 @media (max-width: 560px) { .qe { grid-template-columns: 1fr; gap: 3px; } }
+#w05 .opn { right: 13px; bottom: 9px; }
