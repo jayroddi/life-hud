@@ -23,23 +23,21 @@
   const ease = t => 1 - Math.pow(1 - t, 3);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-  /* ---------- theme ---------- */
+  /* ---------- theme: follows the system, no in-page toggle, leftover saved choices are cleared ---------- */
   let COL = {};
   function readColors() {
     const s = getComputedStyle(root); const g = n => s.getPropertyValue(n).trim();
     COL = { bg: g('--bg'), ink: g('--ink'), ink2: g('--ink2'), teal: g('--teal'), teal2: g('--teal2'), gold: g('--gold'), goldtxt: g('--goldtxt'), line: g('--line'), line2: g('--line2'), panel: g('--panel'), light: root.dataset.theme === 'light' };
   }
-  function setTheme(t, save) {
+  function applySystemTheme() {
+    try { localStorage.removeItem('kronos-fui-theme'); } catch (e) {}
+    const t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    const changed = root.dataset.theme !== t;
     root.dataset.theme = t;
-    if (save) { try { localStorage.setItem('kronos-fui-theme', t); } catch (e) {} }
-    document.querySelectorAll('#tog button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t ? 'true' : 'false'));
-    readColors(); drawGrid(); redrawStatic();
+    readColors();
+    if (changed) { drawGrid(); redrawStatic(); }
   }
-  document.querySelectorAll('#tog button').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t, true)));
-  matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
-    if (Q.get('theme')) return; try { if (localStorage.getItem('kronos-fui-theme')) return; } catch (x) {}
-    setTheme(e.matches ? 'light' : 'dark', false);
-  });
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', applySystemTheme);
 
   /* ---------- wireframe grid with + crosshairs ---------- */
   const stage = $('stage'), gridC = $('grid'), gctx = gridC.getContext('2d');
@@ -51,6 +49,24 @@
     const de = document.documentElement, mx = Math.max(0, de.scrollWidth - de.clientWidth), my = Math.max(0, de.scrollHeight - de.clientHeight);
     try { scrollTo(Math.round(mx / 2), Math.round(my / 2)); } catch (e) { /* never let positioning break the dashboard */ }
     if (force) userPan = false;
+  }
+  /* recompute the stage box after rotate / resize: vh/dvh and WebKit's abspos ::after can stay at the load-time size,
+     which put the dashed border through the last module row and left the stage uncentered. also flip the viewport
+     meta so a landscape load that rotates to portrait gets the same width=1180 layout as a portrait-first load. */
+  function fitStage() {
+    const meta = document.querySelector('meta[name=viewport]');
+    if (meta) {
+      const want = Math.min(screen.width, innerWidth) < 1180
+        ? 'width=1180, viewport-fit=cover'
+        : 'width=device-width, initial-scale=1, viewport-fit=cover';
+      if (meta.getAttribute('content') !== want) meta.setAttribute('content', want);
+    }
+    const vw = innerWidth, vh = innerHeight;
+    const sh = Math.max(820, Math.min(vh, Math.max(vw, 1180) * 0.72));
+    stage.style.setProperty('--sh', sh + 'px');
+    document.body.style.minHeight = Math.max(vh, sh) + 'px';
+    const f = document.getElementById('stage-frame');
+    if (f) { f.style.top = '0'; f.style.left = '0'; f.style.width = stage.clientWidth + 'px'; f.style.height = stage.clientHeight + 'px'; }
   }
   function drawGrid() {
     const w = stage.clientWidth, h = stage.clientHeight;
@@ -891,7 +907,7 @@
 
   /* ---------- tests / hooks ---------- */
   window.__fui = {
-    recenter, get terminalCount() { return TERM.length; }, pollTerminal, pollSnap, pollSpotify, get spotify() { return NP(); }, tlbOpen: () => tlb.classList.contains('on'), qlbOpen: () => qlb.classList.contains('on'), slbOpen: () => slb.classList.contains('on'), openSlb, closeSlb, openQlb, quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'),
+    recenter, fitStage, get terminalCount() { return TERM.length; }, pollTerminal, pollSnap, pollSpotify, get spotify() { return NP(); }, tlbOpen: () => tlb.classList.contains('on'), qlbOpen: () => qlb.classList.contains('on'), slbOpen: () => slb.classList.contains('on'), openSlb, closeSlb, openQlb, quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'),
     get targets() { return targets.map(t => t.label); }, setTarget, get active() { return active; },
     overflow() {
       const bad = [];
@@ -915,16 +931,18 @@
     try { SP = await loadSpotify(); } catch (e) { SP = null; }
     try { TERM = await loadTerminal(); } catch (e) { console.error('terminal.json failed', e); TERM = []; } B.x = Float32Array.from(b.x); B.y = Float32Array.from(b.y);
     readColors();
-    setTheme(root.dataset.theme, false);
+    applySystemTheme();
     $('gcount').textContent = `GRAPH / ${fmt(B.n)} NODES - ${fmt(B.m)} LINKS`;
     buildTargets(); buildBars(); resizeGraph(); drawGrid(); measureFeed();
     const fq = Q.get('focus'); const fi = fq != null && fq !== '' ? clamp(parseInt(fq, 10) || 0, 0, targets.length - 1) : (SHOT ? 2 : 0);
     setTarget(fi, true); cam.x = camT.x; cam.y = camT.y; cam.z = camT.z;
     if (Q.get('focus') != null) pausedUntil = Infinity;
     setTimeout(() => { measureFeed(); setFeed(targets[active]); setTooltip(targets[active]); fitQuote(); setTerm(targets[active], true); }, 50);
-    addEventListener('resize', () => { resizeGraph(); drawGrid(); measureFeed(); setFeed(targets[active]); setTooltip(targets[active]); fitQuote(); recenter(false); });
-    addEventListener('orientationchange', () => { setTimeout(() => recenter(true), 120); setTimeout(() => recenter(true), 450); });
-    if (window.visualViewport) visualViewport.addEventListener('resize', () => recenter(false));
+    const relayout = force => { fitStage(); resizeGraph(); drawGrid(); measureFeed(); setFeed(targets[active]); setTooltip(targets[active]); fitQuote(); recenter(force); };
+    fitStage();
+    addEventListener('resize', () => relayout(false));
+    addEventListener('orientationchange', () => { relayout(true); setTimeout(() => relayout(true), 120); setTimeout(() => relayout(true), 450); });
+    if (window.visualViewport) visualViewport.addEventListener('resize', () => relayout(false));
     /* the user took over (touch, wheel, keys, pointer): stop auto-recentering on resize so panning and pinch are never fought */
     ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, () => { userPan = true; }, { passive: true, capture: true }));
     setSnap();
@@ -932,7 +950,7 @@
     tickCountdown(NOW());
     document.documentElement.classList.add('ready'); window.__ready = true;
     if (REC) { window.__fuiStep = ms => { recT += ms; frame(recT); }; } else requestAnimationFrame(frame);
-    recenter(true); addEventListener('load', () => recenter(true));
+    fitStage(); recenter(true); addEventListener('load', () => { fitStage(); recenter(true); });
   }
   start().catch(e => { console.error(e); document.body.insertAdjacentHTML('beforeend', '<pre style="position:fixed;left:12px;bottom:12px;color:#FFD700">load failed</pre>'); });
 })();
