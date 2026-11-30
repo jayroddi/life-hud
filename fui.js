@@ -8,7 +8,9 @@
   /* ?rec=1: deterministic clock for video capture, the recorder calls __fuiStep(ms) instead of rAF */
   const REC = Q.get('rec') === '1'; let recT = 0; const recBase = Date.now();
   const NOW = () => (REC ? recT : performance.now());
-  const $ = id => document.getElementById(id);
+  /* null-safe lookup: if the html and js on screen are ever from different deploys (a cached fui.js against a newer index.html) a missing id must never abort init.
+     it hands back a detached element so every `$('x').textContent = ...` is a harmless no-op. (the real fix is the ?v= build stamp on fui.js / fui.css in index.html) */
+  const $ = id => document.getElementById(id) || document.createElement('div');
   const root = document.documentElement;
   if (SHOT) root.classList.add('shot');
   const DPR = Math.min(2, Math.max(1, devicePixelRatio || 1)) * (Q.get('dpr') ? +Q.get('dpr') / (devicePixelRatio || 1) : 1);
@@ -47,7 +49,7 @@
   function recenter(force) {
     if (!force && userPan) return;
     const de = document.documentElement, mx = Math.max(0, de.scrollWidth - de.clientWidth), my = Math.max(0, de.scrollHeight - de.clientHeight);
-    scrollTo({ left: Math.round(mx / 2), top: Math.round(my / 2), behavior: 'instant' });
+    try { scrollTo(Math.round(mx / 2), Math.round(my / 2)); } catch (e) { /* never let positioning break the dashboard */ }
     if (force) userPan = false;
   }
   function drawGrid() {
@@ -540,10 +542,10 @@
       const txt = last ? typeFull.slice(0, Math.min(typeFull.length, typeI)) : e.text;
       return `<div class="ln"><span class="ts">${esc(termStamp(e.ts))}</span><span class="tx">${esc(txt)}${last ? caret : ''}</span></div>`;
     };
-    const head = `<div class="pl"><span class="p">&gt;</span> terminal --tail ${n}</div>`;
+    const headK = k => `<div class="pl"><span class="p">&gt;</span> terminal --tail ${k}</div>`; /* counts the lines actually shown */
     // newest at the bottom; add older rows while they fit
     let take = 1;
-    const build = k => head + TERM.slice(n - k).map((e, i, a) => row(e, i === a.length - 1)).join('');
+    const build = k => headK(k) + TERM.slice(n - k).map((e, i, a) => row(e, i === a.length - 1)).join('');
     termEl.innerHTML = build(take);
     // measure with the full text so the box does not jump while typing
     const saveI = typeI; typeI = 1e9;
@@ -875,7 +877,7 @@
 
   async function start() {
     try { await Promise.all([document.fonts.load('italic 500 10px "JetBrains Mono"'), document.fonts.load('italic 800 10px "JetBrains Mono"')]); } catch (e) {}
-    const [k, b] = await Promise.all([fetch('data/kronos.json').then(r => r.json()), fetch('data/brain-layout.json').then(r => r.json())]);
+    const [k, b] = await Promise.all([fetch('data/kronos.json', { cache: 'no-cache' }).then(r => r.json()), fetch('data/brain-layout.json', { cache: 'no-cache' }).then(r => r.json())]);
     K = k; B = b;
     try { SNAPS = await loadSnaps(); } catch (e) { console.error('snaps.json failed', e); SNAPS = []; }
     try { SP = await loadSpotify(); } catch (e) { SP = null; }
@@ -893,12 +895,12 @@
     if (window.visualViewport) visualViewport.addEventListener('resize', () => recenter(false));
     /* the user took over (touch, wheel, keys, pointer): stop auto-recentering on resize so panning and pinch are never fought */
     ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, () => { userPan = true; }, { passive: true, capture: true }));
-    recenter(true); addEventListener('load', () => recenter(true));
     setSnap();
     if (!SHOT && !REC) { setInterval(pollTerminal, 3000); setInterval(pollSnap, 3000); setInterval(pollSpotify, 30000); }
     tickCountdown(NOW());
     document.documentElement.classList.add('ready'); window.__ready = true;
     if (REC) { window.__fuiStep = ms => { recT += ms; frame(recT); }; } else requestAnimationFrame(frame);
+    recenter(true); addEventListener('load', () => recenter(true));
   }
   start().catch(e => { console.error(e); document.body.insertAdjacentHTML('beforeend', '<pre style="position:fixed;left:12px;bottom:12px;color:#FFD700">load failed</pre>'); });
 })();

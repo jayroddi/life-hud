@@ -1,16 +1,32 @@
 {
   "is_sample": false,
-  "status": "PLAYING",
-  "track": "Dare Me",
-  "artist": "Hotel Apache",
-  "album": "I’ll Explain Later",
+  "status": "RECENT",
+  "track": "Afterthought",
+  "artist": "The Band CAMINO",
+  "album": "NeverAlways (Vol. 2)",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/3UbisgFyhAQcZPx9yhVKkl",
-  "progress_ms": 171489,
-  "duration_ms": 239722,
-  "played_at": null,
-  "updated_at": "2026-11-30T11:58:43-06:00",
+  "spotify_url": "https://open.spotify.com/track/2PEv0vkVsJeFCVUAn8CNDL",
+  "progress_ms": null,
+  "duration_ms": 260440,
+  "played_at": "2026-11-30T12:04:12-06:00",
+  "updated_at": "2026-11-30T12:12:28-06:00",
   "recent": [
+    {
+      "track": "Afterthought",
+      "artist": "The Band CAMINO",
+      "album": "NeverAlways (Vol. 2)",
+      "spotify_url": "https://open.spotify.com/track/2PEv0vkVsJeFCVUAn8CNDL",
+      "duration_ms": 260440,
+      "played_at": "2026-11-30T12:04:12-06:00"
+    },
+    {
+      "track": "Dare Me",
+      "artist": "Hotel Apache",
+      "album": "I’ll Explain Later",
+      "spotify_url": "https://open.spotify.com/track/3UbisgFyhAQcZPx9yhVKkl",
+      "duration_ms": 239722,
+      "played_at": "2026-11-30T11:59:51-06:00"
+    },
     {
       "track": "Too Bad! I'm In Love With You",
       "artist": "Kev Kelly",
@@ -34,22 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/1GVFJb1V1CuXXn16E7ViRH",
       "duration_ms": 194536,
       "played_at": "2026-11-30T11:49:08-06:00"
-    },
-    {
-      "track": "Sooner",
-      "artist": "Heart Of Gold",
-      "album": "Human Nature",
-      "spotify_url": "https://open.spotify.com/track/3I3cztm9B7DIryjEegY1AY",
-      "duration_ms": 212416,
-      "played_at": "2026-11-30T11:45:53-06:00"
-    },
-    {
-      "track": "Washed Wine",
-      "artist": "LAVE",
-      "album": "Washed Wine",
-      "spotify_url": "https://open.spotify.com/track/6ZEdXD3Eeh34PPNXcF0Tdz",
-      "duration_ms": 219457,
-      "played_at": "2026-11-30T11:41:09-06:00"
     }
   ]
 }
