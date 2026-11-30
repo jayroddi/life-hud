@@ -720,7 +720,7 @@
   function showLb(i) {
     const n = SNAPS.length; if (!n) return;
     lbI = clamp(i, 0, n - 1); const s = SNAPS[lbI];
-    const img = $('lb-img'); img.classList.remove('in'); img.style.width = img.style.height = img.style.flex = ''; img.src = snapSrc(s); void img.offsetWidth; img.classList.add('in');
+    const img = $('lb-img'), pic = $('lb-pic'); img.classList.remove('in'); img.style.width = img.style.height = img.style.flex = ''; if (pic) pic.style.width = pic.style.height = pic.style.flex = ''; img.src = snapSrc(s); void img.offsetWidth; img.classList.add('in');
     $('lb-n').textContent = `${n - lbI} / ${n}`; /* chronological: oldest = 1, newest = n / n */
     /* the date is the caption under the photo, with the written caption after it if there is one */
     $('lb-c').innerHTML = `<span class="cdt">${esc(s.date)}</span>${s.caption ? ` <span class="cs">·</span> ${esc(s.caption)}` : ''}`;
@@ -731,10 +731,12 @@
   /* the photo and its date caption are one group, centred in the frame: until the photo has loaded the image fills the free area (so the first frame is the same
      for every snap); once loaded it is sized to exactly its contained size, so the caption sits directly below it at any screen size or orientation */
   function fitSnap() {
-    const img = $('lb-img'), box = $('lb-box'), cap = $('lb-c'); if (!img.naturalWidth || !lb.classList.contains('on')) return;
+    const img = $('lb-img'), box = $('lb-box'), cap = $('lb-c'), pic = $('lb-pic'); if (!img.naturalWidth || !lb.classList.contains('on')) return;
     const cs = getComputedStyle(box), aw = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), ah = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - cap.offsetHeight;
     if (aw < 20 || ah < 20) return; const k = Math.min(aw / img.naturalWidth, ah / img.naturalHeight);
-    img.style.flex = '0 0 auto'; img.style.width = Math.floor(img.naturalWidth * k) + 'px'; img.style.height = Math.floor(img.naturalHeight * k) + 'px';
+    const w = Math.floor(img.naturalWidth * k) + 'px', h = Math.floor(img.naturalHeight * k) + 'px';
+    img.style.flex = '0 0 auto'; img.style.width = w; img.style.height = h;
+    if (pic) { pic.style.flex = '0 0 auto'; pic.style.width = w; pic.style.height = h; }
   }
   $('lb-img').addEventListener('load', fitSnap); addEventListener('resize', fitSnap); if (window.visualViewport) visualViewport.addEventListener('resize', fitSnap);
   new MutationObserver(() => { fitSnap(); requestAnimationFrame(fitSnap); }).observe(lb, { attributes: true, attributeFilter: ['class', 'style'] });
