@@ -273,7 +273,7 @@
       const grew = next.length > TERM.length;
       TERM = next; applyTerminal(byKey0(targets, 'terminal'));
       const T = targets[active]; setTooltip(T); setInspector(T); setTags(T); setRatio(T); setLife(T); setStat(T);
-      setTerm(T, grew); if (tlb.classList.contains('on')) { const st = tlist.scrollTop; renderTlb(); tlist.scrollTop = st; }
+      setTerm(T, grew); if (tlb.classList.contains('on')) { const atB = tlist.scrollHeight - tlist.clientHeight - tlist.scrollTop < 4, st = tlist.scrollTop; renderTlb(); tlist.scrollTop = atB ? tlist.scrollHeight : st; }
     } catch (e) { /* keep last good copy */ }
   }
 
@@ -473,28 +473,28 @@
     });
   }
 
-  /* terminal lightbox: every entry, newest at the top, one continuous scroll */
+  /* terminal lightbox: every entry, oldest at the top, NEWEST AT THE BOTTOM, opens scrolled to the newest; scrolling up goes back in time */
   const tlb = $('tlb'), tlist = $('tlist');
   const termStampFull = iso => ctParts(iso).md;
   function renderTlb() {
     const n = TERM.length;
     $('tlb-n').textContent = `${n} ${n === 1 ? 'ENTRY' : 'ENTRIES'}`;
-    tlist.innerHTML = n ? TERM.slice().reverse().map(e => `<div class="te"><span class="ts">${esc(termStampFull(e.ts))}</span><span class="tx">${esc(e.text)}</span></div>`).join('')
+    tlist.innerHTML = n ? TERM.slice().map(e => `<div class="te"><span class="ts">${esc(termStampFull(e.ts))}</span><span class="tx">${esc(e.text)}</span></div>`).join('')
       : '<div class="te empty"><span class="p">&gt;</span> terminal --ready<br><span class="d">awaiting first entry<span class="caret"></span></span></div>';
   }
-  function openTlb() { renderTlb(); tlb.classList.add('on'); tlb.setAttribute('aria-hidden', 'false'); tlist.scrollTop = 0; tlist.focus({ preventScroll: true }); }
+  function openTlb() { renderTlb(); tlb.classList.add('on'); tlb.setAttribute('aria-hidden', 'false'); tlist.scrollTop = tlist.scrollHeight; tlist.focus({ preventScroll: true }); }
   function closeTlb() { tlb.classList.remove('on'); tlb.setAttribute('aria-hidden', 'true'); }
   tlb.addEventListener('click', e => { if (e.target === tlb || e.target.closest('#tlb-x')) closeTlb(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && tlb.classList.contains('on')) closeTlb(); });
   $('termbtn').addEventListener('click', openTlb);
-  /* quote lightbox: every daily quote, newest at the top, one continuous scroll (same treatment as the terminal lightbox) */
+  /* quote lightbox: every daily quote, oldest at the top, NEWEST AT THE BOTTOM, opens scrolled to the newest (same treatment as the terminal lightbox) */
   const qlb = $('qlb'), qlist = $('qlist');
   function renderQlb() {
     const n = K.quotes.length;
     $('qlb-n').textContent = `${n} ${n === 1 ? 'QUOTE' : 'QUOTES'}`;
-    qlist.innerHTML = K.quotes.map(q => `<div class="qe"><span class="qd">${esc(String(q.date).replace(/-/g, '.'))}</span><span class="qx">“${esc(q.text)}”<b>— ${esc(q.author)}</b></span></div>`).join('');
+    qlist.innerHTML = K.quotes.slice().reverse().map(q => `<div class="qe"><span class="qd">${esc(String(q.date).replace(/-/g, '.'))}</span><span class="qx">“${esc(q.text)}”<b>— ${esc(q.author)}</b></span></div>`).join('');
   }
-  function openQlb() { renderQlb(); qlb.classList.add('on'); qlb.setAttribute('aria-hidden', 'false'); qlist.scrollTop = 0; qlist.focus({ preventScroll: true }); }
+  function openQlb() { renderQlb(); qlb.classList.add('on'); qlb.setAttribute('aria-hidden', 'false'); qlist.scrollTop = qlist.scrollHeight; qlist.focus({ preventScroll: true }); }
   function closeQlb() { qlb.classList.remove('on'); qlb.setAttribute('aria-hidden', 'true'); }
   qlb.addEventListener('click', e => { if (e.target === qlb || e.target.closest('#qlb-x')) closeQlb(); });
   addEventListener('keydown', e => {
@@ -721,30 +721,32 @@
     const n = SNAPS.length; if (!n) return;
     lbI = clamp(i, 0, n - 1); const s = SNAPS[lbI];
     const img = $('lb-img'); img.classList.remove('in'); img.src = snapSrc(s); void img.offsetWidth; img.classList.add('in');
-    $('lb-n').textContent = `${lbI + 1} / ${n}`;
+    $('lb-n').textContent = `${n - lbI} / ${n}`; /* chronological: oldest = 1, newest = n / n */
     /* the date is the caption under the photo, with the written caption after it if there is one */
-    $('lb-c').innerHTML = `<span class="cd">${esc(s.date)}</span>${s.caption ? ` <span class="cs">·</span> ${esc(s.caption)}` : ''}`;
+    $('lb-c').innerHTML = `<span class="cdt">${esc(s.date)}</span>${s.caption ? ` <span class="cs">·</span> ${esc(s.caption)}` : ''}`;
     document.querySelector('.lbf:not(.tf) .lbk').style.visibility = n > 1 ? '' : 'hidden';
-    $('lb-up').hidden = lbI === 0; $('lb-dn').hidden = lbI === n - 1; /* top arrow only once you are on an older snap, bottom arrow until the oldest */
+    $('lb-up').hidden = lbI === n - 1; $('lb-dn').hidden = lbI === 0; /* newest is at the bottom: the top arrow goes back in time until the oldest, the bottom arrow comes forward until the newest */
     [lbI - 1, lbI + 1].forEach(k => { if (SNAPS[k]) { const p = new Image(); p.src = snapSrc(SNAPS[k]); } });
   }
+  /* stepLb(+1) = one snap EARLIER (up), stepLb(-1) = one snap LATER (down); lbI 0 is the newest, shown on open */
   function stepLb(d) { if (!lb.classList.contains('on')) return; showLb(lbI + d); }
   function openLb(i) { if (!SNAPS.length) return; lb.classList.add('on'); lb.setAttribute('aria-hidden', 'false'); showLb(i || 0); }
   function closeLb() { lb.classList.remove('on'); lb.setAttribute('aria-hidden', 'true'); }
   lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('#lb-x')) closeLb(); });
-  $('lb-up').addEventListener('click', () => stepLb(-1)); $('lb-dn').addEventListener('click', () => stepLb(1));
+  $('lb-up').addEventListener('click', () => stepLb(1)); $('lb-dn').addEventListener('click', () => stepLb(-1));
   addEventListener('keydown', e => {
     if (!lb.classList.contains('on')) return;
     if (e.key === 'Escape') closeLb();
-    else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); stepLb(1); }
-    else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); stepLb(-1); }
+    else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); stepLb(-1); }
+    else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); stepLb(1); }
+    else if (e.key === 'Home') { e.preventDefault(); showLb(SNAPS.length - 1); } else if (e.key === 'End') { e.preventDefault(); showLb(0); }
   });
-  /* wheel down / swipe up = older snap, wheel up / swipe down = newer snap */
-  lb.addEventListener('wheel', e => { e.preventDefault(); const t = performance.now(); if (t - lbBusy < 320 || Math.abs(e.deltaY) < 4) return; lbBusy = t; stepLb(e.deltaY > 0 ? 1 : -1); }, { passive: false });
+  /* like every list here, newest is at the bottom: wheel up / swipe down = earlier snap, wheel down / swipe up = later snap */
+  lb.addEventListener('wheel', e => { e.preventDefault(); const t = performance.now(); if (t - lbBusy < 320 || Math.abs(e.deltaY) < 4) return; lbBusy = t; stepLb(e.deltaY > 0 ? -1 : 1); }, { passive: false });
   let ty0 = null, tx0 = null;
   lb.addEventListener('touchstart', e => { ty0 = e.touches[0].clientY; tx0 = e.touches[0].clientX; }, { passive: true });
   lb.addEventListener('touchmove', e => { if (ty0 !== null) e.preventDefault(); }, { passive: false });
-  lb.addEventListener('touchend', e => { if (ty0 === null) return; const dy = e.changedTouches[0].clientY - ty0, dx = e.changedTouches[0].clientX - tx0; ty0 = null; if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx)) stepLb(dy < 0 ? 1 : -1); }, { passive: true });
+  lb.addEventListener('touchend', e => { if (ty0 === null) return; const dy = e.changedTouches[0].clientY - ty0, dx = e.changedTouches[0].clientX - tx0; ty0 = null; if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx)) stepLb(dy < 0 ? -1 : 1); }, { passive: true });
   async function loadSnaps() {
     const r = await fetch(`${SNAP_URL}${SNAP_URL.includes('?') ? '&' : '?'}_=${Date.now()}`, { cache: 'no-store' });
     if (!r.ok) throw new Error('snaps.json ' + r.status);
@@ -791,7 +793,7 @@
     if (qShown === q) { fitQuote(); return; }
     qShown = q;
     qCur = { text: `“${q.text}”`, author: `— ${q.author} · ${md(q.date)}` }; $('t09').textContent = q.date === todayCT() ? 'TODAY' : md(q.date);
-    qTyped = SHOT ? 1e9 : 0; qA.textContent = qCur.author; fitQuote(); showQuote(SHOT ? qCur.text.length : 0);
+    qTyped = SHOT ? 1e9 : 0; qA.innerHTML = `<span class="qa-n">— ${esc(q.author)}</span> · <span class="qa-d">${esc(md(q.date))}</span>`; fitQuote(); showQuote(SHOT ? qCur.text.length : 0);
   }
   /* typed part visible, the rest invisible but still laid out, so the centered block never jumps while typing */
   function showQuote(n) { qT.innerHTML = `${esc(qCur.text.slice(0, n))}<span style="visibility:hidden">${esc(qCur.text.slice(n))}</span>`; }
