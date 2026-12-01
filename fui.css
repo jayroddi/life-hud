@@ -17,9 +17,10 @@ html { overflow: hidden; scrollbar-width: thin; scrollbar-color: var(--line2) tr
 html, body { margin: 0; background: var(--bg); color: var(--ink);
   font-family: var(--mono); font-style: italic; font-weight: 500; font-size: 10px; line-height: 1.3;
   font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt' 0; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; transition: background .25s, color .25s; }
-/* the dashboard is a 1180x820 landscape stage, contain-fitted into the visual viewport (minus safe-area insets)
+/* the dashboard is a 1180x820 landscape stage, contain-fitted into the layout viewport (minus safe-area insets)
    so all 12 modules and the dashed frame stay on screen with no scrolling — including iOS standalone, where the
-   status-bar pill and home indicator eat into the 1180x820 screen. scale is capped at 1920/1180 (~1.627x). */
+   status-bar pill and home indicator eat into the 1180x820 screen. scale is capped at 1920/1180 (~1.627x).
+   pinch-zoom is allowed: fitStage skips refits while visualViewport.scale > 1.01. */
 :root { --scale: 1; --sw: 1180px; --sh: 820px; }
 html, body { height: 100%; height: 100dvh; }
 body { display: flex; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }

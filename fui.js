@@ -41,7 +41,7 @@
 
   /* ---------- wireframe grid with + crosshairs ---------- */
   const stage = $('stage'), gridC = $('grid'), gctx = gridC.getContext('2d');
-  /* the 1180x820 stage is contain-fitted into the visual viewport minus safe-area insets and centered with flex.
+  /* the 1180x820 stage is contain-fitted into the layout viewport minus safe-area insets and centered with flex.
      it should never need panning; recenter remains a safety net if the document still overflows. */
   let userPan = false;
   function recenter(force) {
@@ -51,10 +51,26 @@
     if (force) userPan = false;
   }
   const DESIGN_W = 1180, DESIGN_H = 820, SCALE_CAP = 1920 / 1180;
-  /* recompute contain-scale after rotate / resize / visualViewport changes. also flip the viewport meta so a
+  /* skip refits while pinch-zoomed. the old guard (visualViewport.width vs innerWidth) failed on iOS, where
+     innerWidth often tracks the visual viewport, so fitStage shrank the stage and cancelled the zoom.
+     visualViewport.scale is the signal, but WebKit with width=1180 reports the initial layout scale (~device/1180)
+     at rest, not 1, so compare against the rest scale captured after an unzoomed fit. also skip viewport-meta
+     rewrites, which would reset zoom. */
+  let restScale = 0;
+  function pinchedZoom() {
+    const vv = window.visualViewport;
+    if (!vv) return false;
+    if (vv.scale > 1.01) return true;
+    const base = restScale || 1;
+    return vv.scale > base * 1.01;
+  }
+  /* recompute contain-scale after rotate / resize / toolbar changes. also flip the viewport meta so a
      landscape load that rotates to portrait gets the same width=1180 layout as a portrait-first load.
-     scale = min(availW/1180, availH/820, 1920/1180) using visualViewport and env(safe-area-inset-*). */
+     size from the layout viewport (documentElement.clientWidth/Height) minus env(safe-area-inset-*);
+     when not pinch-zoomed, also contain-fit to a smaller visual viewport (browser toolbars).
+     scale = min(availW/1180, availH/820, 1920/1180). */
   function fitStage() {
+    if (pinchedZoom()) return;
     const meta = document.querySelector('meta[name=viewport]');
     if (meta) {
       const want = Math.min(screen.width, innerWidth) < 1180
@@ -62,12 +78,9 @@
         : 'width=device-width, initial-scale=1, viewport-fit=cover';
       if (meta.getAttribute('content') !== want) meta.setAttribute('content', want);
     }
-    const vv = window.visualViewport;
-    /* if the user is pinch-zoomed, visualViewport shrinks; keep the current scale so we don't fight the pinch */
-    const pinched = vv && Math.abs(vv.width - innerWidth) > 2;
-    const vw = (!pinched && vv) ? vv.width : innerWidth;
-    const vh = (!pinched && vv) ? vv.height : innerHeight;
-    if (pinched) return;
+    const de = document.documentElement, vv = window.visualViewport;
+    let vw = de.clientWidth || innerWidth, vh = de.clientHeight || innerHeight;
+    if (vv && vv.scale <= 1.01) { vw = Math.min(vw, vv.width); vh = Math.min(vh, vv.height); }
     const bs = getComputedStyle(document.body);
     const padT = parseFloat(bs.paddingTop) || 0, padR = parseFloat(bs.paddingRight) || 0;
     const padB = parseFloat(bs.paddingBottom) || 0, padL = parseFloat(bs.paddingLeft) || 0;
@@ -83,6 +96,7 @@
     document.body.style.minHeight = vh + 'px';
     const f = document.getElementById('stage-frame');
     if (f) { f.style.top = '0'; f.style.left = '0'; f.style.width = DESIGN_W + 'px'; f.style.height = DESIGN_H + 'px'; }
+    if (vv && vv.scale) restScale = vv.scale;
   }
   fitStage();
   function drawGrid() {
@@ -924,7 +938,7 @@
 
   /* ---------- tests / hooks ---------- */
   window.__fui = {
-    recenter, fitStage, get terminalCount() { return TERM.length; }, pollTerminal, pollSnap, pollSpotify, get spotify() { return NP(); }, tlbOpen: () => tlb.classList.contains('on'), qlbOpen: () => qlb.classList.contains('on'), slbOpen: () => slb.classList.contains('on'), openSlb, closeSlb, openQlb, quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'),
+    recenter, fitStage, pinchedZoom, get terminalCount() { return TERM.length; }, pollTerminal, pollSnap, pollSpotify, get spotify() { return NP(); }, tlbOpen: () => tlb.classList.contains('on'), qlbOpen: () => qlb.classList.contains('on'), slbOpen: () => slb.classList.contains('on'), openSlb, closeSlb, openQlb, quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'),
     get targets() { return targets.map(t => t.label); }, setTarget, get active() { return active; },
     overflow() {
       const bad = [];
@@ -957,9 +971,9 @@
     setTimeout(() => { measureFeed(); setFeed(targets[active]); setTooltip(targets[active]); fitQuote(); setTerm(targets[active], true); }, 50);
     const relayout = force => { fitStage(); resizeGraph(); drawGrid(); measureFeed(); setFeed(targets[active]); setTooltip(targets[active]); fitQuote(); recenter(force); };
     fitStage();
-    addEventListener('resize', () => relayout(false));
+    addEventListener('resize', () => { if (!pinchedZoom()) relayout(false); });
     addEventListener('orientationchange', () => { relayout(true); setTimeout(() => relayout(true), 120); setTimeout(() => relayout(true), 450); });
-    if (window.visualViewport) visualViewport.addEventListener('resize', () => relayout(false));
+    if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!pinchedZoom()) relayout(false); });
     /* the user took over (touch, wheel, keys, pointer): stop auto-recentering on resize so panning and pinch are never fought */
     ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, () => { userPan = true; }, { passive: true, capture: true }));
     setSnap();
