@@ -742,55 +742,159 @@
     });
   }
 
-  // daily snap: data/snaps.json, newest first [{ date, src, caption?, v? }], polled and cache-busted. card shows the latest, lightbox flips through all
+  // daily snap: data/snaps.json, newest first [{ date, src, thumb?, w?, h?, caption?, v? }], polled and cache-busted.
+  // the card opens a full-screen masonry grid (old /snaps mosaic); a tile opens the lightbox. left = newer, right = older.
   const SNAP_URL = Q.get('snap') || 'data/snaps.json';
-  let SNAPS = [], lbI = 0;
+  const COL_BREAK = 900;
+  const MONTHS = 'january february march april may june july august september october november december'.split(' ');
+  let SNAPS = [], lbI = 0, sgScroll = 0, thumbIO = null;
   const snapDate = d => (d ? String(d).replace(/-/g, '.') : '');
   const snapSrc = s => `${s.src}${s.src.includes('?') ? '&' : '?'}v=${encodeURIComponent(s.v || s.date)}`;
-  const snapEl = $('snap'), lb = $('lb');
+  const snapThumb = s => { const t = s.thumb || s.src; return `${t}${t.includes('?') ? '&' : '?'}v=${encodeURIComponent(s.v || s.date)}`; };
+  const snapEl = $('snap'), lb = $('lb'), sg = $('sg');
+  /* column count uses the device CSS width, not the 1180 layout viewport phones get: a phone stays at 3, Duo landscape and desktop get 6 */
+  function snapCols() {
+    const land = innerWidth > innerHeight, a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), dev = land ? b : a;
+    return dev >= COL_BREAK ? 6 : 3;
+  }
+  function monthName(date) {
+    const [y, m] = String(date).split('.');
+    return (MONTHS[(+m || 1) - 1] || m) + ' ' + y;
+  }
   function normSnaps(a) {
-    return (Array.isArray(a) ? a : []).filter(s => s && s.src && s.date).map(s => ({ date: snapDate(s.date), src: String(s.src), caption: s.caption ? String(s.caption) : '', v: s.v || null }))
-      .sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : 0));
+    return (Array.isArray(a) ? a : []).filter(s => s && s.src && s.date).map(s => ({
+      date: snapDate(s.date), src: String(s.src), thumb: s.thumb ? String(s.thumb) : '',
+      w: +s.w || 0, h: +s.h || 0, caption: s.caption ? String(s.caption) : '', v: s.v || null
+    })).sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : 0));
   }
   function setSnap() {
     const n = SNAPS.length, s = SNAPS[0];
     $('t05').textContent = n ? s.date : 'AWAITING';
     if (!n) {
       snapEl.innerHTML = '<div class="snap-empty"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><span>awaiting daily snap<span class="caret"></span></span></div>';
-      closeLb(); return;
+      closeGrid(); return;
     }
-    snapEl.innerHTML = `<button class="snap-btn" type="button" aria-label="open daily snap"><img alt="daily snap" src="${esc(snapSrc(s))}"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></button>`;
-    snapEl.querySelector('button').addEventListener('click', () => openLb(0));
+    snapEl.innerHTML = `<button class="snap-btn" type="button" aria-label="open daily snaps"><img alt="daily snap" src="${esc(snapThumb(s))}"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></button>`;
+    snapEl.querySelector('button').addEventListener('click', openGrid);
+    if (sg.classList.contains('on')) { const y = $('sg-body').scrollTop; buildGrid(); $('sg-body').scrollTop = y; }
     if (lb.classList.contains('on')) showLb(Math.min(lbI, n - 1));
   }
   let lbBusy = 0;
   function showLb(i) {
     const n = SNAPS.length; if (!n) return;
     lbI = clamp(i, 0, n - 1); const s = SNAPS[lbI];
-    const img = $('lb-img'), pic = $('lb-pic'); img.classList.remove('in'); img.style.width = img.style.height = img.style.flex = ''; if (pic) pic.style.width = pic.style.height = pic.style.flex = ''; img.src = snapSrc(s); void img.offsetWidth; img.classList.add('in');
-    $('lb-n').textContent = `${n - lbI} / ${n}`; /* chronological: oldest = 1, newest = n / n */
-    /* the date is the caption under the photo, with the written caption after it if there is one */
+    $('lb-n').textContent = `${lbI + 1} / ${n}`; /* newest first: newest = 1 / n, oldest = n / n */
+    /* the date is the caption under the photo, with the written caption after it if there is one — set before fit so the reserved caption height is known */
     $('lb-c').innerHTML = `<span class="cdt">${esc(s.date)}</span>${s.caption ? ` <span class="cs">·</span> ${esc(s.caption)}` : ''}`;
-    document.querySelector('.lbf:not(.tf) .lbk').style.visibility = n > 1 ? '' : 'hidden';
-    $('lb-up').hidden = lbI === n - 1; $('lb-dn').hidden = lbI === 0; /* newest is at the bottom: the top arrow goes back in time until the oldest, the bottom arrow comes forward until the newest */
+    document.querySelector('#lb .lbk').style.visibility = n > 1 ? '' : 'hidden';
+    $('lb-prev').hidden = lbI === 0; $('lb-next').hidden = lbI === n - 1; /* left = newer (toward 0), right = older */
+    const img = $('lb-img'), pic = $('lb-pic'); img.classList.remove('in'); img.style.width = img.style.height = img.style.flex = ''; if (pic) pic.style.width = pic.style.height = pic.style.flex = '';
+    void $('lb-c').offsetHeight;
+    img.src = snapSrc(s); if (s.w && s.h) fitSnapTo(s.w, s.h); void img.offsetWidth; img.classList.add('in');
     [lbI - 1, lbI + 1].forEach(k => { if (SNAPS[k]) { const p = new Image(); p.src = snapSrc(SNAPS[k]); } });
   }
   /* the photo and its date caption are one group, centred in the frame: until the photo has loaded the image fills the free area (so the first frame is the same
      for every snap); once loaded it is sized to exactly its contained size, so the caption sits directly below it at any screen size or orientation */
-  function fitSnap() {
-    const img = $('lb-img'), box = $('lb-box'), cap = $('lb-c'), pic = $('lb-pic'); if (!img.naturalWidth || !lb.classList.contains('on')) return;
+  function fitSnapTo(nw, nh) {
+    const img = $('lb-img'), box = $('lb-box'), cap = $('lb-c'), pic = $('lb-pic'); if (!nw || !nh || !lb.classList.contains('on')) return;
     const cs = getComputedStyle(box), aw = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), ah = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - cap.offsetHeight;
-    if (aw < 20 || ah < 20) return; const k = Math.min(aw / img.naturalWidth, ah / img.naturalHeight);
-    const w = Math.floor(img.naturalWidth * k) + 'px', h = Math.floor(img.naturalHeight * k) + 'px';
+    if (aw < 20 || ah < 20) return; const k = Math.min(aw / nw, ah / nh);
+    const w = Math.floor(nw * k) + 'px', h = Math.floor(nh * k) + 'px';
     img.style.flex = '0 0 auto'; img.style.width = w; img.style.height = h;
     if (pic) { pic.style.flex = '0 0 auto'; pic.style.width = w; pic.style.height = h; }
   }
+  function fitSnap() {
+    const img = $('lb-img'); if (!img.naturalWidth || !lb.classList.contains('on')) return;
+    fitSnapTo(img.naturalWidth, img.naturalHeight);
+  }
   $('lb-img').addEventListener('load', fitSnap); addEventListener('resize', fitSnap); if (window.visualViewport) visualViewport.addEventListener('resize', fitSnap);
   new MutationObserver(() => { fitSnap(); requestAnimationFrame(fitSnap); }).observe(lb, { attributes: true, attributeFilter: ['class', 'style'] });
-  /* stepLb(+1) = one snap EARLIER (up), stepLb(-1) = one snap LATER (down); lbI 0 is the newest, shown on open */
+  /* stepLb(+1) = one snap OLDER (right), stepLb(-1) = one snap NEWER (left); lbI 0 is the newest */
   function stepLb(d) { if (!lb.classList.contains('on')) return; showLb(lbI + d); }
-  function openLb(i) { if (!SNAPS.length) return; lb.classList.add('on'); lb.setAttribute('aria-hidden', 'false'); showLb(i || 0); }
-  function closeLb() { lb.classList.remove('on'); lb.setAttribute('aria-hidden', 'true'); }
+  function openLb(i) {
+    if (!SNAPS.length) return;
+    if (sg.classList.contains('on')) sgScroll = $('sg-body').scrollTop;
+    lb.classList.add('on'); lb.setAttribute('aria-hidden', 'false'); showLb(i || 0);
+  }
+  function closeLb() {
+    lb.classList.remove('on'); lb.setAttribute('aria-hidden', 'true');
+    if (sg.classList.contains('on')) requestAnimationFrame(() => { $('sg-body').scrollTop = sgScroll; });
+  }
+  function placeCols(grid, shots, n) {
+    const cols = Array.from({ length: n }, () => { const c = document.createElement('div'); c.className = 'sg-col'; return c; });
+    shots.forEach((shot, i) => cols[i % n].appendChild(shot));
+    grid.replaceChildren(...cols);
+    grid.dataset.cols = String(n);
+  }
+  function observeThumbs() {
+    if (thumbIO) { thumbIO.disconnect(); thumbIO = null; }
+    const root = $('sg-body');
+    const imgs = [...root.querySelectorAll('img[data-src]')];
+    if (!imgs.length) return;
+    if (!('IntersectionObserver' in window)) { imgs.forEach(im => { im.src = im.dataset.src; delete im.dataset.src; }); return; }
+    thumbIO = new IntersectionObserver((ents, obs) => {
+      ents.forEach(e => { if (!e.isIntersecting) return; const im = e.target; im.src = im.dataset.src; delete im.dataset.src; obs.unobserve(im); });
+    }, { root, rootMargin: '800px 0px' });
+    imgs.forEach(im => thumbIO.observe(im));
+  }
+  function buildGrid() {
+    const n = snapCols(), gal = $('sg-gallery');
+    const groups = [];
+    let cur = null;
+    SNAPS.forEach((s, i) => {
+      const key = s.date.slice(0, 7);
+      if (!cur || cur.key !== key) { cur = { key, items: [] }; groups.push(cur); }
+      cur.items.push({ s, i });
+    });
+    gal.innerHTML = '';
+    let eagerLeft = n;
+    groups.forEach(g => {
+      const sec = document.createElement('section'); sec.className = 'sg-month';
+      const h2 = document.createElement('h2'); h2.textContent = monthName(g.items[0].s.date); sec.appendChild(h2);
+      const grid = document.createElement('div'); grid.className = 'sg-grid';
+      const shots = g.items.map(({ s, i }, j) => {
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'sg-shot'; btn.dataset.i = String(i); btn.dataset.order = String(j);
+        btn.style.setProperty('--r', (s.w && s.h) ? String(s.w / s.h) : '1');
+        btn.setAttribute('aria-label', s.date);
+        const img = document.createElement('img'); img.alt = s.date;
+        const src = snapThumb(s);
+        if (eagerLeft > 0) { img.src = src; img.loading = 'eager'; eagerLeft--; }
+        else { img.dataset.src = src; img.loading = 'lazy'; }
+        const cap = document.createElement('span'); cap.className = 'stamp'; cap.textContent = s.date;
+        btn.append(img, cap);
+        btn.addEventListener('click', () => openLb(i));
+        return btn;
+      });
+      placeCols(grid, shots, n);
+      sec.appendChild(grid); gal.appendChild(sec);
+    });
+    $('sg-n').textContent = SNAPS.length ? String(SNAPS.length) : '—';
+    observeThumbs();
+  }
+  function relayoutGrid() {
+    if (!sg || !sg.classList.contains('on')) return;
+    const n = String(snapCols());
+    document.querySelectorAll('#sg .sg-grid').forEach(grid => {
+      if (grid.dataset.cols === n) return;
+      const shots = [...grid.querySelectorAll('.sg-shot')].sort((a, b) => +a.dataset.order - +b.dataset.order);
+      placeCols(grid, shots, +n);
+    });
+  }
+  function openGrid() {
+    if (!SNAPS.length) return;
+    if (!sg.classList.contains('on')) {
+      buildGrid();
+      sg.classList.add('on'); sg.setAttribute('aria-hidden', 'false');
+      document.documentElement.classList.add('sg-on');
+      $('sg-body').scrollTop = 0;
+    }
+  }
+  function closeGrid() {
+    closeLb();
+    sg.classList.remove('on'); sg.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('sg-on');
+  }
   /* fit the overlays to what is actually visible: on phones the page is laid out 1180 wide and zoomed out, and the layout viewport can run under the browser
      toolbars, which pushed the snap caption off screen. size each open overlay to the visual viewport, and publish --ui (how much to enlarge touch targets and
      small text so they stay about as big as they are on a normal screen) */
@@ -799,38 +903,51 @@
     const land = innerWidth > innerHeight, a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), dev = land ? b : a;
     const ui = Math.max(1, Math.min(3.2, W / Math.min(dev || W, W)));
     document.documentElement.style.setProperty('--ui', ui.toFixed(3));
-    ['lb', 'tlb', 'qlb', 'slb'].forEach(id => {
+    ['sg', 'lb', 'tlb', 'qlb', 'slb'].forEach(id => {
       const o = document.getElementById(id); if (!o) return;
       if (o.classList.contains('on')) { o.style.inset = 'auto'; o.style.left = L + 'px'; o.style.top = T + 'px'; o.style.width = W + 'px'; o.style.height = H + 'px'; }
       else { o.style.inset = ''; o.style.left = o.style.top = o.style.width = o.style.height = ''; }
     });
   }
-  ['lb', 'tlb', 'qlb', 'slb'].forEach(id => { const o = document.getElementById(id); if (o) new MutationObserver(fitOverlays).observe(o, { attributes: true, attributeFilter: ['class'] }); });
-  addEventListener('resize', fitOverlays); addEventListener('orientationchange', fitOverlays);
+  ['sg', 'lb', 'tlb', 'qlb', 'slb'].forEach(id => { const o = document.getElementById(id); if (o) new MutationObserver(fitOverlays).observe(o, { attributes: true, attributeFilter: ['class'] }); });
+  addEventListener('resize', () => { fitOverlays(); relayoutGrid(); }); addEventListener('orientationchange', () => { fitOverlays(); relayoutGrid(); });
   if (window.visualViewport) { visualViewport.addEventListener('resize', fitOverlays); visualViewport.addEventListener('scroll', fitOverlays); }
   fitOverlays();
   lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('#lb-x')) closeLb(); });
-  $('lb-up').addEventListener('click', () => stepLb(1)); $('lb-dn').addEventListener('click', () => stepLb(-1));
+  $('sg-x').addEventListener('click', closeGrid);
+  $('lb-prev').addEventListener('click', () => stepLb(-1)); $('lb-next').addEventListener('click', () => stepLb(1));
   addEventListener('keydown', e => {
-    if (!lb.classList.contains('on')) return;
-    if (e.key === 'Escape') closeLb();
-    else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); stepLb(-1); }
-    else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); stepLb(1); }
-    else if (e.key === 'Home') { e.preventDefault(); showLb(SNAPS.length - 1); } else if (e.key === 'End') { e.preventDefault(); showLb(0); }
+    if (lb.classList.contains('on')) {
+      if (e.key === 'Escape') { e.preventDefault(); closeLb(); }
+      else if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); stepLb(1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); stepLb(-1); }
+      else if (e.key === 'Home') { e.preventDefault(); showLb(0); }
+      else if (e.key === 'End') { e.preventDefault(); showLb(SNAPS.length - 1); }
+      return;
+    }
+    if (sg.classList.contains('on') && e.key === 'Escape') { e.preventDefault(); closeGrid(); }
   });
-  /* like every list here, newest is at the bottom: wheel up / swipe down = earlier snap, wheel down / swipe up = later snap */
-  lb.addEventListener('wheel', e => { e.preventDefault(); const t = performance.now(); if (t - lbBusy < 320 || Math.abs(e.deltaY) < 4) return; lbBusy = t; stepLb(e.deltaY > 0 ? -1 : 1); }, { passive: false });
+  /* left / wheel right or down = older, right / wheel left or up = newer */
+  lb.addEventListener('wheel', e => {
+    e.preventDefault();
+    const t = performance.now(), ax = Math.abs(e.deltaX), ay = Math.abs(e.deltaY), d = ax > ay ? e.deltaX : e.deltaY;
+    if (t - lbBusy < 320 || Math.abs(d) < 4) return; lbBusy = t; stepLb(d > 0 ? 1 : -1);
+  }, { passive: false });
   let ty0 = null, tx0 = null;
   lb.addEventListener('touchstart', e => { ty0 = e.touches[0].clientY; tx0 = e.touches[0].clientX; }, { passive: true });
-  lb.addEventListener('touchmove', e => { if (ty0 !== null) e.preventDefault(); }, { passive: false });
-  lb.addEventListener('touchend', e => { if (ty0 === null) return; const dy = e.changedTouches[0].clientY - ty0, dx = e.changedTouches[0].clientX - tx0; ty0 = null; if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx)) stepLb(dy < 0 ? -1 : 1); }, { passive: true });
+  lb.addEventListener('touchmove', e => { if (tx0 !== null) e.preventDefault(); }, { passive: false });
+  lb.addEventListener('touchend', e => {
+    if (tx0 === null) return;
+    const dy = e.changedTouches[0].clientY - ty0, dx = e.changedTouches[0].clientX - tx0; ty0 = tx0 = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) stepLb(dx < 0 ? 1 : -1);
+  }, { passive: true });
   async function loadSnaps() {
     const r = await fetch(`${SNAP_URL}${SNAP_URL.includes('?') ? '&' : '?'}_=${Date.now()}`, { cache: 'no-store' });
     if (!r.ok) throw new Error('snaps.json ' + r.status);
     return normSnaps(await r.json());
   }
   async function pollSnap() {
-    try { const n = await loadSnaps(); const sig = a => a.map(s => `${s.date}|${s.src}|${s.v}|${s.caption}`).join('~'); if (sig(n) === sig(SNAPS)) return; SNAPS = n; setSnap(); } catch (e) { /* keep last */ }
+    try { const n = await loadSnaps(); const sig = a => a.map(s => `${s.date}|${s.src}|${s.thumb}|${s.v}|${s.caption}`).join('~'); if (sig(n) === sig(SNAPS)) return; SNAPS = n; setSnap(); } catch (e) { /* keep last */ }
   }
 
   // live feed
@@ -938,7 +1055,7 @@
 
   /* ---------- tests / hooks ---------- */
   window.__fui = {
-    recenter, fitStage, pinchedZoom, get terminalCount() { return TERM.length; }, pollTerminal, pollSnap, pollSpotify, get spotify() { return NP(); }, tlbOpen: () => tlb.classList.contains('on'), qlbOpen: () => qlb.classList.contains('on'), slbOpen: () => slb.classList.contains('on'), openSlb, closeSlb, openQlb, quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'),
+    recenter, fitStage, pinchedZoom, get terminalCount() { return TERM.length; }, pollTerminal, pollSnap, pollSpotify, get spotify() { return NP(); }, tlbOpen: () => tlb.classList.contains('on'), qlbOpen: () => qlb.classList.contains('on'), slbOpen: () => slb.classList.contains('on'), openSlb, closeSlb, openQlb, quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'), sgOpen: () => sg.classList.contains('on'), openGrid, closeGrid, openLb, closeLb, stepLb, snapCols,
     get targets() { return targets.map(t => t.label); }, setTarget, get active() { return active; },
     overflow() {
       const bad = [];
