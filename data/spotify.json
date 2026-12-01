@@ -1,55 +1,55 @@
 {
   "is_sample": false,
-  "status": "PLAYING",
-  "track": "Because You Live",
-  "artist": "Jesse McCartney",
-  "album": "Beautiful Soul",
+  "status": "RECENT",
+  "track": "Slow Dancing in a Burning Room",
+  "artist": "John Mayer",
+  "album": "Continuum",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/2zFU4UbmsjNHcnod8MlvYx",
-  "progress_ms": 78665,
-  "duration_ms": 199000,
-  "played_at": null,
-  "updated_at": "2026-12-01T09:45:21-06:00",
+  "spotify_url": "https://open.spotify.com/track/2jdAk8ATWIL3dwT47XpRfu",
+  "progress_ms": null,
+  "duration_ms": 241946,
+  "played_at": "2026-12-01T11:59:38-06:00",
+  "updated_at": "2026-12-01T14:00:02-06:00",
   "recent": [
     {
-      "track": "Don't Go Breaking My Heart",
-      "artist": "Elton John, Kiki Dee",
-      "album": "Rock Of The Westies",
-      "spotify_url": "https://open.spotify.com/track/7HW5WIw7ZgZORCzUxv5gW5",
-      "duration_ms": 275440,
-      "played_at": "2026-12-01T09:44:02-06:00"
+      "track": "Slow Dancing in a Burning Room",
+      "artist": "John Mayer",
+      "album": "Continuum",
+      "spotify_url": "https://open.spotify.com/track/2jdAk8ATWIL3dwT47XpRfu",
+      "duration_ms": 241946,
+      "played_at": "2026-12-01T11:59:38-06:00"
     },
     {
-      "track": "Time & Place - Japanese Version",
-      "artist": "Last Dinosaurs",
-      "album": "In A Million Years",
-      "spotify_url": "https://open.spotify.com/track/2lvD843HVg6mavoVBuO8D7",
-      "duration_ms": 198681,
-      "played_at": "2026-12-01T09:39:26-06:00"
+      "track": "Fall For You",
+      "artist": "Secondhand Serenade",
+      "album": "A Twist In My Story",
+      "spotify_url": "https://open.spotify.com/track/0bJ7Fs6uqdILGFy8O7Stz7",
+      "duration_ms": 183586,
+      "played_at": "2026-12-01T11:08:18-06:00"
     },
     {
-      "track": "Creep",
-      "artist": "Radiohead",
-      "album": "Pablo Honey",
-      "spotify_url": "https://open.spotify.com/track/70LcF31zb1H0PyJoS1Sx1r",
-      "duration_ms": 238640,
-      "played_at": "2026-12-01T09:36:07-06:00"
+      "track": "Don't tell your dreams (Afrobeat)",
+      "artist": "LOVIXX",
+      "album": "Don't tell your dreams (Afrobeat)",
+      "spotify_url": "https://open.spotify.com/track/1Ci0Wjjmxtw6oa1Zvz9QR1",
+      "duration_ms": 147760,
+      "played_at": "2026-12-01T11:05:14-06:00"
     },
     {
-      "track": "Kick Myself",
-      "artist": "Morgan Wallen",
-      "album": "I’m The Problem",
-      "spotify_url": "https://open.spotify.com/track/50kjUO9iWqTamrb3va05hu",
-      "duration_ms": 159297,
-      "played_at": "2026-12-01T09:32:08-06:00"
+      "track": "getting over u",
+      "artist": "Free Arlo",
+      "album": "222",
+      "spotify_url": "https://open.spotify.com/track/6zYqUaA53S6GKpFLttD6kq",
+      "duration_ms": 155852,
+      "played_at": "2026-12-01T11:02:46-06:00"
     },
     {
-      "track": "All The Shine",
-      "artist": "Childish Gambino",
-      "album": "Camp",
-      "spotify_url": "https://open.spotify.com/track/1j9lI5MkLFayW9ojc7S5Zt",
-      "duration_ms": 346013,
-      "played_at": "2026-12-01T09:29:22-06:00"
+      "track": "getting over u",
+      "artist": "Free Arlo",
+      "album": "222",
+      "spotify_url": "https://open.spotify.com/track/6zYqUaA53S6GKpFLttD6kq",
+      "duration_ms": 155852,
+      "played_at": "2026-12-01T11:00:53-06:00"
     }
   ]
 }
