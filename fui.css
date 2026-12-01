@@ -114,24 +114,53 @@ html.shot #term .caret { animation: none; }
 .bs { display: flex; flex-direction: column; gap: 2px; font-size: 9px; color: var(--ink2); }
 .bs span:first-child { color: var(--teal); font-weight: 700; }
 
-/* 12 LIFE SCORE: triple headline (latest / 7d / 30d) + matching legend */
-#w12 .ls { gap: 4px; }
+/* 12 LIFE SCORE: triple headline (latest / 7d / 30d) + matching legend.
+   5-column grid (value / sep / value / sep / value) so labels sit under their scores.
+   font-size is set on the grid, so column-gap em units track the headline, not the 10px body font.
+   padding on values is a gutter for italic overhang. --ls is fitted in JS after fonts.ready;
+   the cqw clamp is the pre-fit / no-JS fallback. */
+#w12 .b { container-type: inline-size; container-name: lscore; }
+#w12 .ls { gap: 4px; min-width: 0; }
 #w12 .ls-grid {
   display: grid;
-  grid-template-columns: max-content max-content max-content max-content max-content;
-  justify-content: start;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  justify-items: center;
   align-items: baseline;
-  column-gap: .22em;
-  row-gap: 2px;
+  column-gap: .32em;
+  row-gap: 3px;
   width: 100%;
-  white-space: nowrap;
+  max-width: 100%;
+  min-width: 0;
+  font-size: var(--ls, clamp(11px, 7.2cqw, 24px));
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-#w12 .ls-grid > :nth-child(-n+5) { font-size: var(--ls, 22px); line-height: 1.3; }
-#w12 .ls-grid > :nth-child(n+6) { font-size: 9px; letter-spacing: .08em; font-weight: 700; line-height: 1.2; }
-#w12 .ls-grid b { font-weight: 800; letter-spacing: -.04em; text-align: center; padding: 0 .06em; }
-#w12 .ls-grid span { text-align: center; }
-#w12 .ls-grid > i { color: var(--ink2); font-weight: 500; letter-spacing: 0; }
+#w12 .ls-v {
+  font-weight: 800;
+  font-size: 1em;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-align: center;
+  padding: 0 .18em;
+  min-width: 0;
+  max-width: 100%;
+}
+#w12 .ls-sep {
+  color: var(--ink2);
+  font-weight: 500;
+  font-size: 1em;
+  letter-spacing: 0;
+  line-height: 1.3;
+  padding: 0 .1em;
+}
+#w12 .ls-l, #w12 .ls-lsep {
+  font-size: 9px;
+  letter-spacing: .08em;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+#w12 .ls-lsep { font-weight: 500; letter-spacing: 0; padding: 0; }
 #w12 .ls-grid .d { color: var(--ink); }
 #w12 .ls-grid .s7 { color: var(--teal); }
 #w12 .ls-grid .s30 { color: var(--goldtxt); }

@@ -97,6 +97,7 @@
     const f = document.getElementById('stage-frame');
     if (f) { f.style.top = '0'; f.style.left = '0'; f.style.width = DESIGN_W + 'px'; f.style.height = DESIGN_H + 'px'; }
     if (vv && vv.scale) restScale = vv.scale;
+    fitLife();
   }
   fitStage();
   function drawGrid() {
@@ -621,19 +622,91 @@
     $('t02').textContent = T.key === 'now' ? (NP().real ? 'REAL' : 'SAMPLE') : 'REAL';
   }
   function setRatio() { /* slot 07 is the dev portfolio countdown now, nothing per target */ }
+  function lifeInk(el) {
+    if (!el) return null;
+    const box = el.getBoundingClientRect();
+    let left = box.left, right = box.right, top = box.top, bottom = box.bottom;
+    try {
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      const rects = [...r.getClientRects()];
+      if (rects.length) {
+        left = Math.min(left, ...rects.map(a => a.left));
+        right = Math.max(right, ...rects.map(a => a.right));
+        top = Math.min(top, ...rects.map(a => a.top));
+        bottom = Math.max(bottom, ...rects.map(a => a.bottom));
+      }
+    } catch (e) {}
+    try {
+      const cs = getComputedStyle(el);
+      const ctx = (lifeInk._c || (lifeInk._c = document.createElement('canvas'))).getContext('2d');
+      ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const m = ctx.measureText(el.textContent || '');
+      /* actualBoundingBoxRight can exceed the advance: italic / last-glyph overhang */
+      const extraR = Math.max(0, (m.actualBoundingBoxRight || 0) - m.width);
+      const extraL = Math.max(0, -(m.actualBoundingBoxLeft || 0));
+      left -= extraL;
+      right += extraR;
+    } catch (e) {}
+    return { left, right, top, bottom, width: right - left, height: bottom - top };
+  }
+  function lifeOverlap() {
+    const box = $('w12') && $('w12').querySelector('.b');
+    const g = $('ls-grid');
+    if (!box || !g) return ['life score: missing grid'];
+    const br = box.getBoundingClientRect(), mr = $('w12').getBoundingClientRect();
+    const vals = [$('ls-n'), $('ls-7'), $('ls-30')].map(lifeInk);
+    const legs = [...g.querySelectorAll('.ls-l')].map(el => el.getBoundingClientRect());
+    const seps = [...g.querySelectorAll('.ls-sep')];
+    const scoreSeps = seps.filter(el => !el.classList.contains('ls-lsep')).map(lifeInk);
+    const bad = [];
+    const inside = (r, frame, name) => {
+      if (r.left < frame.left - 0.75) bad.push(`${name} overflows left ${(r.left - frame.left).toFixed(2)}`);
+      if (r.right > frame.right + 0.75) bad.push(`${name} overflows right ${(r.right - frame.right).toFixed(2)}`);
+    };
+    vals.forEach((r, i) => { if (r) inside(r, br, ['latest', '7d', '30d'][i]); });
+    scoreSeps.forEach((r, i) => { if (r) inside(r, br, 'sep' + i); });
+    inside({ left: g.getBoundingClientRect().left, right: g.getBoundingClientRect().right }, br, 'grid');
+    const pairs = [[vals[0], scoreSeps[0], 'latest / sep'], [scoreSeps[0], vals[1], 'sep / 7d'], [vals[1], scoreSeps[1], '7d / sep'], [scoreSeps[1], vals[2], 'sep / 30d']];
+    pairs.forEach(([a, b, name]) => {
+      if (!a || !b) { bad.push(`${name}: missing box`); return; }
+      const gap = b.left - a.right;
+      if (gap < 0.75) bad.push(`${name} overlap gap=${gap.toFixed(2)}`);
+    });
+    legs.forEach((r, i) => {
+      if (!vals[i] || !r) return;
+      const vm = (vals[i].left + vals[i].right) / 2, lm = (r.left + r.right) / 2;
+      if (Math.abs(vm - lm) > 3) bad.push(`legend ${['latest', '7d', '30d'][i]} off-center by ${(lm - vm).toFixed(2)}`);
+    });
+    return bad;
+  }
   function fitLife() {
     const g = $('ls-grid'), box = $('w12') && $('w12').querySelector('.b');
     if (!g || !box) return;
     const avail = box.clientWidth;
     if (avail < 8) return;
-    let lo = 12, hi = 36, best = 12;
-    while (hi - lo > 0.15) {
-      const mid = (lo + hi) / 2;
-      g.style.setProperty('--ls', mid + 'px');
-      if (g.scrollWidth <= avail + 0.5) lo = best = mid;
-      else hi = mid;
+    /* measure intrinsic row width at 100px with max-content columns so scrollWidth
+       is the real text width (a 1fr / width:100% grid reports scrollWidth === clientWidth,
+       which previously let the binary search pick a font that was too large). */
+    const prevLs = g.style.getPropertyValue('--ls');
+    g.style.width = 'max-content';
+    g.style.gridTemplateColumns = 'max-content max-content max-content max-content max-content';
+    g.style.setProperty('--ls', '100px');
+    void g.offsetWidth;
+    const raw = Math.max(g.scrollWidth, g.getBoundingClientRect().width);
+    g.style.width = '';
+    g.style.gridTemplateColumns = '';
+    if (!(raw > 0)) { if (prevLs) g.style.setProperty('--ls', prevLs); return; }
+    /* 10% safety covers italic ink that layout width / scrollWidth miss, plus subpixel rounding */
+    let fs = Math.max(11, Math.min(28, (avail * 0.90) / (raw / 100)));
+    g.style.setProperty('--ls', fs + 'px');
+    void g.offsetWidth;
+    for (let i = 0; i < 14 && lifeOverlap().length; i++) {
+      fs *= 0.95;
+      if (fs < 11) break;
+      g.style.setProperty('--ls', fs + 'px');
+      void g.offsetWidth;
     }
-    g.style.setProperty('--ls', best + 'px');
   }
   function setLife(T) {
     const L = K.life;
@@ -1106,11 +1179,26 @@
       });
       return bad;
     },
-    tip: () => tip.getBoundingClientRect().toJSON(), top: () => top.getBoundingClientRect().toJSON()
+    tip: () => tip.getBoundingClientRect().toJSON(), top: () => top.getBoundingClientRect().toJSON(),
+    fitLife, lifeOverlap,
+    setLifeScores(last, a7, a30) {
+      if (last != null) $('ls-n').textContent = Number(last).toFixed(2);
+      if (a7 != null) $('ls-7').textContent = Number(a7).toFixed(2);
+      if (a30 != null) $('ls-30').textContent = Number(a30).toFixed(2);
+      fitLife();
+    }
   };
 
   async function start() {
-    try { await Promise.all([document.fonts.load('italic 500 10px "JetBrains Mono"'), document.fonts.load('italic 800 10px "JetBrains Mono"')]); } catch (e) {}
+    try {
+      await document.fonts.ready;
+      await Promise.all([
+        document.fonts.load('italic 500 10px "JetBrains Mono"'),
+        document.fonts.load('italic 800 10px "JetBrains Mono"'),
+        document.fonts.load('italic 500 36px "JetBrains Mono"'),
+        document.fonts.load('italic 800 36px "JetBrains Mono"')
+      ]);
+    } catch (e) {}
     const [k, b] = await Promise.all([fetch('data/kronos.json', { cache: 'no-cache' }).then(r => r.json()), fetch('data/brain-layout.json', { cache: 'no-cache' }).then(r => r.json())]);
     K = k; B = b;
     try { SNAPS = await loadSnaps(); } catch (e) { console.error('snaps.json failed', e); SNAPS = []; }
@@ -1137,7 +1225,7 @@
     tickCountdown(NOW());
     document.documentElement.classList.add('ready'); window.__ready = true;
     if (REC) { window.__fuiStep = ms => { recT += ms; frame(recT); }; } else requestAnimationFrame(frame);
-    fitStage(); recenter(true); addEventListener('load', () => { fitStage(); recenter(true); });
+    fitStage(); recenter(true); addEventListener('load', () => { fitStage(); fitLife(); recenter(true); }); document.fonts.ready.then(() => fitLife()).catch(() => {});
   }
   start().catch(e => { console.error(e); document.body.insertAdjacentHTML('beforeend', '<pre style="position:fixed;left:12px;bottom:12px;color:#FFD700">load failed</pre>'); });
 })();
