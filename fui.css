@@ -13,17 +13,18 @@
   --tealfill: rgba(26,173,179,.20); --glow: none; --goldtxt: #B8900F;
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+html { overflow: hidden; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--ink);
   font-family: var(--mono); font-style: italic; font-weight: 500; font-size: 10px; line-height: 1.3;
   font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt' 0; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; transition: background .25s, color .25s; }
-/* the dashboard is always a landscape stage: at least 1180x820, about 16:11 or wider, and it can be panned on smaller screens */
-/* centering: body is a flex box at least one dynamic viewport tall (dvh follows the mobile url bar), the stage sits on `margin: auto` so it is centered both ways
-   when it is smaller than the viewport (tall phone screens, big monitors) and falls back to top-left + panning when it is bigger (fui.js then scrolls to the middle once).
-   safe-area insets keep the fitted stage clear of notches / the duo hinge on the cover screen. */
-body { min-height: 100vh; min-height: 100dvh; display: flex; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
-#stage { --sh: max(820px, min(100vh, calc(max(100vw, 1180px) * .72))); position: relative; flex: 0 0 auto; margin: auto; width: max(100%, 1180px); height: var(--sh); overflow: hidden; }
-@supports (height: 100dvh) { #stage { --sh: max(820px, min(100dvh, calc(max(100vw, 1180px) * .72))); } }
+/* the dashboard is a 1180x820 landscape stage, contain-fitted into the visual viewport (minus safe-area insets)
+   so all 12 modules and the dashed frame stay on screen with no scrolling — including iOS standalone, where the
+   status-bar pill and home indicator eat into the 1180x820 screen. scale is capped at 1280/1180 (~1.085x). */
+:root { --scale: 1; --sw: 1180px; --sh: 820px; }
+html, body { height: 100%; height: 100dvh; }
+body { display: flex; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+#stage-slot { position: relative; flex: 0 0 auto; margin: auto; width: calc(1180px * var(--scale)); height: calc(820px * var(--scale)); overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: 1180px; height: 820px; overflow: hidden; transform: scale(var(--scale)); transform-origin: 0 0; }
 #grid { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
 #shell { position: absolute; inset: 0; z-index: 1; display: grid; grid-template-rows: 58% 42%; }
 em, i, b, strong, span, small, dt, dd, pre, li, button, p { font-style: italic; }

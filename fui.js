@@ -41,8 +41,8 @@
 
   /* ---------- wireframe grid with + crosshairs ---------- */
   const stage = $('stage'), gridC = $('grid'), gctx = gridC.getContext('2d');
-  /* center the stage in the viewport. flex `margin: auto` does it when the stage fits; when the stage is larger than the viewport (phones in landscape,
-     windows narrower than 1180) it is panned, so scroll once to the middle on load / orientation change, never after the user has panned */
+  /* the 1180x820 stage is contain-fitted into the visual viewport minus safe-area insets and centered with flex.
+     it should never need panning; recenter remains a safety net if the document still overflows. */
   let userPan = false;
   function recenter(force) {
     if (!force && userPan) return;
@@ -50,9 +50,10 @@
     try { scrollTo(Math.round(mx / 2), Math.round(my / 2)); } catch (e) { /* never let positioning break the dashboard */ }
     if (force) userPan = false;
   }
-  /* recompute the stage box after rotate / resize: vh/dvh and WebKit's abspos ::after can stay at the load-time size,
-     which put the dashed border through the last module row and left the stage uncentered. also flip the viewport
-     meta so a landscape load that rotates to portrait gets the same width=1180 layout as a portrait-first load. */
+  const DESIGN_W = 1180, DESIGN_H = 820, SCALE_CAP = 1280 / 1180;
+  /* recompute contain-scale after rotate / resize / visualViewport changes. also flip the viewport meta so a
+     landscape load that rotates to portrait gets the same width=1180 layout as a portrait-first load.
+     scale = min(availW/1180, availH/820, 1280/1180) using visualViewport and env(safe-area-inset-*). */
   function fitStage() {
     const meta = document.querySelector('meta[name=viewport]');
     if (meta) {
@@ -61,13 +62,29 @@
         : 'width=device-width, initial-scale=1, viewport-fit=cover';
       if (meta.getAttribute('content') !== want) meta.setAttribute('content', want);
     }
-    const vw = innerWidth, vh = innerHeight;
-    const sh = Math.max(820, Math.min(vh, Math.max(vw, 1180) * 0.72));
-    stage.style.setProperty('--sh', sh + 'px');
-    document.body.style.minHeight = Math.max(vh, sh) + 'px';
+    const vv = window.visualViewport;
+    /* if the user is pinch-zoomed, visualViewport shrinks; keep the current scale so we don't fight the pinch */
+    const pinched = vv && Math.abs(vv.width - innerWidth) > 2;
+    const vw = (!pinched && vv) ? vv.width : innerWidth;
+    const vh = (!pinched && vv) ? vv.height : innerHeight;
+    if (pinched) return;
+    const bs = getComputedStyle(document.body);
+    const padT = parseFloat(bs.paddingTop) || 0, padR = parseFloat(bs.paddingRight) || 0;
+    const padB = parseFloat(bs.paddingBottom) || 0, padL = parseFloat(bs.paddingLeft) || 0;
+    const availW = Math.max(1, vw - padL - padR), availH = Math.max(1, vh - padT - padB);
+    const scale = Math.min(availW / DESIGN_W, availH / DESIGN_H, SCALE_CAP);
+    document.documentElement.style.setProperty('--scale', String(scale));
+    document.documentElement.style.setProperty('--sw', DESIGN_W + 'px');
+    document.documentElement.style.setProperty('--sh', DESIGN_H + 'px');
+    const slot = document.getElementById('stage-slot');
+    if (slot) { slot.style.width = (DESIGN_W * scale) + 'px'; slot.style.height = (DESIGN_H * scale) + 'px'; }
+    stage.style.width = DESIGN_W + 'px';
+    stage.style.height = DESIGN_H + 'px';
+    document.body.style.minHeight = vh + 'px';
     const f = document.getElementById('stage-frame');
-    if (f) { f.style.top = '0'; f.style.left = '0'; f.style.width = stage.clientWidth + 'px'; f.style.height = stage.clientHeight + 'px'; }
+    if (f) { f.style.top = '0'; f.style.left = '0'; f.style.width = DESIGN_W + 'px'; f.style.height = DESIGN_H + 'px'; }
   }
+  fitStage();
   function drawGrid() {
     const w = stage.clientWidth, h = stage.clientHeight;
     gridC.width = w * dpr; gridC.height = h * dpr;
