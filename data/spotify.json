@@ -1,55 +1,55 @@
 {
   "is_sample": false,
-  "status": "RECENT",
-  "track": "GOATED. (feat. Denzel Curry)",
-  "artist": "Armani White, Denzel Curry",
-  "album": "Road to CASABLANCO.",
+  "status": "PLAYING",
+  "track": "Because You Live",
+  "artist": "Jesse McCartney",
+  "album": "Beautiful Soul",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/5FV8BuXQV61vNORagEvCqe",
-  "progress_ms": null,
-  "duration_ms": 197386,
-  "played_at": "2026-12-01T08:02:26-06:00",
-  "updated_at": "2026-12-01T08:30:02-06:00",
+  "spotify_url": "https://open.spotify.com/track/2zFU4UbmsjNHcnod8MlvYx",
+  "progress_ms": 78665,
+  "duration_ms": 199000,
+  "played_at": null,
+  "updated_at": "2026-12-01T09:45:21-06:00",
   "recent": [
     {
-      "track": "GOATED. (feat. Denzel Curry)",
-      "artist": "Armani White, Denzel Curry",
-      "album": "Road to CASABLANCO.",
-      "spotify_url": "https://open.spotify.com/track/5FV8BuXQV61vNORagEvCqe",
-      "duration_ms": 197386,
-      "played_at": "2026-12-01T08:02:26-06:00"
+      "track": "Don't Go Breaking My Heart",
+      "artist": "Elton John, Kiki Dee",
+      "album": "Rock Of The Westies",
+      "spotify_url": "https://open.spotify.com/track/7HW5WIw7ZgZORCzUxv5gW5",
+      "duration_ms": 275440,
+      "played_at": "2026-12-01T09:44:02-06:00"
     },
     {
-      "track": "COST.",
-      "artist": "Armani White",
-      "album": "COST.",
-      "spotify_url": "https://open.spotify.com/track/2Sq2TomxwTNMiuPNPVywFL",
-      "duration_ms": 116491,
-      "played_at": "2026-12-01T08:02:26-06:00"
+      "track": "Time & Place - Japanese Version",
+      "artist": "Last Dinosaurs",
+      "album": "In A Million Years",
+      "spotify_url": "https://open.spotify.com/track/2lvD843HVg6mavoVBuO8D7",
+      "duration_ms": 198681,
+      "played_at": "2026-12-01T09:39:26-06:00"
     },
     {
-      "track": "COST.",
-      "artist": "Armani White",
-      "album": "COST.",
-      "spotify_url": "https://open.spotify.com/track/7z5oucTuXj0wb4Dlfydrc6",
-      "duration_ms": 116490,
-      "played_at": "2026-12-01T06:27:01-06:00"
+      "track": "Creep",
+      "artist": "Radiohead",
+      "album": "Pablo Honey",
+      "spotify_url": "https://open.spotify.com/track/70LcF31zb1H0PyJoS1Sx1r",
+      "duration_ms": 238640,
+      "played_at": "2026-12-01T09:36:07-06:00"
     },
     {
-      "track": "SILVER TOOTH. (with A$AP Ferg)",
-      "artist": "Armani White, A$AP Ferg",
-      "album": "Road to CASABLANCO.",
-      "spotify_url": "https://open.spotify.com/track/5Xb9LkVG98JiLorzV9O56r",
-      "duration_ms": 142560,
-      "played_at": "2026-12-01T06:25:04-06:00"
+      "track": "Kick Myself",
+      "artist": "Morgan Wallen",
+      "album": "I’m The Problem",
+      "spotify_url": "https://open.spotify.com/track/50kjUO9iWqTamrb3va05hu",
+      "duration_ms": 159297,
+      "played_at": "2026-12-01T09:32:08-06:00"
     },
     {
-      "track": "Mirror Mirror",
-      "artist": "The Band CAMINO",
-      "album": "NeverAlways (Vol. 2)",
-      "spotify_url": "https://open.spotify.com/track/6UEocN0BO6Q44RzYWhmq8f",
-      "duration_ms": 202680,
-      "played_at": "2026-12-01T06:18:54-06:00"
+      "track": "All The Shine",
+      "artist": "Childish Gambino",
+      "album": "Camp",
+      "spotify_url": "https://open.spotify.com/track/1j9lI5MkLFayW9ojc7S5Zt",
+      "duration_ms": 346013,
+      "played_at": "2026-12-01T09:29:22-06:00"
     }
   ]
 }
