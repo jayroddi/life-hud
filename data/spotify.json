@@ -1,15 +1,15 @@
 {
   "is_sample": false,
-  "status": "PLAYING",
-  "track": "Mirror Mirror",
+  "status": "RECENT",
+  "track": "Do What You Gotta Do",
   "artist": "The Band CAMINO",
   "album": "NeverAlways (Vol. 2)",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/6UEocN0BO6Q44RzYWhmq8f",
-  "progress_ms": 13627,
-  "duration_ms": 202680,
-  "played_at": null,
-  "updated_at": "2026-12-01T01:01:26-06:00",
+  "spotify_url": "https://open.spotify.com/track/6Rziv0VoPnBg13i7iJJQeY",
+  "progress_ms": null,
+  "duration_ms": 206040,
+  "played_at": "2026-12-01T01:01:12-06:00",
+  "updated_at": "2026-12-01T01:15:48-06:00",
   "recent": [
     {
       "track": "Do What You Gotta Do",
