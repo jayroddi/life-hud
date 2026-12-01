@@ -19,11 +19,11 @@ html, body { margin: 0; background: var(--bg); color: var(--ink);
   font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt' 0; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; transition: background .25s, color .25s; }
 /* the dashboard is a 1180x820 landscape stage, contain-fitted into the visual viewport (minus safe-area insets)
    so all 12 modules and the dashed frame stay on screen with no scrolling — including iOS standalone, where the
-   status-bar pill and home indicator eat into the 1180x820 screen. scale is capped at 1280/1180 (~1.085x). */
+   status-bar pill and home indicator eat into the 1180x820 screen. scale is capped at 1920/1180 (~1.627x). */
 :root { --scale: 1; --sw: 1180px; --sh: 820px; }
 html, body { height: 100%; height: 100dvh; }
 body { display: flex; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
-#stage-slot { position: relative; flex: 0 0 auto; margin: auto; width: calc(1180px * var(--scale)); height: calc(820px * var(--scale)); overflow: hidden; }
+#stage-slot { position: relative; flex: 0 0 auto; margin: auto; width: calc(1180px * var(--scale)); height: calc(820px * var(--scale)); max-width: 1920px; max-height: calc(1920px * 820 / 1180); overflow: hidden; }
 #stage { position: absolute; left: 0; top: 0; width: 1180px; height: 820px; overflow: hidden; transform: scale(var(--scale)); transform-origin: 0 0; }
 #grid { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
 #shell { position: absolute; inset: 0; z-index: 1; display: grid; grid-template-rows: 58% 42%; }

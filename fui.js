@@ -50,10 +50,10 @@
     try { scrollTo(Math.round(mx / 2), Math.round(my / 2)); } catch (e) { /* never let positioning break the dashboard */ }
     if (force) userPan = false;
   }
-  const DESIGN_W = 1180, DESIGN_H = 820, SCALE_CAP = 1280 / 1180;
+  const DESIGN_W = 1180, DESIGN_H = 820, SCALE_CAP = 1920 / 1180;
   /* recompute contain-scale after rotate / resize / visualViewport changes. also flip the viewport meta so a
      landscape load that rotates to portrait gets the same width=1180 layout as a portrait-first load.
-     scale = min(availW/1180, availH/820, 1280/1180) using visualViewport and env(safe-area-inset-*). */
+     scale = min(availW/1180, availH/820, 1920/1180) using visualViewport and env(safe-area-inset-*). */
   function fitStage() {
     const meta = document.querySelector('meta[name=viewport]');
     if (meta) {

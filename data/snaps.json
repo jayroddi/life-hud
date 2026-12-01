@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026.11.30",
+  "src": "assets/snaps/2026-11-30-ef48c8a0.jpg",
+  "caption": "",
+  "v": "52e7af1b001ee5aed99991945a6cbd2f"
+ },
+ {
   "date": "2026.11.29",
   "src": "assets/snaps/2026-11-29-f56dfbbf.jpg",
   "caption": "",
@@ -124,6 +130,12 @@
   "src": "assets/snaps/2026-11-08-2680b064.jpg",
   "caption": "",
   "v": "e3041920718ece733efe623704ad8300"
+ },
+ {
+  "date": "2026.11.07",
+  "src": "assets/snaps/2026-11-07-26c32239.jpg",
+  "caption": "",
+  "v": "804e8639e756440a9a7302959934d995"
  },
  {
   "date": "2026.11.06",
