@@ -1,15 +1,15 @@
 {
   "is_sample": false,
-  "status": "RECENT",
-  "track": "Afterthought",
+  "status": "PLAYING",
+  "track": "Do What You Gotta Do",
   "artist": "The Band CAMINO",
   "album": "NeverAlways (Vol. 2)",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/2PEv0vkVsJeFCVUAn8CNDL",
-  "progress_ms": null,
-  "duration_ms": 260440,
-  "played_at": "2026-11-30T12:04:12-06:00",
-  "updated_at": "2026-11-30T12:12:28-06:00",
+  "spotify_url": "https://open.spotify.com/track/6Rziv0VoPnBg13i7iJJQeY",
+  "progress_ms": 153570,
+  "duration_ms": 206040,
+  "played_at": null,
+  "updated_at": "2026-12-01T01:00:20-06:00",
   "recent": [
     {
       "track": "Afterthought",
@@ -17,39 +17,39 @@
       "album": "NeverAlways (Vol. 2)",
       "spotify_url": "https://open.spotify.com/track/2PEv0vkVsJeFCVUAn8CNDL",
       "duration_ms": 260440,
-      "played_at": "2026-11-30T12:04:12-06:00"
+      "played_at": "2026-12-01T00:57:46-06:00"
     },
     {
-      "track": "Dare Me",
-      "artist": "Hotel Apache",
-      "album": "I’ll Explain Later",
-      "spotify_url": "https://open.spotify.com/track/3UbisgFyhAQcZPx9yhVKkl",
-      "duration_ms": 239722,
-      "played_at": "2026-11-30T11:59:51-06:00"
+      "track": "i hope you know",
+      "artist": "Troy Ogletree",
+      "album": "i hope you know",
+      "spotify_url": "https://open.spotify.com/track/3J32FbwHUIfjEWmIg31u76",
+      "duration_ms": 193216,
+      "played_at": "2026-12-01T00:50:32-06:00"
     },
     {
-      "track": "Too Bad! I'm In Love With You",
-      "artist": "Kev Kelly",
-      "album": "Disaster, Baby!",
-      "spotify_url": "https://open.spotify.com/track/0bltp1cdwGQ0AiE9h8tDTZ",
-      "duration_ms": 196360,
-      "played_at": "2026-11-30T11:55:51-06:00"
+      "track": "stay long",
+      "artist": "Jiwon, Daphnie",
+      "album": "stay long",
+      "spotify_url": "https://open.spotify.com/track/2P9hNscNmEWzVOoiaqdWB5",
+      "duration_ms": 205319,
+      "played_at": "2026-11-30T20:12:08-06:00"
     },
     {
-      "track": "IWAYF",
-      "artist": "Honestly",
-      "album": "Inside Your Eyes, Without You Beside Me",
-      "spotify_url": "https://open.spotify.com/track/5ocwkIWEWL2W2KfdWq84AY",
-      "duration_ms": 205713,
-      "played_at": "2026-11-30T11:52:34-06:00"
+      "track": "Will I Ever Make It Home",
+      "artist": "Ingram Hill",
+      "album": "June's Picture Show",
+      "spotify_url": "https://open.spotify.com/track/673xIWeUB4ldVAhGmNx4tt",
+      "duration_ms": 164293,
+      "played_at": "2026-11-30T16:37:10-06:00"
     },
     {
-      "track": "Never Know",
-      "artist": "ROM COM",
-      "album": "Never Know",
-      "spotify_url": "https://open.spotify.com/track/1GVFJb1V1CuXXn16E7ViRH",
-      "duration_ms": 194536,
-      "played_at": "2026-11-30T11:49:08-06:00"
+      "track": "Can't Stop Lovin'",
+      "artist": "The Knockaround Band",
+      "album": "Can't Stop Lovin'",
+      "spotify_url": "https://open.spotify.com/track/4KEzDTFYLrUwU0UHmcrA5M",
+      "duration_ms": 260448,
+      "played_at": "2026-11-30T16:34:25-06:00"
     }
   ]
 }
