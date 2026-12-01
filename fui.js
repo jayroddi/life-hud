@@ -590,10 +590,9 @@
       const txt = last ? typeFull.slice(0, Math.min(typeFull.length, typeI)) : e.text;
       return `<div class="ln"><span class="ts">${esc(termStamp(e.ts))}</span><span class="tx">${esc(txt)}${last ? caret : ''}</span></div>`;
     };
-    const headK = k => `<div class="pl"><span class="p">&gt;</span> terminal --tail ${k}</div>`; /* counts the lines actually shown */
-    // newest at the bottom; add older rows while they fit
+    // newest at the bottom; add older rows while they fit. no prompt line — the card header already says TERMINAL
     let take = 1;
-    const build = k => headK(k) + TERM.slice(n - k).map((e, i, a) => row(e, i === a.length - 1)).join('');
+    const build = k => TERM.slice(n - k).map((e, i, a) => row(e, i === a.length - 1)).join('');
     termEl.innerHTML = build(take);
     // measure with the full text so the box does not jump while typing
     const saveI = typeI; typeI = 1e9;
