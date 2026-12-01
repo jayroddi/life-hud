@@ -115,7 +115,7 @@ html.shot #term .caret { animation: none; }
 .bs span:first-child { color: var(--teal); font-weight: 700; }
 
 .sp { display: flex; align-items: stretch; gap: 9px; height: 100%; color: var(--ink); text-decoration: none; cursor: default; min-width: 0; }
-.sp { cursor: pointer; } .sp:focus-visible { outline: none; } #w10:hover { box-shadow: inset 0 0 0 1px var(--teal); }
+.sp { cursor: pointer; } .sp:focus-visible { outline: none; } #w08:hover { box-shadow: inset 0 0 0 1px var(--teal); }
 .sp .cv { flex: 0 0 auto; height: min(100%, 78px); aspect-ratio: 1; align-self: center; border: 1px solid var(--line); background: var(--bg2, transparent); display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
 .sp .cv img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .sp .nc { color: var(--teal); font-size: 22px; font-weight: 800; text-shadow: var(--glow); }
@@ -135,9 +135,9 @@ html.shot #term .caret { animation: none; }
 .opn { position: absolute; right: 5px; bottom: 3px; z-index: 3; padding: 0 3px; background: var(--panel); font-size: 8px; letter-spacing: .06em; line-height: 1.3; color: var(--goldtxt); font-weight: 800; white-space: nowrap; text-transform: uppercase; pointer-events: none; }
 .b:hover > .opn, .b:focus-within > .opn { text-decoration: underline; }
 .sp a.go { text-decoration: none; } .sp a.go:hover { text-decoration: underline; } .sp .go { margin-left: auto; color: var(--goldtxt); font-weight: 800; white-space: nowrap; text-transform: uppercase; flex: 0 0 auto; }
-#t10.pl { color: var(--teal); font-weight: 800; } #t10.pl::before { content: "● "; font-size: 7px; vertical-align: 1px; }
-#t10.pa { color: var(--goldtxt); font-weight: 800; } #t10.rc { color: var(--ink2); }
-html.shot #t10.pl::before { content: "● "; }
+#t08.pl { color: var(--teal); font-weight: 800; } #t08.pl::before { content: "● "; font-size: 7px; vertical-align: 1px; }
+#t08.pa { color: var(--goldtxt); font-weight: 800; } #t08.rc { color: var(--ink2); }
+html.shot #t08.pl::before { content: "● "; }
 
 .pulse { height: 100%; display: flex; flex-direction: column; gap: 4px; }
 .pulse canvas { position: relative; flex: 1 1 auto; min-height: 0; height: auto; }
@@ -200,7 +200,7 @@ html.shot .lba i { animation: none; }
 
 /* ---- 06 terminal lightbox ---- */
 #qbtn { cursor: pointer; } #qbtn:focus-visible { outline: none; } #w09:hover { box-shadow: inset 0 0 0 1px var(--teal); }
-#termbtn { cursor: pointer; } #termbtn:hover, #termbtn:focus-visible { outline: none; } #w08:hover { box-shadow: inset 0 0 0 1px var(--teal); }
+#termbtn { cursor: pointer; } #termbtn:hover, #termbtn:focus-visible { outline: none; } #w10:hover { box-shadow: inset 0 0 0 1px var(--teal); }
 #tlb, #qlb, #slb { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(7,9,12,.82); backdrop-filter: blur(3px); }
 :root[data-theme="light"] #tlb, :root[data-theme="light"] #qlb, :root[data-theme="light"] #slb { background: rgba(250,250,250,.86); }
 #tlb.on, #qlb.on, #slb.on { display: flex; }

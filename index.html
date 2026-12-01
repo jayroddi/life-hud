@@ -22,7 +22,7 @@ if (Math.min(screen.width, innerWidth) < 1180) document.querySelector('meta[name
 document.documentElement.setAttribute('data-theme',matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2307090C'/%3E%3Crect x='3' y='3' width='10' height='10' fill='none' stroke='%231AADB3' stroke-width='1.5'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="fui.css?v=af5fe6e0dd">
+<link rel="stylesheet" href="fui.css?v=25d12395ea">
 </head>
 <body>
 <div id="stage-slot"><div id="stage">
@@ -52,9 +52,9 @@ document.documentElement.setAttribute('data-theme',matchMedia('(prefers-color-sc
     <article class="w" id="w05"><header><b>05</b><span>DAILY SNAP</span><em id="t05">AWAITING</em></header><div class="b"><div id="snap"></div><span class="opn" aria-hidden="true">↗ open</span></div></article>
     <article class="w" id="w06"><header><b>06</b><span>HABIT MATRIX</span><em>30D</em></header><div class="b"><canvas id="habit"></canvas></div></article>
     <article class="w" id="w07"><header><b>07</b><span>DEV PORTFOLIO</span><em id="t07">LAUNCH</em></header><div class="b"><div class="cd" id="cd" role="timer" aria-label="countdown to january 1 2027"><div class="u"><strong id="cd-d">--</strong><small>D</small></div><div class="u"><strong id="cd-h">--</strong><small>H</small></div><div class="u"><strong id="cd-m">--</strong><small>M</small></div><div class="u"><strong id="cd-s">--</strong><small>S</small></div></div><div class="cl" id="cd-l">launch jan 1, 2027 · 12:00 am ct</div></div></article>
-    <article class="w" id="w08"><header><b>08</b><span>TERMINAL</span><em id="t08">LIVE</em></header><div class="b" id="termbtn" role="button" tabindex="0" aria-label="open terminal history"><div class="term"><div id="term"></div></div><span class="opn" aria-hidden="true">↗ open</span></div></article>
+    <article class="w" id="w08"><header><b>08</b><span>SPOTIFY</span><em id="t08">SAMPLE</em></header><div class="b"><div id="sp" class="sp" role="button" tabindex="0" aria-label="open the spotify playlist"></div></div></article>
     <article class="w" id="w09"><header><b>09</b><span>DAILY QUOTE</span><em id="t09">TODAY</em></header><div class="b" id="qbtn" role="button" tabindex="0" aria-label="open all daily quotes"><div class="qn" id="qn"><p id="q-t">—</p><div id="q-a">—</div></div><span class="opn" aria-hidden="true">↗ open</span></div></article>
-    <article class="w" id="w10"><header><b>10</b><span>SPOTIFY</span><em id="t10">SAMPLE</em></header><div class="b"><div id="sp" class="sp" role="button" tabindex="0" aria-label="open the spotify playlist"></div></div></article>
+    <article class="w" id="w10"><header><b>10</b><span>TERMINAL</span><em id="t10">LIVE</em></header><div class="b" id="termbtn" role="button" tabindex="0" aria-label="open terminal history"><div class="term"><div id="term"></div></div><span class="opn" aria-hidden="true">↗ open</span></div></article>
     <article class="w" id="w11"><header><b>11</b><span>CORE METRICS</span><em>REAL</em></header><div class="b"><ul id="bars"></ul></div></article>
     <article class="w" id="w12"><header><b>12</b><span>LIFE SCORE</span><em id="t12">INDEX</em></header><div class="b"><div class="big"><strong id="ls-n">—</strong><div class="bs"><span id="ls-a">—</span><span id="ls-b">—</span></div></div></div></article>
   </section>
@@ -64,9 +64,9 @@ document.documentElement.setAttribute('data-theme',matchMedia('(prefers-color-sc
 </div>
 <div id="sg" aria-hidden="true"><div class="lbh"><b>05</b><span>DAILY SNAP</span><em id="sg-n" class="n">—</em><button id="sg-x" type="button" aria-label="close">ESC / CLOSE</button></div><div class="sgb" id="sg-body"><div class="sg-gallery" id="sg-gallery"></div></div></div>
 <div id="lb" aria-hidden="true"><div class="lbf" role="dialog" aria-label="daily snap"><div class="lbh"><b>05</b><span>DAILY SNAP</span><em id="lb-n" class="n">—</em><button id="lb-x" type="button" aria-label="close">ESC / CLOSE</button></div><div class="lbi" id="lb-box"><div class="lbp" id="lb-pic"><img id="lb-img" alt="snap"><button class="lba prev" id="lb-prev" type="button" aria-label="newer snap"><i></i></button><button class="lba next" id="lb-next" type="button" aria-label="older snap"><i></i></button></div><div class="lbc" id="lb-c"></div></div><div class="lbk">← NEWER  ·  OLDER →</div></div></div>
-<div id="tlb" aria-hidden="true"><div class="lbf tf" role="dialog" aria-label="terminal"><div class="lbh"><b>08</b><span>TERMINAL</span><em id="tlb-n" class="n">0 ENTRIES</em><button id="tlb-x" type="button" aria-label="close">ESC / CLOSE</button></div><div class="tlist" id="tlist" tabindex="0"></div><div class="lbk">NEWEST AT THE BOTTOM - SCROLL UP / ↑ FOR OLDER ENTRIES</div></div></div>
+<div id="tlb" aria-hidden="true"><div class="lbf tf" role="dialog" aria-label="terminal"><div class="lbh"><b>10</b><span>TERMINAL</span><em id="tlb-n" class="n">0 ENTRIES</em><button id="tlb-x" type="button" aria-label="close">ESC / CLOSE</button></div><div class="tlist" id="tlist" tabindex="0"></div><div class="lbk">NEWEST AT THE BOTTOM - SCROLL UP / ↑ FOR OLDER ENTRIES</div></div></div>
 <div id="qlb" aria-hidden="true"><div class="lbf tf" role="dialog" aria-label="daily quotes"><div class="lbh"><b>09</b><span>DAILY QUOTE</span><em id="qlb-n" class="n">0 QUOTES</em><button id="qlb-x" type="button" aria-label="close">ESC / CLOSE</button></div><div class="tlist" id="qlist" tabindex="0"></div><div class="lbk">NEWEST AT THE BOTTOM - SCROLL UP / ↑ FOR PAST QUOTES</div></div></div>
-<div id="slb" aria-hidden="true"><div class="lbf sf" role="dialog" aria-label="spotify playlist"><div class="lbh"><b>10</b><span>SPOTIFY</span><em id="slb-n" class="n">PLAYLIST</em><button id="slb-x" type="button" aria-label="close">ESC / CLOSE</button></div><div class="sfb" id="sfb"></div><div class="lbk">SPOTIFY EMBED - ESC OR ✕ TO CLOSE</div></div></div>
-<script src="fui.js?v=af5fe6e0dd"></script>
+<div id="slb" aria-hidden="true"><div class="lbf sf" role="dialog" aria-label="spotify playlist"><div class="lbh"><b>08</b><span>SPOTIFY</span><em id="slb-n" class="n">PLAYLIST</em><button id="slb-x" type="button" aria-label="close">ESC / CLOSE</button></div><div class="sfb" id="sfb"></div><div class="lbk">SPOTIFY EMBED - ESC OR ✕ TO CLOSE</div></div></div>
+<script src="fui.js?v=25d12395ea"></script>
 </body>
 </html>

@@ -264,7 +264,7 @@
   }
   const spEl = $('sp'); let spSig = '', spBar = null, spTime = null;
   function setTags() {
-    const n = NP(), tSp = $('t10');
+    const n = NP(), tSp = $('t08');
     tSp.textContent = n.status; tSp.className = n.status === 'PLAYING' ? 'pl' : n.status === 'PAUSED' ? 'pa' : 'rc';
     const sig = [n.status, n.track, n.cover, n.url, SP && SP.updated_at].join('|');
     if (sig === spSig) return; spSig = sig;
