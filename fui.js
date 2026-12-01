@@ -621,14 +621,30 @@
     $('t02').textContent = T.key === 'now' ? (NP().real ? 'REAL' : 'SAMPLE') : 'REAL';
   }
   function setRatio() { /* slot 07 is the dev portfolio countdown now, nothing per target */ }
+  function fitLife() {
+    const g = $('ls-grid'), box = $('w12') && $('w12').querySelector('.b');
+    if (!g || !box) return;
+    const avail = box.clientWidth;
+    if (avail < 8) return;
+    let lo = 12, hi = 36, best = 12;
+    while (hi - lo > 0.15) {
+      const mid = (lo + hi) / 2;
+      g.style.setProperty('--ls', mid + 'px');
+      if (g.scrollWidth <= avail + 0.5) lo = best = mid;
+      else hi = mid;
+    }
+    g.style.setProperty('--ls', best + 'px');
+  }
   function setLife(T) {
     const L = K.life;
     $('ls-n').textContent = L.last.toFixed(2);
-    const dl = L.a7 - L.a30;
-    $('t12').textContent = `INDEX · ${md(L.through)}`; /* headline = latest COMPLETE day, never the partial export day */
-    $('ls-a').textContent = `7d ${L.a7.toFixed(1)} · 30d ${L.a30.toFixed(1)} · ${dl >= 0 ? '+' : '-'}${Math.abs(dl).toFixed(1)}`;
+    $('ls-7').textContent = L.a7.toFixed(2);
+    $('ls-30').textContent = L.a30.toFixed(2);
+    $('ls-a').textContent = md(L.through); /* latest COMPLETE scored day, never the partial export day */
+    $('t12').textContent = 'INDEX';
     $('ls-b').textContent = `ex ${L.weights.exercise} · code ${L.weights.code} · stp ${L.weights.steps} · fth ${L.weights.faith} · slp ${L.weights.sleep}`;
     $('w12').title = `targets: ${L.targets.exercise_min}m x ${L.targets.exercise_days_per_week}d a week · ${L.targets.sleep_min / 60}h sleep · ${L.targets.steps / 1000}k steps · through ${md(L.through)}`;
+    fitLife();
   }
   function setStat(T) {
     const s = $('stat-n'); if (!s) return; s.textContent = T.stat.n; s.className = T.stat.gold ? 'gold' : '';
@@ -1107,9 +1123,10 @@
     const fq = Q.get('focus'); const fi = fq != null && fq !== '' ? clamp(parseInt(fq, 10) || 0, 0, targets.length - 1) : (SHOT ? 2 : 0);
     setTarget(fi, true); cam.x = camT.x; cam.y = camT.y; cam.z = camT.z;
     if (Q.get('focus') != null) pausedUntil = Infinity;
-    setTimeout(() => { measureFeed(); setFeed(targets[active]); setTooltip(targets[active]); fitQuote(); setTerm(targets[active], true); }, 50);
-    const relayout = force => { fitStage(); resizeGraph(); drawGrid(); measureFeed(); setFeed(targets[active]); setTooltip(targets[active]); fitQuote(); recenter(force); };
+    setTimeout(() => { measureFeed(); setFeed(targets[active]); setTooltip(targets[active]); fitQuote(); fitLife(); setTerm(targets[active], true); }, 50);
+    const relayout = force => { fitStage(); resizeGraph(); drawGrid(); measureFeed(); setFeed(targets[active]); setTooltip(targets[active]); fitQuote(); fitLife(); recenter(force); };
     fitStage();
+    fitLife();
     addEventListener('resize', () => { if (!pinchedZoom()) relayout(false); });
     addEventListener('orientationchange', () => { relayout(true); setTimeout(() => relayout(true), 120); setTimeout(() => relayout(true), 450); });
     if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!pinchedZoom()) relayout(false); });

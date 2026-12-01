@@ -114,6 +114,30 @@ html.shot #term .caret { animation: none; }
 .bs { display: flex; flex-direction: column; gap: 2px; font-size: 9px; color: var(--ink2); }
 .bs span:first-child { color: var(--teal); font-weight: 700; }
 
+/* 12 LIFE SCORE: triple headline (latest / 7d / 30d) + matching legend */
+#w12 .ls { gap: 4px; }
+#w12 .ls-grid {
+  display: grid;
+  grid-template-columns: max-content max-content max-content max-content max-content;
+  justify-content: start;
+  align-items: baseline;
+  column-gap: .22em;
+  row-gap: 2px;
+  width: 100%;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#w12 .ls-grid > :nth-child(-n+5) { font-size: var(--ls, 22px); line-height: 1.3; }
+#w12 .ls-grid > :nth-child(n+6) { font-size: 9px; letter-spacing: .08em; font-weight: 700; line-height: 1.2; }
+#w12 .ls-grid b { font-weight: 800; letter-spacing: -.04em; text-align: center; padding: 0 .06em; }
+#w12 .ls-grid span { text-align: center; }
+#w12 .ls-grid > i { color: var(--ink2); font-weight: 500; letter-spacing: 0; }
+#w12 .ls-grid .d { color: var(--ink); }
+#w12 .ls-grid .s7 { color: var(--teal); }
+#w12 .ls-grid .s30 { color: var(--goldtxt); }
+#w12 .ls-parts { font-size: 8.5px; color: var(--ink2); letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+
 .sp { display: flex; align-items: stretch; gap: 9px; height: 100%; color: var(--ink); text-decoration: none; cursor: default; min-width: 0; }
 .sp { cursor: pointer; } .sp:focus-visible { outline: none; } #w08:hover { box-shadow: inset 0 0 0 1px var(--teal); }
 .sp .cv { flex: 0 0 auto; height: min(100%, 78px); aspect-ratio: 1; align-self: center; border: 1px solid var(--line); background: var(--bg2, transparent); display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
