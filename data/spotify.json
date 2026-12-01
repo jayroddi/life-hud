@@ -1,16 +1,24 @@
 {
   "is_sample": false,
-  "status": "RECENT",
-  "track": "Slow Dancing in a Burning Room",
-  "artist": "John Mayer",
-  "album": "Continuum",
+  "status": "PLAYING",
+  "track": "Art Of War",
+  "artist": "Anberlin",
+  "album": "Dark Is The Way, Light Is A Place",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/2jdAk8ATWIL3dwT47XpRfu",
-  "progress_ms": null,
-  "duration_ms": 241946,
-  "played_at": "2026-12-01T11:59:38-06:00",
-  "updated_at": "2026-12-01T14:00:02-06:00",
+  "spotify_url": "https://open.spotify.com/track/30aKW6aMkaaJvNLfD2Sua9",
+  "progress_ms": 158864,
+  "duration_ms": 283693,
+  "played_at": null,
+  "updated_at": "2026-12-01T15:00:02-06:00",
   "recent": [
+    {
+      "track": "Kick Myself",
+      "artist": "Morgan Wallen",
+      "album": "I’m The Problem",
+      "spotify_url": "https://open.spotify.com/track/50kjUO9iWqTamrb3va05hu",
+      "duration_ms": 159297,
+      "played_at": "2026-12-01T14:57:22-06:00"
+    },
     {
       "track": "Slow Dancing in a Burning Room",
       "artist": "John Mayer",
@@ -42,14 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/6zYqUaA53S6GKpFLttD6kq",
       "duration_ms": 155852,
       "played_at": "2026-12-01T11:02:46-06:00"
-    },
-    {
-      "track": "getting over u",
-      "artist": "Free Arlo",
-      "album": "222",
-      "spotify_url": "https://open.spotify.com/track/6zYqUaA53S6GKpFLttD6kq",
-      "duration_ms": 155852,
-      "played_at": "2026-12-01T11:00:53-06:00"
     }
   ]
 }
