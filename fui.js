@@ -795,8 +795,7 @@
       snapEl.innerHTML = '<div class="snap-empty"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><span>awaiting daily snap<span class="caret"></span></span></div>';
       closeGrid(); return;
     }
-    const line = snapStamp(s);
-    snapEl.innerHTML = `<button class="snap-btn" type="button" aria-label="open daily snaps"><img alt="daily snap" src="${esc(snapThumb(s))}">${line ? `<span class="stamp">${esc(line)}</span>` : ''}<i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></button>`;
+    snapEl.innerHTML = `<button class="snap-btn" type="button" aria-label="open daily snaps"><img alt="daily snap" src="${esc(snapThumb(s))}"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></button>`;
     snapEl.querySelector('button').addEventListener('click', openGrid);
     if (sg.classList.contains('on')) { const y = $('sg-body').scrollTop; buildGrid(); $('sg-body').scrollTop = y; }
     if (lb.classList.contains('on')) showLb(Math.min(lbI, n - 1));
