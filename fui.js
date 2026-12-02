@@ -270,7 +270,7 @@
     const sig = [n.status, n.track, n.cover, n.url, SP && SP.updated_at].join('|');
     if (sig === spSig) return; spSig = sig;
     const cover = n.cover ? `<img src="${esc(n.cover)}?v=${encodeURIComponent(n.updated || '')}" alt="" draggable="false">` : `<span class="nc">♪</span>`;
-    /* the card opens the playlist lightbox; no separate open link */
+    /* display only: recent/now-playing track, no link or lightbox */
     const foot = n.prog == null
       ? `<span class="pt">${n.played_at ? 'played ' + esc(ago(n.played_at)) : 'recent'}</span>`
       : `<span class="pb"><i></i></span><span class="pt"></span>`;
@@ -553,21 +553,6 @@
   });
   $('qbtn').addEventListener('click', openQlb);
   $('qbtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openQlb(); } });
-  /* spotify lightbox: the official playlist embed, created on open and removed on close (nothing loads from spotify until it is clicked) */
-  const SP_EMBED = 'https://open.spotify.com/embed/playlist/2gnGKUyfcjB5aecShkH33N?utm_source=generator&theme=0';
-  const slb = $('slb'), sfb = $('sfb');
-  function openSlb() {
-    if (!sfb.firstChild) {
-      const f = document.createElement('iframe'); f.id = 'sf'; f.title = 'spotify playlist'; f.src = SP_EMBED; f.loading = 'eager'; f.setAttribute('frameborder', '0');
-      f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'; sfb.appendChild(f);
-    }
-    slb.classList.add('on'); slb.setAttribute('aria-hidden', 'false'); $('slb-x').focus({ preventScroll: true });
-  }
-  function closeSlb() { slb.classList.remove('on'); slb.setAttribute('aria-hidden', 'true'); sfb.innerHTML = ''; }
-  slb.addEventListener('click', e => { if (e.target === slb || e.target.closest('#slb-x')) closeSlb(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && slb.classList.contains('on')) closeSlb(); });
-  spEl.addEventListener('click', openSlb);
-  spEl.addEventListener('keydown', e => { if (e.target === spEl && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openSlb(); } });
   $('termbtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTlb(); } });
 
   // terminal: entries from data/terminal.json, newest at the bottom, newest one types in
@@ -1395,13 +1380,13 @@
     const land = innerWidth > innerHeight, a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), dev = land ? b : a;
     const ui = Math.max(1, Math.min(3.2, W / Math.min(dev || W, W)));
     document.documentElement.style.setProperty('--ui', ui.toFixed(3));
-    ['sg', 'lb', 'tlb', 'qlb', 'slb', 'hlb'].forEach(id => {
+    ['sg', 'lb', 'tlb', 'qlb', 'hlb'].forEach(id => {
       const o = document.getElementById(id); if (!o) return;
       if (o.classList.contains('on')) { o.style.inset = 'auto'; o.style.left = L + 'px'; o.style.top = T + 'px'; o.style.width = W + 'px'; o.style.height = H + 'px'; }
       else { o.style.inset = ''; o.style.left = o.style.top = o.style.width = o.style.height = ''; }
     });
   }
-  ['sg', 'lb', 'tlb', 'qlb', 'slb', 'hlb'].forEach(id => { const o = document.getElementById(id); if (o) new MutationObserver(fitOverlays).observe(o, { attributes: true, attributeFilter: ['class'] }); });
+  ['sg', 'lb', 'tlb', 'qlb', 'hlb'].forEach(id => { const o = document.getElementById(id); if (o) new MutationObserver(fitOverlays).observe(o, { attributes: true, attributeFilter: ['class'] }); });
   addEventListener('resize', () => { fitOverlays(); relayoutGrid(); }); addEventListener('orientationchange', () => { fitOverlays(); relayoutGrid(); });
   if (window.visualViewport) { visualViewport.addEventListener('resize', fitOverlays); visualViewport.addEventListener('scroll', fitOverlays); }
   fitOverlays();
@@ -1547,7 +1532,7 @@
 
   /* ---------- tests / hooks ---------- */
   window.__fui = {
-    recenter, fitStage, pinchedZoom, get terminalCount() { return TERM.length; }, pollTerminal, pollSnap, pollSpotify, get spotify() { return NP(); }, tlbOpen: () => tlb.classList.contains('on'), qlbOpen: () => qlb.classList.contains('on'), slbOpen: () => slb.classList.contains('on'), hlbOpen: () => hlb.classList.contains('on'), openSlb, closeSlb, openQlb, openHlb, closeHlb, quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'), sgOpen: () => sg.classList.contains('on'), openGrid, closeGrid, openLb, closeLb, stepLb, snapCols, snapStamp,
+    recenter, fitStage, pinchedZoom, get terminalCount() { return TERM.length; }, pollTerminal, pollSnap, pollSpotify, get spotify() { return NP(); }, tlbOpen: () => tlb.classList.contains('on'), qlbOpen: () => qlb.classList.contains('on'), hlbOpen: () => hlb.classList.contains('on'), openQlb, openHlb, closeHlb, quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'), sgOpen: () => sg.classList.contains('on'), openGrid, closeGrid, openLb, closeLb, stepLb, snapCols, snapStamp,
     get targets() { return targets.map(t => t.label); }, setTarget, get active() { return active; },
     overflow() {
       const bad = [];
