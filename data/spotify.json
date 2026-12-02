@@ -1,16 +1,48 @@
 {
   "is_sample": false,
   "status": "RECENT",
-  "track": "Sleep Cannon",
-  "artist": "Nokae",
-  "album": "Sleep Cannon",
+  "track": "Breaking Down The Door",
+  "artist": "Santana, Buika",
+  "album": "Breaking Down The Door",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/7Cm0sBGLD5qf3XtUR2Hnd4",
+  "spotify_url": "https://open.spotify.com/track/6ROdBdytf5vS5jo2nHBvO5",
   "progress_ms": null,
-  "duration_ms": 223687,
-  "played_at": "2026-12-02T10:43:21-06:00",
-  "updated_at": "2026-12-02T10:45:02-06:00",
+  "duration_ms": 270426,
+  "played_at": "2026-12-02T12:28:35-06:00",
+  "updated_at": "2026-12-02T16:30:02-06:00",
   "recent": [
+    {
+      "track": "Breaking Down The Door",
+      "artist": "Santana, Buika",
+      "album": "Breaking Down The Door",
+      "spotify_url": "https://open.spotify.com/track/6ROdBdytf5vS5jo2nHBvO5",
+      "duration_ms": 270426,
+      "played_at": "2026-12-02T12:28:35-06:00"
+    },
+    {
+      "track": "How It's Supposed To Be - Kid Froopy Remix",
+      "artist": "Mike Posner, Kid Froopy",
+      "album": "How It's Supposed To Be (Kid Froopy Remix)",
+      "spotify_url": "https://open.spotify.com/track/4uD9JCvUPiWqeV0bvqnv4z",
+      "duration_ms": 174373,
+      "played_at": "2026-12-02T12:03:21-06:00"
+    },
+    {
+      "track": "Cute Without The 'E' (Cut From The Team) - Remastered 2019",
+      "artist": "Taking Back Sunday",
+      "album": "Tell All Your Friends (Remastered)",
+      "spotify_url": "https://open.spotify.com/track/6OyKBwLzq4h15XmxeWf5n4",
+      "duration_ms": 212937,
+      "played_at": "2026-12-02T12:01:14-06:00"
+    },
+    {
+      "track": "Sleep Cannon",
+      "artist": "Nokae",
+      "album": "Sleep Cannon",
+      "spotify_url": "https://open.spotify.com/track/7Cm0sBGLD5qf3XtUR2Hnd4",
+      "duration_ms": 223687,
+      "played_at": "2026-12-02T11:57:41-06:00"
+    },
     {
       "track": "Sleep Cannon",
       "artist": "Nokae",
@@ -18,38 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/7Cm0sBGLD5qf3XtUR2Hnd4",
       "duration_ms": 223687,
       "played_at": "2026-12-02T10:43:21-06:00"
-    },
-    {
-      "track": "Light of the Seven",
-      "artist": "Ramin Djawadi",
-      "album": "Game Of Thrones: Season 6 (Music from the HBO Series)",
-      "spotify_url": "https://open.spotify.com/track/1SbsbLsUMnAKWHx1zAV6ER",
-      "duration_ms": 589094,
-      "played_at": "2026-12-02T10:42:05-06:00"
-    },
-    {
-      "track": "Just Pretend",
-      "artist": "Evan Duffy",
-      "album": "Just Pretend",
-      "spotify_url": "https://open.spotify.com/track/0yxj8RwCY6yPZGzka7DTcS",
-      "duration_ms": 141890,
-      "played_at": "2026-12-02T10:32:15-06:00"
-    },
-    {
-      "track": "Just Pretend",
-      "artist": "Evan Duffy",
-      "album": "Just Pretend",
-      "spotify_url": "https://open.spotify.com/track/0yxj8RwCY6yPZGzka7DTcS",
-      "duration_ms": 141890,
-      "played_at": "2026-12-02T10:31:59-06:00"
-    },
-    {
-      "track": "Just Pretend",
-      "artist": "Evan Duffy",
-      "album": "Just Pretend",
-      "spotify_url": "https://open.spotify.com/track/0yxj8RwCY6yPZGzka7DTcS",
-      "duration_ms": 141890,
-      "played_at": "2026-12-02T08:53:35-06:00"
     }
   ]
 }
