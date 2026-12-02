@@ -169,6 +169,7 @@ html.shot #term .caret { animation: none; }
 
 .sp { display: flex; align-items: stretch; gap: 9px; height: 100%; color: var(--ink); text-decoration: none; cursor: default; min-width: 0; }
 .sp { cursor: pointer; } .sp:focus-visible { outline: none; } #w08:hover { box-shadow: inset 0 0 0 1px var(--teal); }
+#habitbtn { cursor: pointer; height: 100%; } #habitbtn:focus-visible { outline: none; } #w06:hover, #w06:focus-within { box-shadow: inset 0 0 0 1px var(--teal); } #habitbtn canvas { pointer-events: none; }
 .sp .cv { flex: 0 0 auto; height: min(100%, 78px); aspect-ratio: 1; align-self: center; border: 1px solid var(--line); background: var(--bg2, transparent); display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
 .sp .cv img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .sp .nc { color: var(--teal); font-size: 22px; font-weight: 800; text-shadow: var(--glow); }
@@ -184,9 +185,6 @@ html.shot #term .caret { animation: none; }
 .sp .pb i { position: absolute; left: 0; top: 2px; height: 3px; width: 0; background: var(--teal); box-shadow: var(--glow); }
 .sp .pb i::after { content: ""; position: absolute; right: -2px; top: -2px; width: 3px; height: 7px; background: var(--gold, var(--goldtxt)); }
 .sp .pt { color: var(--ink2); white-space: nowrap; flex: 0 0 auto; }
-/* shared `↗ open` label: same look as the spotify card's .go (gold, 8px, uppercase, .06em), pinned bottom-right of every module that opens full screen (05 snap, 08 terminal, 09 quote). clicks fall through to the module */
-.opn { position: absolute; right: 5px; bottom: 3px; z-index: 3; padding: 0 3px; background: var(--panel); font-size: 8px; letter-spacing: .06em; line-height: 1.3; color: var(--goldtxt); font-weight: 800; white-space: nowrap; text-transform: uppercase; pointer-events: none; }
-.b:hover > .opn, .b:focus-within > .opn { text-decoration: underline; }
 .sp a.go { text-decoration: none; } .sp a.go:hover { text-decoration: underline; } .sp .go { margin-left: auto; color: var(--goldtxt); font-weight: 800; white-space: nowrap; text-transform: uppercase; flex: 0 0 auto; }
 #t08.pl { color: var(--teal); font-weight: 800; } #t08.pl::before { content: "● "; font-size: 7px; vertical-align: 1px; }
 #t08.pa { color: var(--goldtxt); font-weight: 800; } #t08.rc { color: var(--ink2); }
@@ -284,7 +282,6 @@ html.shot .lba i { animation: none; }
 .qe .qx { color: var(--ink); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 .qe .qx b { display: block; margin-top: 5px; font-size: 9.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--teal); }
 @media (max-width: 560px) { .qe { grid-template-columns: 1fr; gap: 3px; } }
-#w05 .opn { right: 13px; bottom: 9px; }
 
 #q-a .qa-n { color: var(--teal); } #q-a .qa-d { color: var(--goldtxt); }
 /* outer dashed teal frame around the whole stage (a real box, not ::after: WebKit keeps a stale ::after height after rotate / --sh change).
@@ -330,3 +327,63 @@ html.sg-on, html.sg-on body { overflow: hidden; }
 #lb .lbp { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; width: 100%; line-height: 0; }
 #lb .lbi img { position: static; inset: auto; display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
 #lb .lbi .lbc { flex: 0 0 auto; align-self: stretch; padding: calc(8px * var(--ui, 1)) 12px 0; }
+
+/* ---- 06 habit matrix full screen: old /grind year grids, HUD tokens ---- */
+#hlb { position: fixed; inset: 0; z-index: 45; display: none; flex-direction: column; background: var(--bg); }
+#hlb.on { display: flex; }
+#hlb .lbh { flex: 0 0 auto; background: var(--bg); z-index: 2; padding-left: max(calc(10px * var(--ui, 1)), env(safe-area-inset-left, 0px)); padding-right: max(calc(10px * var(--ui, 1)), env(safe-area-inset-right, 0px)); padding-top: max(calc(7px * var(--ui, 1)), env(safe-area-inset-top, 0px)); }
+.hgb { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: calc(16px * var(--ui, 1)) max(16px, env(safe-area-inset-left, 0px)) max(32px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+#hgrids, .hchain { width: min(960px, 100%); margin: 0 auto; }
+.hchain { list-style: none; margin: 0 auto calc(16px * var(--ui, 1)); padding: calc(10px * var(--ui, 1)) calc(12px * var(--ui, 1)) calc(12px * var(--ui, 1)); width: max-content; max-width: 100%; background: var(--panel); box-shadow: inset 0 0 0 1px rgba(26, 173, 179, 0.42); font-size: calc(12px * var(--ui, 1)); line-height: 1.45; color: var(--ink); text-align: center; }
+.hchain .arrow { color: var(--ink2); }
+.hchain .thoughts, .hchain .destiny { color: var(--goldtxt); font-weight: 700; }
+#hlb .trackers { display: flex; flex-direction: column; gap: calc(16px * var(--ui, 1)); width: 100%; }
+#hlb .tracker { display: flex; flex-direction: column; gap: calc(16px * var(--ui, 1)); width: 100%; max-width: 100%; min-width: 0; padding: calc(10px * var(--ui, 1)) calc(10px * var(--ui, 1)) calc(12px * var(--ui, 1)); background: var(--panel); box-shadow: inset 0 0 0 1px rgba(26, 173, 179, 0.42); overflow: hidden; }
+#hlb .kicker { margin: 0; text-align: center; font-size: calc(12px * var(--ui, 1)); line-height: 1.25; color: var(--teal); font-weight: 500; }
+#hlb .fit { flex: none; width: 100%; display: flex; flex-direction: column; gap: calc(4px * var(--ui, 1)); }
+#hlb .graph { --weeks: 53; --gap: 3px; --lab: calc(28px * var(--ui, 1)); --lgap: calc(6px * var(--ui, 1)); --mh: calc(14px * var(--ui, 1)); width: 100%; display: grid; grid-template-columns: var(--lab) minmax(0, 1fr); grid-template-rows: var(--mh) auto; column-gap: var(--lgap); row-gap: 2px; }
+#hlb .months { grid-column: 2; grid-row: 1; display: grid; grid-template-columns: repeat(var(--weeks), minmax(0, 1fr)); gap: var(--gap); height: var(--mh); overflow: visible; }
+#hlb .months span { font-size: calc(7px * var(--ui, 1)); line-height: 1; font-weight: 400; color: var(--ink2); white-space: nowrap; overflow: visible; }
+#hlb .months span.edge { grid-column: var(--mc) / -1; justify-self: end; width: max-content; }
+#hlb .dow { grid-column: 1; grid-row: 2; display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); gap: var(--gap); }
+#hlb .dow span { display: flex; align-items: center; justify-content: flex-end; font-size: calc(9px * var(--ui, 1)); line-height: 1; font-weight: 400; color: var(--ink2); padding-right: 2px; }
+#hlb .weeks { grid-column: 2; grid-row: 2; width: 100%; min-width: 0; aspect-ratio: var(--weeks) / 7; display: grid; grid-auto-flow: column; grid-template-columns: repeat(var(--weeks), minmax(0, 1fr)); grid-template-rows: repeat(7, minmax(0, 1fr)); gap: var(--gap); }
+#hlb .cell { width: 100%; height: 100%; min-width: 0; min-height: 0; cursor: default; background: color-mix(in srgb, var(--ink) 16%, transparent); border-radius: 2px; }
+#hlb .swatches i { width: calc(10px * var(--ui, 1)); height: calc(10px * var(--ui, 1)); display: block; background: color-mix(in srgb, var(--ink) 16%, transparent); border-radius: 2px; }
+#hlb .cell[data-lv="1"], #hlb .swatches i[data-lv="1"] { background: color-mix(in srgb, var(--teal) 26%, transparent); }
+#hlb .cell[data-lv="2"], #hlb .swatches i[data-lv="2"] { background: color-mix(in srgb, var(--teal) 44%, transparent); }
+#hlb .cell[data-lv="3"], #hlb .swatches i[data-lv="3"] { background: color-mix(in srgb, var(--teal) 62%, transparent); }
+#hlb .cell[data-lv="4"], #hlb .swatches i[data-lv="4"] { background: color-mix(in srgb, var(--teal) 80%, transparent); }
+#hlb .cell[data-lv="5"], #hlb .swatches i[data-lv="5"] { background: var(--teal); }
+#hlb .cell.sweep { background: var(--teal2); box-shadow: 0 0 7px 1px var(--teal); position: relative; z-index: 3; }
+#hlb .cell.today:not(.sweep) { background: var(--gold); position: relative; z-index: 2; }
+#hlb.ready .cell.today:not(.sweep) { animation: today-cursor 1.2s ease-in-out infinite; }
+@keyframes today-cursor { 0%, 100% { opacity: 1; } 50% { opacity: .32; } }
+@media (prefers-reduced-motion: reduce) {
+  #hlb .cell.today:not(.sweep), #hlb.ready .cell.today:not(.sweep) { animation: none; opacity: 1; }
+}
+html.shot #hlb .cell.today:not(.sweep),
+html.shot #hlb.ready .cell.today:not(.sweep) { animation: none; opacity: 1; }
+#hlb .legend { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; margin: 0; font-size: calc(11px * var(--ui, 1)); line-height: 1.2; font-weight: 400; color: var(--ink2); }
+#hlb .swatches { display: inline-flex; gap: 3px; }
+#hlb .stats { flex: none; width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(8px * var(--ui, 1)); margin: 0; text-align: center; }
+/* reset 11 CORE METRICS .stat (flex, max-width 40%, right align) so year totals stay in the box */
+#hlb .stat { display: block; flex: none; max-width: none; width: auto; min-width: 0; align-items: center; justify-content: center; text-align: center; }
+#hlb .stat .sl { display: block; width: 100%; min-height: 2.3em; font-size: calc(10px * var(--ui, 1)); line-height: 1.15; font-weight: 400; color: var(--ink2); text-align: center; }
+#hlb .stat .sv { display: block; width: 100%; min-height: 1.25em; padding: 0 0.5em; font-size: calc(12px * var(--ui, 1)); line-height: 1.25; font-weight: 500; color: var(--ink); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hlb-tip { position: fixed; z-index: 60; left: 0; top: 0; max-width: calc(100% - 16px); padding: calc(6px * var(--ui, 1)) calc(8px * var(--ui, 1)); background: var(--bg); color: var(--ink); border: 1px solid var(--line2); font-size: calc(12px * var(--ui, 1)); line-height: 1.35; font-weight: 400; pointer-events: none; white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+#hlb-tip[hidden] { display: none; }
+/* phone / Duo-inner portrait: device short side, not the 1180 layout viewport */
+#hlb.narrow .graph { --gap: 1px; --lab: 0px; --mh: calc(16px * var(--ui, 1)); grid-template-columns: minmax(0, 1fr); column-gap: 0; }
+#hlb.narrow .months { grid-column: 1; align-items: end; }
+#hlb.narrow .months > span { position: relative; min-width: 0; height: 100%; overflow: visible; }
+#hlb.narrow .months > span > span { position: absolute; left: 50%; bottom: 0; transform: rotate(-90deg); transform-origin: left bottom; font-size: calc(7px * var(--ui, 1)); line-height: 1; white-space: nowrap; }
+#hlb.narrow .months > span.edge { grid-column: auto; justify-self: stretch; width: auto; }
+#hlb.narrow .dow { display: none; }
+#hlb.narrow .weeks { grid-column: 1; }
+#hlb.narrow .stats { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#hlb.narrow .stats .stat:nth-child(1) { grid-column: 1 / span 2; }
+#hlb.narrow .stats .stat:nth-child(2) { grid-column: 3 / span 2; }
+#hlb.narrow .stats .stat:nth-child(3) { grid-column: 5 / span 2; }
+#hlb.narrow .stats .stat:nth-child(4) { grid-column: 2 / span 2; }
+#hlb.narrow .stats .stat:nth-child(5) { grid-column: 4 / span 2; }

@@ -270,12 +270,11 @@
     const sig = [n.status, n.track, n.cover, n.url, SP && SP.updated_at].join('|');
     if (sig === spSig) return; spSig = sig;
     const cover = n.cover ? `<img src="${esc(n.cover)}?v=${encodeURIComponent(n.updated || '')}" alt="" draggable="false">` : `<span class="nc">♪</span>`;
-    /* the card opens the playlist lightbox; only the small `↗ open` link goes to the current track */
+    /* the card opens the playlist lightbox; no separate open link */
     const foot = n.prog == null
       ? `<span class="pt">${n.played_at ? 'played ' + esc(ago(n.played_at)) : 'recent'}</span>`
       : `<span class="pb"><i></i></span><span class="pt"></span>`;
-    spEl.innerHTML = `<span class="cv">${cover}</span><span class="si"><span class="s1">♪ ${esc(lc(n.track))}</span><span class="s2">${esc(lc(n.artist))}</span><span class="s3">${esc(lc(n.album))}</span><span class="s4">${foot}${n.url ? `<a class="go" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer" aria-label="open ${esc(n.track)} on spotify">↗ open</a>` : '<span class="go">sample</span>'}</span></span>`;
-    const goA = spEl.querySelector('a.go'); if (goA) goA.addEventListener('click', e => e.stopPropagation());
+    spEl.innerHTML = `<span class="cv">${cover}</span><span class="si"><span class="s1">♪ ${esc(lc(n.track))}</span><span class="s2">${esc(lc(n.artist))}</span><span class="s3">${esc(lc(n.album))}</span><span class="s4">${foot}</span></span>`;
     const im = spEl.querySelector('img'); if (im) im.addEventListener('error', () => { im.replaceWith(Object.assign(document.createElement('span'), { className: 'nc', textContent: '♪' })); });
     spBar = spEl.querySelector('.pb i'); spTime = spEl.querySelector('.s4 .pt');
     tickSp(true);
@@ -830,7 +829,390 @@
     });
   }
 
-  // daily snap: data/snaps.json, newest first [{ date, src, thumb?, w?, h?, caption?, v? }], polled and cache-busted.
+  // habit matrix full screen: the old /grind year grids (steps, workouts, sleep, faith, log),
+  // fed by K.habitYear from the same sources as the 30-day card. weeks start on monday.
+  const habitBtn = $('habitbtn'), hlb = $('hlb'), hgrids = $('hgrids');
+  const HSHORT = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+  const HLONG = 'january february march april may june july august september october november december'.split(' ');
+  const STEPS_CUTS = [2500, 5000, 7500, 10000];
+  const EX_CUTS = [14, 29, 59, 89];
+  const SLEEP_STREAK = 70;
+  const habitReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hParse = iso => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+  const hFmt = ms => { const dt = new Date(ms); return dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dt.getUTCDate()).padStart(2, '0'); };
+  const hAdd = (iso, n) => hFmt(hParse(iso) + n * 86400000);
+  const hWeekday = iso => new Date(hParse(iso)).getUTCDay();
+  const hSinceMon = iso => (hWeekday(iso) + 6) % 7;
+  const hCommas = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const hShort = iso => HSHORT[+iso.slice(5, 7) - 1] + ' ' + (+iso.slice(8));
+  const hMonth = ym => ym ? (HLONG[+ym.slice(5) - 1] + ' ' + ym.slice(0, 4)) : '—';
+  const hUnit = (n, unit) => n === 1 ? unit : (unit === 'entry' ? 'entries' : (unit.endsWith('s') ? unit : unit + 's'));
+  function hLevel(v, t) {
+    if (!t || v <= 0) return 0;
+    let lv = 1;
+    for (let i = 0; i < t.length; i++) { if (v <= t[i]) return lv; lv++; }
+    return lv;
+  }
+  function hThresholds(values) {
+    const pos = values.filter(v => v > 0).sort((a, b) => a - b);
+    if (!pos.length) return null;
+    const at = p => pos[Math.min(pos.length - 1, Math.max(0, Math.ceil(p * pos.length) - 1))];
+    const raw = [0.2, 0.4, 0.6, 0.8].map(at), uniq = [...new Set(pos)], cuts = [];
+    raw.forEach(c => {
+      const prev = cuts.length ? cuts[cuts.length - 1] : 0;
+      if (c > prev) { cuts.push(c); return; }
+      const higher = uniq.filter(u => u > prev);
+      cuts.push(higher.length ? higher[0] : prev);
+    });
+    return cuts;
+  }
+  function hGridFor(today) {
+    const start = hAdd(today, -364);
+    const gridStart = hAdd(start, -hSinceMon(start));
+    const gridEnd = hAdd(today, (6 - hSinceMon(today) + 7) % 7);
+    const weeks = [];
+    for (let iso = gridStart; iso <= gridEnd;) {
+      const col = [];
+      for (let i = 0; i < 7; i++) { col.push(iso); iso = hAdd(iso, 1); }
+      weeks.push(col);
+    }
+    return { start, today, weeks };
+  }
+  function hBuild(section, model) {
+    const weeks = model.weeks;
+    const graph = section.querySelector('.graph');
+    graph.style.setProperty('--weeks', String(weeks.length));
+    section.dataset.start = model.start;
+    section.dataset.today = model.today;
+    const labels = weeks.map(col => {
+      const hit = col.find(d => d.slice(8) === '01' && d <= model.today);
+      return hit ? HSHORT[+hit.slice(5, 7) - 1] : '';
+    });
+    if (!labels[0]) labels[0] = HSHORT[+weeks[0][0].slice(5, 7) - 1];
+    let prev = -10;
+    labels.forEach((lab, i) => { if (!lab) return; if (i - prev < 3) labels[i] = ''; else prev = i; });
+    const months = section.querySelector('.months');
+    const box = section.querySelector('.weeks');
+    months.replaceChildren(); box.replaceChildren();
+    weeks.forEach((col, i) => {
+      const lab = document.createElement('span');
+      const word = document.createElement('span');
+      word.textContent = labels[i];
+      lab.appendChild(word);
+      if (labels[i] && weeks.length - i <= 2) { lab.classList.add('edge'); lab.style.setProperty('--mc', String(i + 1)); }
+      months.appendChild(lab);
+      col.forEach(iso => {
+        const future = iso > model.today;
+        const el = document.createElement('span');
+        el.className = 'cell' + (future ? ' future' : '') + (iso === model.today ? ' today' : '');
+        el.dataset.date = iso; el.dataset.lv = '0';
+        if (iso === model.today) el.setAttribute('aria-current', 'date');
+        box.appendChild(el);
+      });
+    });
+  }
+  function hLabel(cell, text) {
+    if (text && cell.classList.contains('today')) text += ' · today';
+    if (!text) { cell.removeAttribute('aria-label'); cell.removeAttribute('role'); return; }
+    cell.setAttribute('role', 'img'); cell.setAttribute('aria-label', text);
+  }
+  function hFillStats(section, map) {
+    Object.keys(map).forEach(k => { const el = section.querySelector('[data-k="' + k + '"]'); if (el) el.textContent = map[k]; });
+  }
+  function hComputeStats(days, start, today, metric) {
+    let total = 0, longest = 0, run = 0, bestN = 0, bestDay = '', bestMo = '', bestMoN = 0;
+    const byMonth = {};
+    for (let iso = start; iso <= today; iso = hAdd(iso, 1)) {
+      const day = days[iso];
+      const n = (day && day.total) || 0;
+      const rank = metric === 'minutes' ? ((day && day.minutes) || 0) : n;
+      total += n;
+      if (n > 0) {
+        run++; if (run > longest) longest = run;
+        const mo = iso.slice(0, 7);
+        byMonth[mo] = (byMonth[mo] || 0) + rank;
+        if (rank > bestN || (rank === bestN && iso > bestDay)) { bestN = rank; bestDay = iso; }
+      } else run = 0;
+    }
+    Object.keys(byMonth).forEach(mo => { if (byMonth[mo] > bestMoN || (byMonth[mo] === bestMoN && mo > bestMo)) { bestMo = mo; bestMoN = byMonth[mo]; } });
+    let current = 0, cursorDay = (days[today] && days[today].total > 0) ? today : hAdd(today, -1);
+    if (days[cursorDay] && days[cursorDay].total > 0) {
+      while (days[cursorDay] && days[cursorDay].total > 0) { current++; cursorDay = hAdd(cursorDay, -1); }
+    }
+    return { total, longest, current, bestDay, bestMo };
+  }
+  function hComputeEx(days, ex, start, today) {
+    let total = 0, longest = 0, run = 0, bestN = 0, bestDay = '', bestMo = '', bestMoN = 0;
+    const byMonth = {};
+    const mins = iso => Number(ex[iso]) || 0;
+    for (let iso = start; iso <= today; iso = hAdd(iso, 1)) {
+      total += (days[iso] && days[iso].total) || 0;
+      const m = mins(iso);
+      if (m > 0) {
+        run++; if (run > longest) longest = run;
+        const mo = iso.slice(0, 7);
+        byMonth[mo] = (byMonth[mo] || 0) + m;
+        if (m > bestN || (m === bestN && iso > bestDay)) { bestN = m; bestDay = iso; }
+      } else run = 0;
+    }
+    Object.keys(byMonth).forEach(mo => { if (byMonth[mo] > bestMoN || (byMonth[mo] === bestMoN && mo > bestMo)) { bestMo = mo; bestMoN = byMonth[mo]; } });
+    let current = 0, cursorDay = mins(today) > 0 ? today : hAdd(today, -1);
+    while (mins(cursorDay) > 0) { current++; cursorDay = hAdd(cursorDay, -1); }
+    return { total, longest, current, bestDay, bestMo };
+  }
+  function hComputeSleep(days, start, today) {
+    let sum = 0, n = 0, longest = 0, run = 0, bestScore = -1, bestDay = '';
+    const byMonth = {};
+    for (let iso = start; iso <= today; iso = hAdd(iso, 1)) {
+      const day = days[iso];
+      const recorded = !!(day && Number.isFinite(day.score));
+      if (recorded && day.score >= SLEEP_STREAK) { run++; if (run > longest) longest = run; } else run = 0;
+      if (!recorded) continue;
+      sum += day.score; n++;
+      const mo = iso.slice(0, 7);
+      if (!byMonth[mo]) byMonth[mo] = { sum: 0, n: 0 };
+      byMonth[mo].sum += day.score; byMonth[mo].n++;
+      if (day.score > bestScore || (day.score === bestScore && iso > bestDay)) { bestScore = day.score; bestDay = iso; }
+    }
+    let bestMo = '', bestAvg = -1;
+    Object.keys(byMonth).forEach(mo => {
+      const row = byMonth[mo]; if (row.n < 7) return;
+      const avg = row.sum / row.n;
+      if (avg > bestAvg || (avg === bestAvg && mo > bestMo)) { bestMo = mo; bestAvg = avg; }
+    });
+    let current = 0, cursorDay = days[today] ? today : hAdd(today, -1);
+    if (days[cursorDay] && days[cursorDay].score >= SLEEP_STREAK) {
+      while (days[cursorDay] && days[cursorDay].score >= SLEEP_STREAK) { current++; cursorDay = hAdd(cursorDay, -1); }
+    }
+    return { avg: n ? Math.round((sum / n) * 10) / 10 : 0, longest, current, bestDay, bestMo };
+  }
+  function hStatsMap(s) {
+    return { total: hCommas(s.total), month: s.bestMo ? hMonth(s.bestMo) : '—', day: s.bestDay ? s.bestDay.replace(/-/g, '.') : '—', longest: s.longest + 'd', current: s.current + 'd' };
+  }
+  function hFaithDays(data, today) {
+    const ok = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+    const start = ok(data && data.start) ? data.start : '2026-06-03';
+    const full = ok(data && data.full) ? data.full : '2026-08-25';
+    const nos = new Set(Array.isArray(data && data.no) ? data.no.filter(ok) : []);
+    let span = 0;
+    if (full > start) { for (let iso = start; iso < full; iso = hAdd(iso, 1)) span++; }
+    const days = {};
+    let index = 0;
+    for (let iso = start; iso <= today; iso = hAdd(iso, 1)) {
+      let lv = 5;
+      if (span > 0 && iso < full) lv = Math.min(4, Math.floor(index * 4 / span) + 1);
+      if (!nos.has(iso) && lv >= 1) days[iso] = { total: 1, lv };
+      if (iso < full) index++;
+    }
+    return { days, start };
+  }
+  function hApply(section, pack, model) {
+    const kind = section.dataset.kind, today = model.today, start = model.start;
+    const cells = [...section.querySelectorAll('.cell')];
+    if (kind === 'faith') {
+      const { days, start: since } = pack;
+      cells.forEach(cell => {
+        const iso = cell.dataset.date; if (iso > today) return;
+        const day = days[iso], active = !!since && iso >= since && !!(day && day.total > 0);
+        const lv = active ? (day.lv || 0) : 0;
+        cell.dataset.lv = String(lv);
+        if (!since || iso < since) hLabel(cell, hShort(iso));
+        else hLabel(cell, hShort(iso) + ': ' + (active ? String(lv) : 'no'));
+      });
+      hFillStats(section, hStatsMap(hComputeStats(days, start, today)));
+      return;
+    }
+    const days = pack.days, ex = pack.exercise || null;
+    let scale = pack.edges;
+    if (kind === 'log') {
+      const samples = cells.map(c => c.dataset.date).filter(iso => iso >= start && iso <= today).map(iso => (days[iso] && days[iso].total) || 0);
+      scale = hThresholds(samples);
+    }
+    cells.forEach(cell => {
+      const iso = cell.dataset.date; if (iso > today) return;
+      const day = days[iso];
+      if (kind === 'sleep') {
+        const recorded = !!(day && Number.isFinite(day.score));
+        const score = recorded ? day.score : 0;
+        cell.dataset.lv = String(hLevel(score, scale));
+        hLabel(cell, recorded ? (hShort(iso) + ': score ' + score + ' · ' + Math.floor((day.asleep || 0) / 60) + 'h ' + String((day.asleep || 0) % 60).padStart(2, '0') + 'm') : hShort(iso) + ': no record');
+        return;
+      }
+      if (kind === 'steps') {
+        const steps = (day && day.steps) || 0;
+        cell.dataset.lv = String(hLevel(steps, scale));
+        hLabel(cell, steps ? hShort(iso) + ': ' + hCommas(steps) + ' steps' : hShort(iso) + ': no record');
+        return;
+      }
+      if (ex) {
+        const amount = Number(ex[iso]) || 0;
+        const n = (day && day.total) || 0;
+        cell.dataset.lv = String(hLevel(amount, scale));
+        hLabel(cell, amount ? (amount + ' exercise min · ' + n + ' ' + hUnit(n, 'workout') + ' on ' + hShort(iso)) : ('0 workouts on ' + hShort(iso)));
+        return;
+      }
+      const n = (day && day.total) || 0;
+      cell.dataset.lv = String(hLevel(n, scale));
+      hLabel(cell, n + ' ' + hUnit(n, section.dataset.unit || 'item') + ' on ' + hShort(iso));
+    });
+    if (kind === 'sleep') {
+      const s = hComputeSleep(days, start, today);
+      hFillStats(section, { total: String(s.avg), month: s.bestMo ? hMonth(s.bestMo) : '—', day: s.bestDay ? s.bestDay.replace(/-/g, '.') : '—', longest: s.longest + 'd', current: s.current + 'd' });
+    } else if (kind === 'steps') hFillStats(section, hStatsMap(hComputeStats(days, start, today)));
+    else if (ex) hFillStats(section, hStatsMap(hComputeEx(days, ex, start, today)));
+    else hFillStats(section, hStatsMap(hComputeStats(days, start, today)));
+  }
+  function hSection(id, kind, unit, title, statLabels) {
+    const sl = statLabels || ['year', 'most active month', 'most active day', 'longest streak', 'current streak'];
+    const sec = document.createElement('section');
+    sec.className = 'tracker'; sec.dataset.id = id; sec.dataset.kind = kind; if (unit) sec.dataset.unit = unit; sec.setAttribute('aria-label', title);
+    sec.innerHTML = `<h2 class="kicker"><span class="kt">${title}</span></h2><div class="fit"><div class="graph"><div class="months"></div><div class="dow" aria-hidden="true"><span>mon</span><span></span><span>wed</span><span></span><span>fri</span><span></span><span></span></div><div class="weeks"></div></div><p class="legend"><span>less</span><span class="swatches" aria-hidden="true"><i data-lv="0"></i><i data-lv="1"></i><i data-lv="2"></i><i data-lv="3"></i><i data-lv="4"></i><i data-lv="5"></i></span><span>more</span></p></div><div class="stats">${sl.map((lab, i) => `<div class="stat"><span class="sl">${lab}</span><b class="sv" data-k="${['total','month','day','longest','current'][i]}">—</b></div>`).join('')}</div>`;
+    return sec;
+  }
+  function habitNarrow() {
+    const a = Math.min(screen.width, screen.height);
+    return a < 760;
+  }
+  function setHabitNarrow() { if (hlb) hlb.classList.toggle('narrow', habitNarrow()); }
+  let hTip = null, hArmed = null;
+  function hideHTip() { if (hTip) hTip.hidden = true; }
+  function showHTip(cell) {
+    if (!hTip) return;
+    const text = cell.getAttribute('aria-label');
+    if (!text) { hideHTip(); return; }
+    hTip.textContent = text; hTip.hidden = false;
+    const r = cell.getBoundingClientRect(), tip = hTip.getBoundingClientRect();
+    const vv = window.visualViewport, L = vv ? vv.offsetLeft : 0, T = vv ? vv.offsetTop : 0, W = vv ? vv.width : innerWidth, H = vv ? vv.height : innerHeight;
+    let x = r.left + r.width / 2 - tip.width / 2, y = r.top - tip.height - 8;
+    if (y < T + 4) y = r.bottom + 8;
+    x = Math.max(L + 8, Math.min(x, L + W - tip.width - 8));
+    y = Math.max(T + 4, Math.min(y, T + H - tip.height - 4));
+    hTip.style.left = x + 'px'; hTip.style.top = y + 'px';
+  }
+  function bindHTips() {
+    if (hTip) return;
+    hTip = document.createElement('div');
+    hTip.id = 'hlb-tip'; hTip.hidden = true; hTip.setAttribute('role', 'tooltip');
+    document.body.appendChild(hTip);
+    hlb.addEventListener('pointerover', e => { const cell = e.target.closest && e.target.closest('#hlb .cell'); if (!cell || e.pointerType === 'touch') return; showHTip(cell); });
+    hlb.addEventListener('pointerout', e => { const cell = e.target.closest && e.target.closest('#hlb .cell'); if (!cell || e.pointerType === 'touch') return; hideHTip(); });
+    hlb.addEventListener('focusin', e => { const cell = e.target.closest && e.target.closest('#hlb .cell'); if (cell) showHTip(cell); });
+    hlb.addEventListener('focusout', hideHTip);
+    hlb.addEventListener('pointerdown', e => { if (!e.target.closest || !e.target.closest('#hlb .cell')) { hArmed = null; hideHTip(); } });
+    hlb.addEventListener('click', e => {
+      const cell = e.target.closest && e.target.closest('#hlb .cell');
+      if (!cell) return;
+      if (!matchMedia('(hover: none)').matches) return;
+      if (hArmed !== cell) { e.preventDefault(); hArmed = cell; showHTip(cell); }
+    });
+  }
+  function hSweep() {
+    if (SHOT || habitReduced) { hlb.classList.add('ready'); return; }
+    const grids = [...hgrids.querySelectorAll('.tracker')].map(section => {
+      const today = section.dataset.today || '';
+      const byDate = new Map();
+      section.querySelectorAll('.cell').forEach(cell => { const iso = cell.dataset.date; if (iso && iso <= today) byDate.set(iso, cell); });
+      return byDate;
+    }).filter(byDate => byDate.size);
+    const dates = grids.length ? [...grids[0].keys()] : [];
+    if (!dates.length) { hlb.classList.add('ready'); return; }
+    const saved = new Map();
+    dates.forEach(iso => {
+      grids.forEach(byDate => {
+        const cell = byDate.get(iso); if (!cell) return;
+        saved.set(cell, cell.dataset.lv);
+        cell.dataset.lv = '0';
+      });
+    });
+    const t0 = performance.now(), dur = 1500;
+    const tick = now => {
+      if (!hlb.classList.contains('on')) return;
+      const p = Math.min(1, (now - t0) / dur);
+      const i = Math.min(dates.length - 1, Math.floor(p * dates.length));
+      for (let k = 0; k <= i; k++) {
+        grids.forEach(byDate => {
+          const cell = byDate.get(dates[k]); if (!cell) return;
+          const lv = saved.get(cell); if (lv != null) { cell.dataset.lv = lv; saved.delete(cell); }
+          cell.classList.toggle('sweep', k === i && p < 1);
+        });
+      }
+      if (p < 1) requestAnimationFrame(tick);
+      else { hgrids.querySelectorAll('.cell.sweep').forEach(c => c.classList.remove('sweep')); hlb.classList.add('ready'); }
+    };
+    requestAnimationFrame(tick);
+  }
+  function renderHlb() {
+    const Y = (K && K.habitYear) || {};
+    const today = Y.through || (K && K.as_of) || '';
+    if (!today || !hgrids) return;
+    const model = hGridFor(today);
+    hgrids.replaceChildren();
+    const packs = [];
+    /* steps */
+    const st = Y.steps || {};
+    const stDays = {};
+    Object.keys(st.days || {}).forEach(iso => { const n = Number((st.days || {})[iso]); if (n > 0) stDays[iso] = { total: n, steps: n }; });
+    const secS = hSection('steps', 'steps', 'step', 'steps');
+    hgrids.appendChild(secS); hBuild(secS, model);
+    packs.push([secS, { days: stDays, edges: st.edges || STEPS_CUTS }]);
+    /* workouts / exercise minutes, same cuts as the old grind workouts grid */
+    const wo = Y.workouts || {};
+    const woDays = {};
+    Object.keys(wo.days || {}).forEach(iso => { woDays[iso] = wo.days[iso]; });
+    const secW = hSection('workouts', 'workouts', 'workout', 'workouts');
+    hgrids.appendChild(secW); hBuild(secW, model);
+    packs.push([secW, { days: woDays, exercise: wo.exercise || {}, edges: wo.edges || EX_CUTS }]);
+    /* sleep */
+    const sl = Y.sleep || {};
+    const slDays = {};
+    Object.keys(sl.days || {}).forEach(iso => {
+      const row = sl.days[iso] || {};
+      const score = Number(row.score);
+      if (!Number.isFinite(score)) return;
+      slDays[iso] = { total: score >= (sl.streak || SLEEP_STREAK) ? 1 : 0, score, asleep: Number(row.asleep_min) || 0 };
+    });
+    const secL = hSection('sleep', 'sleep', 'night', 'sleep', ['year avg score', 'best month', 'best night', 'longest streak', 'current streak']);
+    hgrids.appendChild(secL); hBuild(secL, model);
+    packs.push([secL, { days: slDays, edges: hThresholds(Object.values(slDays).map(d => d.score)) }]);
+    /* faith */
+    const fa = hFaithDays(Y.faith || {}, today);
+    const secF = hSection('faith', 'faith', 'day', 'faith');
+    hgrids.appendChild(secF); hBuild(secF, model);
+    packs.push([secF, fa]);
+    /* log: media-log item counts only, never titles or blurbs */
+    const lg = Y.log || {};
+    const lgDays = {};
+    Object.keys(lg.days || {}).forEach(iso => { const n = Number((lg.days || {})[iso]); if (n > 0) lgDays[iso] = { total: n }; });
+    const secG = hSection('log', 'log', 'item', 'log');
+    hgrids.appendChild(secG); hBuild(secG, model);
+    packs.push([secG, { days: lgDays }]);
+    packs.forEach(([sec, pack]) => hApply(sec, pack, model));
+    const n = $('hlb-n'); if (n) n.textContent = 'THROUGH ' + today.replace(/-/g, '.');
+  }
+  function openHlb() {
+    renderHlb(); bindHTips(); setHabitNarrow();
+    hlb.classList.remove('ready');
+    hlb.classList.add('on'); hlb.setAttribute('aria-hidden', 'false');
+    $('hgb').scrollTop = 0;
+    hSweep();
+    fitOverlays();
+  }
+  function closeHlb() {
+    hlb.classList.remove('on'); hlb.setAttribute('aria-hidden', 'true');
+    hideHTip(); hArmed = null;
+    fitOverlays();
+  }
+  if (habitBtn && hlb) {
+    habitBtn.addEventListener('click', openHlb);
+    habitBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openHlb(); } });
+    hlb.addEventListener('click', e => { if (e.target === hlb || e.target.closest('#hlb-x')) closeHlb(); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && hlb.classList.contains('on')) { e.preventDefault(); closeHlb(); } });
+    addEventListener('resize', setHabitNarrow);
+    addEventListener('orientationchange', setHabitNarrow);
+  }
+
+
+    // daily snap: data/snaps.json, newest first [{ date, src, thumb?, w?, h?, caption?, v? }], polled and cache-busted.
   // the card opens a full-screen masonry grid (old /snaps mosaic); a tile opens the lightbox. left = newer, right = older.
   const SNAP_URL = Q.get('snap') || 'data/snaps.json';
   const COL_BREAK = 900;
@@ -1013,13 +1395,13 @@
     const land = innerWidth > innerHeight, a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), dev = land ? b : a;
     const ui = Math.max(1, Math.min(3.2, W / Math.min(dev || W, W)));
     document.documentElement.style.setProperty('--ui', ui.toFixed(3));
-    ['sg', 'lb', 'tlb', 'qlb', 'slb'].forEach(id => {
+    ['sg', 'lb', 'tlb', 'qlb', 'slb', 'hlb'].forEach(id => {
       const o = document.getElementById(id); if (!o) return;
       if (o.classList.contains('on')) { o.style.inset = 'auto'; o.style.left = L + 'px'; o.style.top = T + 'px'; o.style.width = W + 'px'; o.style.height = H + 'px'; }
       else { o.style.inset = ''; o.style.left = o.style.top = o.style.width = o.style.height = ''; }
     });
   }
-  ['sg', 'lb', 'tlb', 'qlb', 'slb'].forEach(id => { const o = document.getElementById(id); if (o) new MutationObserver(fitOverlays).observe(o, { attributes: true, attributeFilter: ['class'] }); });
+  ['sg', 'lb', 'tlb', 'qlb', 'slb', 'hlb'].forEach(id => { const o = document.getElementById(id); if (o) new MutationObserver(fitOverlays).observe(o, { attributes: true, attributeFilter: ['class'] }); });
   addEventListener('resize', () => { fitOverlays(); relayoutGrid(); }); addEventListener('orientationchange', () => { fitOverlays(); relayoutGrid(); });
   if (window.visualViewport) { visualViewport.addEventListener('resize', fitOverlays); visualViewport.addEventListener('scroll', fitOverlays); }
   fitOverlays();
@@ -1165,7 +1547,7 @@
 
   /* ---------- tests / hooks ---------- */
   window.__fui = {
-    recenter, fitStage, pinchedZoom, get terminalCount() { return TERM.length; }, pollTerminal, pollSnap, pollSpotify, get spotify() { return NP(); }, tlbOpen: () => tlb.classList.contains('on'), qlbOpen: () => qlb.classList.contains('on'), slbOpen: () => slb.classList.contains('on'), openSlb, closeSlb, openQlb, quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'), sgOpen: () => sg.classList.contains('on'), openGrid, closeGrid, openLb, closeLb, stepLb, snapCols, snapStamp,
+    recenter, fitStage, pinchedZoom, get terminalCount() { return TERM.length; }, pollTerminal, pollSnap, pollSpotify, get spotify() { return NP(); }, tlbOpen: () => tlb.classList.contains('on'), qlbOpen: () => qlb.classList.contains('on'), slbOpen: () => slb.classList.contains('on'), hlbOpen: () => hlb.classList.contains('on'), openSlb, closeSlb, openQlb, openHlb, closeHlb, quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'), sgOpen: () => sg.classList.contains('on'), openGrid, closeGrid, openLb, closeLb, stepLb, snapCols, snapStamp,
     get targets() { return targets.map(t => t.label); }, setTarget, get active() { return active; },
     overflow() {
       const bad = [];
