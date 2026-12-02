@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "RECENT",
-  "track": "Feel Good Drag",
-  "artist": "Anberlin",
-  "album": "New Surrender",
+  "track": "Shooting Star (Radio Mix 2019)",
+  "artist": "The Red Jumpsuit Apparatus",
+  "album": "Shooting Star (Radio Mix 2019)",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/3EuiMoY8lTjAvIqNf8Uyr3",
+  "spotify_url": "https://open.spotify.com/track/6nPKI0DT2poZPncDVb64n9",
   "progress_ms": null,
-  "duration_ms": 187853,
-  "played_at": "2026-12-01T15:50:26-06:00",
-  "updated_at": "2026-12-01T18:31:17-06:00",
+  "duration_ms": 237142,
+  "played_at": "2026-12-01T22:02:50-06:00",
+  "updated_at": "2026-12-01T23:45:02-06:00",
   "recent": [
     {
-      "track": "Feel Good Drag",
-      "artist": "Anberlin",
-      "album": "New Surrender",
-      "spotify_url": "https://open.spotify.com/track/3EuiMoY8lTjAvIqNf8Uyr3",
-      "duration_ms": 187853,
-      "played_at": "2026-12-01T15:50:26-06:00"
+      "track": "Shooting Star (Radio Mix 2019)",
+      "artist": "The Red Jumpsuit Apparatus",
+      "album": "Shooting Star (Radio Mix 2019)",
+      "spotify_url": "https://open.spotify.com/track/6nPKI0DT2poZPncDVb64n9",
+      "duration_ms": 237142,
+      "played_at": "2026-12-01T22:02:50-06:00"
     },
     {
-      "track": "Running Up That Hill (A Deal With God)",
-      "artist": "Kate Bush",
-      "album": "Hounds Of Love",
-      "spotify_url": "https://open.spotify.com/track/1PtQJZVZIdWIYdARpZRDFO",
-      "duration_ms": 298933,
-      "played_at": "2026-12-01T15:47:18-06:00"
+      "track": "Shooting Star (Radio Mix 2019)",
+      "artist": "The Red Jumpsuit Apparatus",
+      "album": "Shooting Star (Radio Mix 2019)",
+      "spotify_url": "https://open.spotify.com/track/6nPKI0DT2poZPncDVb64n9",
+      "duration_ms": 237142,
+      "played_at": "2026-12-01T21:53:50-06:00"
     },
     {
-      "track": "Come Clean",
-      "artist": "Our Last Night",
-      "album": "Covers Only, Vol. 2",
-      "spotify_url": "https://open.spotify.com/track/6S7IOZXpxbJbBlloaaq8M4",
-      "duration_ms": 210889,
-      "played_at": "2026-12-01T15:42:19-06:00"
+      "track": "Can't Let You Go (feat. Mike Shorey & Lil' Mo)",
+      "artist": "Fabolous, Mike Shorey, Lil' Mo",
+      "album": "Street Dreams (Bonus Track)",
+      "spotify_url": "https://open.spotify.com/track/6lrRIfQDcikJ5y5DtyZPuJ",
+      "duration_ms": 223973,
+      "played_at": "2026-12-01T21:52:44-06:00"
     },
     {
-      "track": "Handle On You",
-      "artist": "Parker McCollum",
-      "album": "Never Enough",
-      "spotify_url": "https://open.spotify.com/track/4reXo2zg1uhEIpUAacDb9C",
-      "duration_ms": 219967,
-      "played_at": "2026-12-01T15:38:47-06:00"
+      "track": "The Nights",
+      "artist": "Avicii",
+      "album": "The Days / Nights",
+      "spotify_url": "https://open.spotify.com/track/0ct6r3EGTcMLPtrXHDvVjc",
+      "duration_ms": 176658,
+      "played_at": "2026-12-01T21:49:00-06:00"
     },
     {
-      "track": "Spanish Sahara",
-      "artist": "Foals",
-      "album": "Total Life Forever",
-      "spotify_url": "https://open.spotify.com/track/2fWSJxOHKSqXOkhxyo3Gly",
-      "duration_ms": 409560,
-      "played_at": "2026-12-01T15:35:07-06:00"
+      "track": "All These Things That I've Done",
+      "artist": "The Killers",
+      "album": "Hot Fuss",
+      "spotify_url": "https://open.spotify.com/track/5vollujufHY0jMZxx77VWr",
+      "duration_ms": 301866,
+      "played_at": "2026-12-01T21:46:03-06:00"
     }
   ]
 }
