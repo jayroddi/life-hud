@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "RECENT",
-  "track": "Shooting Star (Radio Mix 2019)",
-  "artist": "The Red Jumpsuit Apparatus",
-  "album": "Shooting Star (Radio Mix 2019)",
+  "track": "Sleep Cannon",
+  "artist": "Nokae",
+  "album": "Sleep Cannon",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/6nPKI0DT2poZPncDVb64n9",
+  "spotify_url": "https://open.spotify.com/track/7Cm0sBGLD5qf3XtUR2Hnd4",
   "progress_ms": null,
-  "duration_ms": 237142,
-  "played_at": "2026-12-01T22:02:50-06:00",
-  "updated_at": "2026-12-01T23:45:02-06:00",
+  "duration_ms": 223687,
+  "played_at": "2026-12-02T10:43:21-06:00",
+  "updated_at": "2026-12-02T10:45:02-06:00",
   "recent": [
     {
-      "track": "Shooting Star (Radio Mix 2019)",
-      "artist": "The Red Jumpsuit Apparatus",
-      "album": "Shooting Star (Radio Mix 2019)",
-      "spotify_url": "https://open.spotify.com/track/6nPKI0DT2poZPncDVb64n9",
-      "duration_ms": 237142,
-      "played_at": "2026-12-01T22:02:50-06:00"
+      "track": "Sleep Cannon",
+      "artist": "Nokae",
+      "album": "Sleep Cannon",
+      "spotify_url": "https://open.spotify.com/track/7Cm0sBGLD5qf3XtUR2Hnd4",
+      "duration_ms": 223687,
+      "played_at": "2026-12-02T10:43:21-06:00"
     },
     {
-      "track": "Shooting Star (Radio Mix 2019)",
-      "artist": "The Red Jumpsuit Apparatus",
-      "album": "Shooting Star (Radio Mix 2019)",
-      "spotify_url": "https://open.spotify.com/track/6nPKI0DT2poZPncDVb64n9",
-      "duration_ms": 237142,
-      "played_at": "2026-12-01T21:53:50-06:00"
+      "track": "Light of the Seven",
+      "artist": "Ramin Djawadi",
+      "album": "Game Of Thrones: Season 6 (Music from the HBO Series)",
+      "spotify_url": "https://open.spotify.com/track/1SbsbLsUMnAKWHx1zAV6ER",
+      "duration_ms": 589094,
+      "played_at": "2026-12-02T10:42:05-06:00"
     },
     {
-      "track": "Can't Let You Go (feat. Mike Shorey & Lil' Mo)",
-      "artist": "Fabolous, Mike Shorey, Lil' Mo",
-      "album": "Street Dreams (Bonus Track)",
-      "spotify_url": "https://open.spotify.com/track/6lrRIfQDcikJ5y5DtyZPuJ",
-      "duration_ms": 223973,
-      "played_at": "2026-12-01T21:52:44-06:00"
+      "track": "Just Pretend",
+      "artist": "Evan Duffy",
+      "album": "Just Pretend",
+      "spotify_url": "https://open.spotify.com/track/0yxj8RwCY6yPZGzka7DTcS",
+      "duration_ms": 141890,
+      "played_at": "2026-12-02T10:32:15-06:00"
     },
     {
-      "track": "The Nights",
-      "artist": "Avicii",
-      "album": "The Days / Nights",
-      "spotify_url": "https://open.spotify.com/track/0ct6r3EGTcMLPtrXHDvVjc",
-      "duration_ms": 176658,
-      "played_at": "2026-12-01T21:49:00-06:00"
+      "track": "Just Pretend",
+      "artist": "Evan Duffy",
+      "album": "Just Pretend",
+      "spotify_url": "https://open.spotify.com/track/0yxj8RwCY6yPZGzka7DTcS",
+      "duration_ms": 141890,
+      "played_at": "2026-12-02T10:31:59-06:00"
     },
     {
-      "track": "All These Things That I've Done",
-      "artist": "The Killers",
-      "album": "Hot Fuss",
-      "spotify_url": "https://open.spotify.com/track/5vollujufHY0jMZxx77VWr",
-      "duration_ms": 301866,
-      "played_at": "2026-12-01T21:46:03-06:00"
+      "track": "Just Pretend",
+      "artist": "Evan Duffy",
+      "album": "Just Pretend",
+      "spotify_url": "https://open.spotify.com/track/0yxj8RwCY6yPZGzka7DTcS",
+      "duration_ms": 141890,
+      "played_at": "2026-12-02T08:53:35-06:00"
     }
   ]
 }
