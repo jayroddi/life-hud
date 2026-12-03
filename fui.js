@@ -620,6 +620,7 @@
   let typeTxt = '', typeFull = '', typeI = 0, termTimer = 0;
   const termEl = $('term');
   function setTerm(T, typeNewest) {
+    if (!document.getElementById('term')) return; /* 10 is MEDIA LOG now; terminal.json still loads and saves, it just has no card */
     const n = TERM.length;
     typeI = (typeNewest && !SHOT && n) ? 0 : 1e9; typeFull = n ? TERM[n - 1].text : '';
     renderTerm();
@@ -647,7 +648,7 @@
     termEl.innerHTML = build(take);
   }
   function termTick(dt) {
-    if (typeI >= typeFull.length) return;
+    if (typeI >= typeFull.length || !document.getElementById('term')) return;
     termTimer += dt * 48; if (termTimer < 1) return;
     typeI += Math.floor(termTimer); termTimer %= 1;
     const last = termEl.querySelector('.ln:last-child .tx');
@@ -1444,6 +1445,130 @@
     ovDismiss('sg');
   }
   ovClosers.tlb = closeTlb; ovClosers.qlb = closeQlb; ovClosers.hlb = closeHlb; ovClosers.sg = closeGrid; ovClosers.lb = closeLb;
+
+  /* ---------- 10 MEDIA LOG ----------
+     card: text only, like the old terminal: gold MM.DD + one lowercase line per log, newest at the bottom, as many as fit.
+       albums `artist // title`, books `title // author`, movies / shows / games title only.
+     full screen: the old jayroddi.dev /log cover wall (category chips with counts, year headings, gold glow favorites, `title // author`
+       captions on hover / tap) laid out like the 05 snap masonry (round-robin columns, 6 desktop / 3 phone). newest first.
+     data: kronos.json `media` (built from data/media.json by build/build_data.py), covers in assets/media/ */
+  const MEDIA_DIR = 'assets/media/';
+  const MLC = [['all', 'all', ''], ['movies', 'movies', '🍿'], ['shows', 'shows', '📺'], ['books', 'books', '📚'], ['albums', 'albums', '💿'], ['games', 'games', '🎮']];
+  const mlb = $('mlb'), mlogEl = $('mlog');
+  let mlFilter = 'all', mlIO = null;
+  const ML = () => (K && K.media && Array.isArray(K.media.items)) ? K.media.items : [];
+  const mlDate = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) ? md(d) : '';
+  function mlLine(e) {
+    const t = lc(e.t), a = lc(e.a);
+    if (e.c === 'albums') return a ? `${a} // ${t}` : t;
+    if (e.c === 'books') return a ? `${t} // ${a}` : t;
+    return t;
+  }
+  function renderMlog() {
+    const items = ML(), n = items.length;
+    $('t10').textContent = n ? String(n) : '—';
+    if (!n) { mlogEl.innerHTML = '<div class="pl">awaiting first log</div>'; return; }
+    const row = e => `<div class="ln"><span class="ts">${esc(mlDate(e.d))}</span><span class="tx">${esc(mlLine(e))}</span></div>`;
+    const build = k => items.slice(0, k).reverse().map(row).join('');
+    let take = 1;
+    mlogEl.innerHTML = build(1);
+    while (take < n && take < 24) { mlogEl.innerHTML = build(take + 1); if (mlogEl.scrollHeight > mlogEl.clientHeight + 1) break; take++; }
+    mlogEl.innerHTML = build(take);
+  }
+  const mlYear = d => { d = String(d || ''); return /^\d{4}-\d{4}$/.test(d) ? d.replace('-', ' - ') : d.slice(0, 4); };
+  function mlTile(e, order, eager) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ml-tile' + (e.glow === 'gold' ? ' glow' : ''); b.dataset.order = String(order);
+    b.style.setProperty('--r', e.c === 'albums' ? '1' : '2 / 3');
+    const cap = e.a ? `${e.t} // ${e.a}` : String(e.t || '');
+    b.setAttribute('aria-label', cap);
+    if (e.img) {
+      const im = document.createElement('img'); im.alt = ''; im.decoding = 'async'; im.draggable = false;
+      const src = MEDIA_DIR + encodeURIComponent(e.img);
+      if (eager) { im.src = src; im.loading = 'eager'; } else { im.dataset.src = src; im.loading = 'lazy'; }
+      b.append(im);
+    } else {
+      b.classList.add('bare');
+      const t = document.createElement('span'); t.className = 'bare-t'; t.textContent = e.t || ''; b.append(t);
+    }
+    const c = document.createElement('span'); c.className = 'cap'; c.textContent = cap; b.append(c);
+    return b;
+  }
+  function observeMl() {
+    if (mlIO) { mlIO.disconnect(); mlIO = null; }
+    const body = $('mlb-body'), imgs = [...body.querySelectorAll('img[data-src]')];
+    if (!imgs.length) return;
+    if (!('IntersectionObserver' in window)) { imgs.forEach(im => { im.src = im.dataset.src; delete im.dataset.src; }); return; }
+    mlIO = new IntersectionObserver((ents, obs) => {
+      ents.forEach(en => { if (!en.isIntersecting) return; const im = en.target; im.src = im.dataset.src; delete im.dataset.src; obs.unobserve(im); });
+    }, { root: body, rootMargin: '800px 0px' });
+    imgs.forEach(im => mlIO.observe(im));
+  }
+  function buildMlChips() {
+    const cnt = (K && K.media && K.media.counts) || {};
+    $('ml-chips').innerHTML = MLC.filter(([k]) => k === 'all' || cnt[k]).map(([k, w, e]) => {
+      const on = k === mlFilter;
+      const inner = k === 'all' ? '<span class="wd">all</span>' : `<span class="e" aria-hidden="true">${e}</span><span class="n">${cnt[k]}</span>`;
+      return `<button type="button" class="ml-chip" data-c="${k}" aria-pressed="${on}" aria-label="${k === 'all' ? 'all' : `${w} ${cnt[k]}`}">${inner}</button>`;
+    }).join('');
+  }
+  function buildMl() {
+    const n = snapCols(), gal = $('ml-gallery'), all = ML();
+    const items = mlFilter === 'all' ? all : all.filter(e => e.c === mlFilter);
+    const groups = []; let cur = null;
+    items.forEach(e => { const k = mlYear(e.d); if (!cur || cur.k !== k) { cur = { k, items: [] }; groups.push(cur); } cur.items.push(e); });
+    gal.innerHTML = '';
+    let eager = n * 3;
+    groups.forEach(g => {
+      const sec = document.createElement('section'); sec.className = 'sg-month ml-year';
+      const h2 = document.createElement('h2'); h2.textContent = g.k; sec.appendChild(h2);
+      const grid = document.createElement('div'); grid.className = 'sg-grid ml-grid';
+      const tiles = g.items.map((e, j) => mlTile(e, j, eager-- > 0));
+      placeCols(grid, tiles, n);
+      sec.appendChild(grid); gal.appendChild(sec);
+    });
+    $('mlb-n').textContent = `${all.length} LOGS`;
+    observeMl();
+  }
+  function relayoutMl() {
+    if (!mlb.classList.contains('on')) return;
+    const n = String(snapCols());
+    document.querySelectorAll('#mlb .ml-grid').forEach(grid => {
+      if (grid.dataset.cols === n) return;
+      const tiles = [...grid.querySelectorAll('.ml-tile')].sort((a, b) => +a.dataset.order - +b.dataset.order);
+      placeCols(grid, tiles, +n);
+    });
+  }
+  function setMlFilter(c) {
+    mlFilter = (c === mlFilter && c !== 'all') ? 'all' : (MLC.some(([k]) => k === c) ? c : 'all'); /* tapping the selected category returns to all */
+    buildMlChips(); buildMl(); $('mlb-body').scrollTop = 0;
+  }
+  function openMl() {
+    if (!ML().length || mlb.classList.contains('on')) return;
+    mlFilter = 'all'; buildMlChips(); buildMl();
+    mlb.classList.add('on'); mlb.setAttribute('aria-hidden', 'false');
+    document.documentElement.classList.add('mlb-on');
+    $('mlb-body').scrollTop = 0;
+    ovPush('mlb');
+  }
+  function closeMl() {
+    if (!mlb.classList.contains('on')) return;
+    mlb.classList.remove('on'); mlb.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('mlb-on');
+    ovDismiss('mlb');
+  }
+  ovClosers.mlb = closeMl;
+  $('ml-chips').addEventListener('click', ev => { const b = ev.target.closest('.ml-chip'); if (b) setMlFilter(b.dataset.c); });
+  $('ml-gallery').addEventListener('click', ev => {
+    const t = ev.target.closest('.ml-tile'); if (!t) return;
+    const on = t.classList.contains('show');
+    $('ml-gallery').querySelectorAll('.ml-tile.show').forEach(x => x.classList.remove('show'));
+    if (!on) t.classList.add('show');
+  });
+  $('mlb-x').addEventListener('click', closeMl);
+  $('mlogbtn').addEventListener('click', openMl);
+  $('mlogbtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMl(); } });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && mlb.classList.contains('on') && ovStack[ovStack.length - 1] === 'mlb') { e.preventDefault(); closeMl(); } });
   /* fit the overlays to what is actually visible: on phones the page is laid out 1180 wide and zoomed out, and the layout viewport can run under the browser
      toolbars, which pushed the snap caption off screen. size each open overlay to the visual viewport, and publish --ui (how much to enlarge touch targets and
      small text so they stay about as big as they are on a normal screen) */
@@ -1452,14 +1577,14 @@
     const land = innerWidth > innerHeight, a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), dev = land ? b : a;
     const ui = Math.max(1, Math.min(3.2, W / Math.min(dev || W, W)));
     document.documentElement.style.setProperty('--ui', ui.toFixed(3));
-    ['sg', 'lb', 'tlb', 'qlb', 'hlb'].forEach(id => {
+    ['sg', 'mlb', 'lb', 'tlb', 'qlb', 'hlb'].forEach(id => {
       const o = document.getElementById(id); if (!o) return;
       if (o.classList.contains('on')) { o.style.inset = 'auto'; o.style.left = L + 'px'; o.style.top = T + 'px'; o.style.width = W + 'px'; o.style.height = H + 'px'; }
       else { o.style.inset = ''; o.style.left = o.style.top = o.style.width = o.style.height = ''; }
     });
   }
-  ['sg', 'lb', 'tlb', 'qlb', 'hlb'].forEach(id => { const o = document.getElementById(id); if (o) new MutationObserver(fitOverlays).observe(o, { attributes: true, attributeFilter: ['class'] }); });
-  addEventListener('resize', () => { fitOverlays(); relayoutGrid(); }); addEventListener('orientationchange', () => { fitOverlays(); relayoutGrid(); });
+  ['sg', 'mlb', 'lb', 'tlb', 'qlb', 'hlb'].forEach(id => { const o = document.getElementById(id); if (o) new MutationObserver(fitOverlays).observe(o, { attributes: true, attributeFilter: ['class'] }); });
+  addEventListener('resize', () => { fitOverlays(); relayoutGrid(); relayoutMl(); }); addEventListener('orientationchange', () => { fitOverlays(); relayoutGrid(); relayoutMl(); });
   if (window.visualViewport) { visualViewport.addEventListener('resize', fitOverlays); visualViewport.addEventListener('scroll', fitOverlays); }
   fitOverlays();
   lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('#lb-x')) closeLb(); });
@@ -1521,7 +1646,7 @@
     }).join('');
   }
   function measureFeed() {
-    const w = feedEl.clientWidth; feedChars = Math.max(18, Math.floor((w - 58 - 34 - 12) / 5.5));
+    const w = feedEl.clientWidth; feedChars = Math.max(18, Math.floor((w - 66 - 34 - 12) / 5.5));
   }
 
   // quote / now
@@ -1604,7 +1729,7 @@
 
   /* ---------- tests / hooks ---------- */
   window.__fui = {
-    recenter, fitStage, pinchedZoom, get terminalCount() { return TERM.length; }, pollTerminal, pollSnap, pollSpotify, get spotify() { return NP(); }, tlbOpen: () => tlb.classList.contains('on'), qlbOpen: () => qlb.classList.contains('on'), hlbOpen: () => hlb.classList.contains('on'), openQlb, closeQlb, openTlb, closeTlb, openHlb, closeHlb, ovStack: () => ovStack.slice(), quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'), sgOpen: () => sg.classList.contains('on'), openGrid, closeGrid, openLb, closeLb, stepLb, snapCols, snapStamp,
+    recenter, fitStage, pinchedZoom, get terminalCount() { return TERM.length; }, pollTerminal, pollSnap, pollSpotify, get spotify() { return NP(); }, tlbOpen: () => tlb.classList.contains('on'), qlbOpen: () => qlb.classList.contains('on'), hlbOpen: () => hlb.classList.contains('on'), openQlb, closeQlb, openTlb, closeTlb, openHlb, closeHlb, ovStack: () => ovStack.slice(), quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'), sgOpen: () => sg.classList.contains('on'), mlOpen: () => mlb.classList.contains('on'), openMl, closeMl, setMlFilter, mlFilter: () => mlFilter, mlCount: () => ML().length, openGrid, closeGrid, openLb, closeLb, stepLb, snapCols, snapStamp,
     get targets() { return targets.map(t => t.label); }, setTarget, get active() { return active; },
     overflow() {
       const bad = [];
@@ -1649,8 +1774,8 @@
     const fq = Q.get('focus'); const fi = fq != null && fq !== '' ? clamp(parseInt(fq, 10) || 0, 0, targets.length - 1) : (SHOT ? 2 : 0);
     setTarget(fi, true); cam.x = camT.x; cam.y = camT.y; cam.z = camT.z;
     if (Q.get('focus') != null) pausedUntil = Infinity;
-    setTimeout(() => { measureFeed(); setFeed(targets[active]); setTooltip(targets[active]); fitQuote(); fitLife(); setTerm(targets[active], true); }, 50);
-    const relayout = force => { fitStage(); resizeGraph(); drawGrid(); measureFeed(); setFeed(targets[active]); setTooltip(targets[active]); fitQuote(); fitLife(); recenter(force); };
+    setTimeout(() => { measureFeed(); setFeed(targets[active]); setTooltip(targets[active]); fitQuote(); fitLife(); setTerm(targets[active], true); renderMlog(); }, 50);
+    const relayout = force => { fitStage(); resizeGraph(); drawGrid(); measureFeed(); setFeed(targets[active]); setTooltip(targets[active]); fitQuote(); fitLife(); renderMlog(); recenter(force); };
     fitStage();
     fitLife();
     addEventListener('resize', () => { if (!pinchedZoom()) relayout(false); });
@@ -1659,6 +1784,7 @@
     /* the user took over (touch, wheel, keys, pointer): stop auto-recentering on resize so panning and pinch are never fought */
     ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, () => { userPan = true; }, { passive: true, capture: true }));
     setSnap();
+    renderMlog();
     if (!SHOT && !REC) { setInterval(pollTerminal, 3000); setInterval(pollSnap, 3000); setInterval(pollSpotify, 30000); }
     tickCountdown(NOW());
     document.documentElement.classList.add('ready'); window.__ready = true;
