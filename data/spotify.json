@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "RECENT",
-  "track": "AKON'S BEAUTIFUL DAY",
-  "artist": "Akon",
-  "album": "BEAUTIFUL DAY",
+  "track": "Trust in you.",
+  "artist": "^^Tobias slaps",
+  "album": "Trust in you.",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/355StcShfdvt9gf4m863gm",
+  "spotify_url": "https://open.spotify.com/track/5KW2MuBM98FwzpSX1Z0Vem",
   "progress_ms": null,
-  "duration_ms": 157278,
-  "played_at": "2026-12-02T20:42:15-06:00",
-  "updated_at": "2026-12-02T20:45:01-06:00",
+  "duration_ms": 209784,
+  "played_at": "2026-12-02T22:13:48-06:00",
+  "updated_at": "2026-12-02T22:45:02-06:00",
   "recent": [
     {
-      "track": "AKON'S BEAUTIFUL DAY",
-      "artist": "Akon",
-      "album": "BEAUTIFUL DAY",
-      "spotify_url": "https://open.spotify.com/track/355StcShfdvt9gf4m863gm",
-      "duration_ms": 157278,
-      "played_at": "2026-12-02T20:42:15-06:00"
+      "track": "Trust in you.",
+      "artist": "^^Tobias slaps",
+      "album": "Trust in you.",
+      "spotify_url": "https://open.spotify.com/track/5KW2MuBM98FwzpSX1Z0Vem",
+      "duration_ms": 209784,
+      "played_at": "2026-12-02T22:13:48-06:00"
     },
     {
-      "track": "AKON'S BEAUTIFUL DAY",
-      "artist": "Akon",
-      "album": "BEAUTIFUL DAY",
-      "spotify_url": "https://open.spotify.com/track/355StcShfdvt9gf4m863gm",
-      "duration_ms": 157278,
-      "played_at": "2026-12-02T20:37:52-06:00"
+      "track": "Trust in you.",
+      "artist": "^^Tobias slaps",
+      "album": "Trust in you.",
+      "spotify_url": "https://open.spotify.com/track/5KW2MuBM98FwzpSX1Z0Vem",
+      "duration_ms": 209784,
+      "played_at": "2026-12-02T22:12:08-06:00"
     },
     {
-      "track": "AKON'S BEAUTIFUL DAY",
-      "artist": "Akon",
-      "album": "BEAUTIFUL DAY",
-      "spotify_url": "https://open.spotify.com/track/355StcShfdvt9gf4m863gm",
-      "duration_ms": 157278,
-      "played_at": "2026-12-02T20:35:57-06:00"
+      "track": "Losing My Religion",
+      "artist": "DEFREEZE, B-Rain, Erick Gardina",
+      "album": "Losing My Religion",
+      "spotify_url": "https://open.spotify.com/track/0fS2ZLRBEehMSTUXyy78mM",
+      "duration_ms": 162804,
+      "played_at": "2026-12-02T22:11:50-06:00"
     },
     {
-      "track": "Some people",
-      "artist": "Sylvia Lydia Morelos",
-      "album": "Some people",
-      "spotify_url": "https://open.spotify.com/track/0hbArIC3AXAtrR7bn3v1GI",
-      "duration_ms": 182370,
-      "played_at": "2026-12-02T20:35:31-06:00"
+      "track": "Musculacaou",
+      "artist": "NAOMI",
+      "album": "Musculacaou",
+      "spotify_url": "https://open.spotify.com/track/6jk9I9syawZ8UnrFV1jqWM",
+      "duration_ms": 74752,
+      "played_at": "2026-12-02T22:09:07-06:00"
     },
     {
-      "track": "Home",
-      "artist": "Josh Fawaz",
-      "album": "On Repeat",
-      "spotify_url": "https://open.spotify.com/track/5jlKV0dR9nxOlqLSjqUctj",
-      "duration_ms": 182219,
-      "played_at": "2026-12-02T20:32:28-06:00"
+      "track": "Bronze Blueprint",
+      "artist": "TRAN VAN THANH",
+      "album": "Bronze Blueprint",
+      "spotify_url": "https://open.spotify.com/track/4YTtm7RSXo172IbWAkAfWf",
+      "duration_ms": 157104,
+      "played_at": "2026-12-02T22:07:51-06:00"
     }
   ]
 }
