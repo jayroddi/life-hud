@@ -815,7 +815,7 @@
   }
 
   // habit matrix full screen: the old /grind year grids (steps, workouts, sleep, faith, log),
-  // fed by K.habitYear from the same sources as the 30-day card. weeks start on monday.
+  // fed by K.habitYear from the same sources as the 30-day card. weeks start on sunday (sun–sat, sunday on top).
   const habitBtn = $('habitbtn'), hlb = $('hlb'), hgrids = $('hgrids');
   const HSHORT = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
   const HLONG = 'january february march april may june july august september october november december'.split(' ');
@@ -826,8 +826,7 @@
   const hParse = iso => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); };
   const hFmt = ms => { const dt = new Date(ms); return dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dt.getUTCDate()).padStart(2, '0'); };
   const hAdd = (iso, n) => hFmt(hParse(iso) + n * 86400000);
-  const hWeekday = iso => new Date(hParse(iso)).getUTCDay();
-  const hSinceMon = iso => (hWeekday(iso) + 6) % 7;
+  const hWeekday = iso => new Date(hParse(iso)).getUTCDay(); // 0 sunday … 6 saturday
   const hCommas = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const hShort = iso => HSHORT[+iso.slice(5, 7) - 1] + ' ' + (+iso.slice(8));
   const hMonth = ym => ym ? (HLONG[+ym.slice(5) - 1] + ' ' + ym.slice(0, 4)) : '—';
@@ -853,8 +852,8 @@
   }
   function hGridFor(today) {
     const start = hAdd(today, -364);
-    const gridStart = hAdd(start, -hSinceMon(start));
-    const gridEnd = hAdd(today, (6 - hSinceMon(today) + 7) % 7);
+    const gridStart = hAdd(start, -hWeekday(start));
+    const gridEnd = hAdd(today, (6 - hWeekday(today) + 7) % 7);
     const weeks = [];
     for (let iso = gridStart; iso <= gridEnd;) {
       const col = [];
@@ -1051,7 +1050,7 @@
     const sl = statLabels || ['year', 'most active month', 'most active day', 'longest streak', 'current streak'];
     const sec = document.createElement('section');
     sec.className = 'tracker'; sec.dataset.id = id; sec.dataset.kind = kind; if (unit) sec.dataset.unit = unit; sec.setAttribute('aria-label', title);
-    sec.innerHTML = `<h2 class="kicker"><span class="kt">${title}</span></h2><div class="fit"><div class="graph"><div class="months"></div><div class="dow" aria-hidden="true"><span>mon</span><span></span><span>wed</span><span></span><span>fri</span><span></span><span></span></div><div class="weeks"></div></div><p class="legend"><span>less</span><span class="swatches" aria-hidden="true"><i data-lv="0"></i><i data-lv="1"></i><i data-lv="2"></i><i data-lv="3"></i><i data-lv="4"></i><i data-lv="5"></i></span><span>more</span></p></div><div class="stats">${sl.map((lab, i) => `<div class="stat"><span class="sl">${lab}</span><b class="sv" data-k="${['total','month','day','longest','current'][i]}">—</b></div>`).join('')}</div>`;
+    sec.innerHTML = `<h2 class="kicker"><span class="kt">${title}</span></h2><div class="fit"><div class="graph"><div class="months"></div><div class="dow" aria-hidden="true"><span>sun</span><span></span><span>tue</span><span></span><span>thu</span><span></span><span></span></div><div class="weeks"></div></div><p class="legend"><span>less</span><span class="swatches" aria-hidden="true"><i data-lv="0"></i><i data-lv="1"></i><i data-lv="2"></i><i data-lv="3"></i><i data-lv="4"></i><i data-lv="5"></i></span><span>more</span></p></div><div class="stats">${sl.map((lab, i) => `<div class="stat"><span class="sl">${lab}</span><b class="sv" data-k="${['total','month','day','longest','current'][i]}">—</b></div>`).join('')}</div>`;
     return sec;
   }
   function habitNarrow() {
