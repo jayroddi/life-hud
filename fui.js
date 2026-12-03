@@ -23,6 +23,49 @@
   const ease = t => 1 - Math.pow(1 - t, 3);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
+  /* browser back and the iOS edge-swipe close the topmost full-screen overlay instead of leaving the site.
+     opening one pushes a same-url history state; closing via ESC, the close button or the backdrop calls
+     history.back() so the extra entry does not pile up. popstate from the browser closes the top overlay.
+     a lock plus a short back-queue prevent double pops and loops. reload lands on the normal hud. */
+  const OV_KEY = 'hudOv';
+  const ovStack = [];
+  const ovClosers = {};
+  let ovIgnore = 0, ovBackQ = 0, ovBacking = false;
+  if (history.state && history.state[OV_KEY]) {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  }
+  function ovPush(id) {
+    if (ovStack.includes(id)) return;
+    ovStack.push(id);
+    try { history.pushState({ [OV_KEY]: id }, '', location.pathname + location.search); } catch (e) {}
+  }
+  function ovKickBack() {
+    if (ovBacking || ovBackQ <= 0) return;
+    ovBacking = true;
+    try { history.back(); } catch (e) { ovBacking = false; ovBackQ = 0; ovIgnore = 0; }
+  }
+  function ovDismiss(id) {
+    const i = ovStack.lastIndexOf(id);
+    if (i < 0) return;
+    ovStack.splice(i, 1);
+    ovIgnore++;
+    ovBackQ++;
+    ovKickBack();
+  }
+  addEventListener('popstate', () => {
+    if (ovIgnore > 0) {
+      ovIgnore--;
+      ovBackQ = Math.max(0, ovBackQ - 1);
+      ovBacking = false;
+      ovKickBack();
+      return;
+    }
+    if (!ovStack.length) return;
+    const id = ovStack.pop();
+    const fn = ovClosers[id];
+    if (fn) fn();
+  });
+
   /* ---------- theme: follows the system, no in-page toggle, leftover saved choices are cleared ---------- */
   let COL = {};
   function readColors() {
@@ -529,8 +572,17 @@
     tlist.innerHTML = n ? TERM.slice().map(e => `<div class="te"><span class="ts">${esc(termStampFull(e.ts))}</span><span class="tx">${esc(e.text)}</span></div>`).join('')
       : '<div class="te empty"><span class="p">&gt;</span> terminal --ready<br><span class="d">awaiting first entry<span class="caret"></span></span></div>';
   }
-  function openTlb() { renderTlb(); tlb.classList.add('on'); tlb.setAttribute('aria-hidden', 'false'); tlist.scrollTop = tlist.scrollHeight; tlist.focus({ preventScroll: true }); }
-  function closeTlb() { tlb.classList.remove('on'); tlb.setAttribute('aria-hidden', 'true'); }
+  function openTlb() {
+    renderTlb();
+    const was = tlb.classList.contains('on');
+    tlb.classList.add('on'); tlb.setAttribute('aria-hidden', 'false'); tlist.scrollTop = tlist.scrollHeight; tlist.focus({ preventScroll: true });
+    if (!was) ovPush('tlb');
+  }
+  function closeTlb() {
+    if (!tlb.classList.contains('on')) return;
+    tlb.classList.remove('on'); tlb.setAttribute('aria-hidden', 'true');
+    ovDismiss('tlb');
+  }
   tlb.addEventListener('click', e => { if (e.target === tlb || e.target.closest('#tlb-x')) closeTlb(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && tlb.classList.contains('on')) closeTlb(); });
   $('termbtn').addEventListener('click', openTlb);
@@ -541,8 +593,17 @@
     $('qlb-n').textContent = `${n} ${n === 1 ? 'QUOTE' : 'QUOTES'}`;
     qlist.innerHTML = K.quotes.slice().reverse().map(q => `<div class="qe"><span class="qd">${esc(String(q.date).replace(/-/g, '.'))}</span><span class="qx">“${esc(q.text)}”<b>— ${esc(q.author)}</b></span></div>`).join('');
   }
-  function openQlb() { renderQlb(); qlb.classList.add('on'); qlb.setAttribute('aria-hidden', 'false'); qlist.scrollTop = qlist.scrollHeight; qlist.focus({ preventScroll: true }); }
-  function closeQlb() { qlb.classList.remove('on'); qlb.setAttribute('aria-hidden', 'true'); }
+  function openQlb() {
+    renderQlb();
+    const was = qlb.classList.contains('on');
+    qlb.classList.add('on'); qlb.setAttribute('aria-hidden', 'false'); qlist.scrollTop = qlist.scrollHeight; qlist.focus({ preventScroll: true });
+    if (!was) ovPush('qlb');
+  }
+  function closeQlb() {
+    if (!qlb.classList.contains('on')) return;
+    qlb.classList.remove('on'); qlb.setAttribute('aria-hidden', 'true');
+    ovDismiss('qlb');
+  }
   qlb.addEventListener('click', e => { if (e.target === qlb || e.target.closest('#qlb-x')) closeQlb(); });
   addEventListener('keydown', e => {
     if (!qlb.classList.contains('on')) return;
@@ -1175,16 +1236,20 @@
   }
   function openHlb() {
     renderHlb(); bindHTips(); setHabitNarrow();
+    const was = hlb.classList.contains('on');
     hlb.classList.remove('ready');
     hlb.classList.add('on'); hlb.setAttribute('aria-hidden', 'false');
     $('hgb').scrollTop = 0;
     hSweep();
     fitOverlays();
+    if (!was) ovPush('hlb');
   }
   function closeHlb() {
+    if (!hlb.classList.contains('on')) return;
     hlb.classList.remove('on'); hlb.setAttribute('aria-hidden', 'true');
     hideHTip(); hArmed = null;
     fitOverlays();
+    ovDismiss('hlb');
   }
   if (habitBtn && hlb) {
     habitBtn.addEventListener('click', openHlb);
@@ -1289,11 +1354,15 @@
   function openLb(i) {
     if (!SNAPS.length) return;
     if (sg.classList.contains('on')) sgScroll = $('sg-body').scrollTop;
+    const was = lb.classList.contains('on');
     lb.classList.add('on'); lb.setAttribute('aria-hidden', 'false'); showLb(i || 0);
+    if (!was) ovPush('lb');
   }
   function closeLb() {
+    if (!lb.classList.contains('on')) return;
     lb.classList.remove('on'); lb.setAttribute('aria-hidden', 'true');
     if (sg.classList.contains('on')) requestAnimationFrame(() => { $('sg-body').scrollTop = sgScroll; });
+    ovDismiss('lb');
   }
   function placeCols(grid, shots, n) {
     const cols = Array.from({ length: n }, () => { const c = document.createElement('div'); c.className = 'sg-col'; return c; });
@@ -1364,13 +1433,17 @@
       sg.classList.add('on'); sg.setAttribute('aria-hidden', 'false');
       document.documentElement.classList.add('sg-on');
       $('sg-body').scrollTop = 0;
+      ovPush('sg');
     }
   }
   function closeGrid() {
     closeLb();
+    if (!sg.classList.contains('on')) return;
     sg.classList.remove('on'); sg.setAttribute('aria-hidden', 'true');
     document.documentElement.classList.remove('sg-on');
+    ovDismiss('sg');
   }
+  ovClosers.tlb = closeTlb; ovClosers.qlb = closeQlb; ovClosers.hlb = closeHlb; ovClosers.sg = closeGrid; ovClosers.lb = closeLb;
   /* fit the overlays to what is actually visible: on phones the page is laid out 1180 wide and zoomed out, and the layout viewport can run under the browser
      toolbars, which pushed the snap caption off screen. size each open overlay to the visual viewport, and publish --ui (how much to enlarge touch targets and
      small text so they stay about as big as they are on a normal screen) */
@@ -1531,7 +1604,7 @@
 
   /* ---------- tests / hooks ---------- */
   window.__fui = {
-    recenter, fitStage, pinchedZoom, get terminalCount() { return TERM.length; }, pollTerminal, pollSnap, pollSpotify, get spotify() { return NP(); }, tlbOpen: () => tlb.classList.contains('on'), qlbOpen: () => qlb.classList.contains('on'), hlbOpen: () => hlb.classList.contains('on'), openQlb, openHlb, closeHlb, quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'), sgOpen: () => sg.classList.contains('on'), openGrid, closeGrid, openLb, closeLb, stepLb, snapCols, snapStamp,
+    recenter, fitStage, pinchedZoom, get terminalCount() { return TERM.length; }, pollTerminal, pollSnap, pollSpotify, get spotify() { return NP(); }, tlbOpen: () => tlb.classList.contains('on'), qlbOpen: () => qlb.classList.contains('on'), hlbOpen: () => hlb.classList.contains('on'), openQlb, closeQlb, openTlb, closeTlb, openHlb, closeHlb, ovStack: () => ovStack.slice(), quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'), sgOpen: () => sg.classList.contains('on'), openGrid, closeGrid, openLb, closeLb, stepLb, snapCols, snapStamp,
     get targets() { return targets.map(t => t.label); }, setTarget, get active() { return active; },
     overflow() {
       const bad = [];
