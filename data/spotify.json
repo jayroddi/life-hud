@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "This Is America",
-  "artist": "Childish Gambino",
-  "album": "This Is America",
+  "track": "Flower In A Hurricane (feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard) [From GTAVI: Original Score]",
+  "artist": "Justice, Tame Impala, SZA, Grand Theft Auto VI, King Gizzard & The Lizard Wizard",
+  "album": "Flower In A Hurricane (feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard) [From GTAVI: Original Score]",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/0b9oOr2ZgvyQu88wzixux9",
-  "progress_ms": 27292,
-  "duration_ms": 225773,
+  "spotify_url": "https://open.spotify.com/track/4HCOHRCSQelz2GPX8iTamO",
+  "progress_ms": 182242,
+  "duration_ms": 224877,
   "played_at": null,
-  "updated_at": "2026-12-03T07:30:02-06:00",
+  "updated_at": "2026-12-03T08:30:02-06:00",
   "recent": [
     {
-      "track": "Sunflower - Spider-Man: Into the Spider-Verse",
-      "artist": "Post Malone, Swae Lee",
-      "album": "Spider-Man: Into the Spider-Verse (Soundtrack From & Inspired by the Motion Picture)",
-      "spotify_url": "https://open.spotify.com/track/3KkXRkHbMCARz0aVfEt68P",
-      "duration_ms": 158040,
-      "played_at": "2026-12-03T07:29:34-06:00"
+      "track": "Do You Want Me (Dead?)",
+      "artist": "All Time Low",
+      "album": "Dirty Work",
+      "spotify_url": "https://open.spotify.com/track/0jIctjcQRcF1UBDWtJi290",
+      "duration_ms": 164946,
+      "played_at": "2026-12-03T07:57:47-06:00"
     },
     {
-      "track": "Sunflower - Spider-Man: Into the Spider-Verse",
-      "artist": "Post Malone, Swae Lee",
-      "album": "Spider-Man: Into the Spider-Verse (Soundtrack From & Inspired by the Motion Picture)",
-      "spotify_url": "https://open.spotify.com/track/3KkXRkHbMCARz0aVfEt68P",
-      "duration_ms": 158040,
-      "played_at": "2026-12-03T07:21:44-06:00"
+      "track": "Next to Me",
+      "artist": "Otto Knows",
+      "album": "Next To Me",
+      "spotify_url": "https://open.spotify.com/track/6ZixfeFT8V0Nle1rMZAekY",
+      "duration_ms": 202169,
+      "played_at": "2026-12-03T07:55:42-06:00"
     },
     {
-      "track": "Legendary",
-      "artist": "Welshly Arms",
-      "album": "No Place Is Home",
-      "spotify_url": "https://open.spotify.com/track/2bDENJyfbxj0neGiXUFvIX",
-      "duration_ms": 232173,
-      "played_at": "2026-12-03T07:19:50-06:00"
+      "track": "Dog Eat Dog",
+      "artist": "Blythe Davis",
+      "album": "Dog Eat Dog",
+      "spotify_url": "https://open.spotify.com/track/0gRz83ZKPFM7mI0DFu1bRD",
+      "duration_ms": 95914,
+      "played_at": "2026-12-03T07:52:20-06:00"
     },
     {
-      "track": "Legendary",
-      "artist": "Welshly Arms",
-      "album": "No Place Is Home",
-      "spotify_url": "https://open.spotify.com/track/2bDENJyfbxj0neGiXUFvIX",
-      "duration_ms": 232173,
-      "played_at": "2026-12-03T06:50:27-06:00"
+      "track": "Mad",
+      "artist": "Ne-Yo",
+      "album": "Year Of The Gentleman (Bonus Track Edition)",
+      "spotify_url": "https://open.spotify.com/track/6Hn9Uc1mMNfqChXU3txNke",
+      "duration_ms": 254533,
+      "played_at": "2026-12-03T07:41:10-06:00"
     },
     {
-      "track": "Flower In A Hurricane (feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard) [From GTAVI: Original Score]",
-      "artist": "Justice, Tame Impala, SZA, Grand Theft Auto VI, King Gizzard & The Lizard Wizard",
-      "album": "Flower In A Hurricane (feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard) [From GTAVI: Original Score]",
-      "spotify_url": "https://open.spotify.com/track/4HCOHRCSQelz2GPX8iTamO",
-      "duration_ms": 224877,
-      "played_at": "2026-12-03T06:47:58-06:00"
+      "track": "Don't Wanna Know (feat. Kendrick Lamar)",
+      "artist": "Maroon 5, Kendrick Lamar",
+      "album": "Red Pill Blues (Deluxe)",
+      "spotify_url": "https://open.spotify.com/track/1nueTG77MzNkJTKQ0ZdGzT",
+      "duration_ms": 214265,
+      "played_at": "2026-12-03T07:36:56-06:00"
     }
   ]
 }
