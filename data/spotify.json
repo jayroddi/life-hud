@@ -1,16 +1,40 @@
 {
   "is_sample": false,
-  "status": "RECENT",
-  "track": "Legendary",
-  "artist": "Welshly Arms",
-  "album": "No Place Is Home",
+  "status": "PLAYING",
+  "track": "This Is America",
+  "artist": "Childish Gambino",
+  "album": "This Is America",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/2bDENJyfbxj0neGiXUFvIX",
-  "progress_ms": null,
-  "duration_ms": 232173,
-  "played_at": "2026-12-03T06:50:27-06:00",
-  "updated_at": "2026-12-03T07:00:02-06:00",
+  "spotify_url": "https://open.spotify.com/track/0b9oOr2ZgvyQu88wzixux9",
+  "progress_ms": 27292,
+  "duration_ms": 225773,
+  "played_at": null,
+  "updated_at": "2026-12-03T07:30:02-06:00",
   "recent": [
+    {
+      "track": "Sunflower - Spider-Man: Into the Spider-Verse",
+      "artist": "Post Malone, Swae Lee",
+      "album": "Spider-Man: Into the Spider-Verse (Soundtrack From & Inspired by the Motion Picture)",
+      "spotify_url": "https://open.spotify.com/track/3KkXRkHbMCARz0aVfEt68P",
+      "duration_ms": 158040,
+      "played_at": "2026-12-03T07:29:34-06:00"
+    },
+    {
+      "track": "Sunflower - Spider-Man: Into the Spider-Verse",
+      "artist": "Post Malone, Swae Lee",
+      "album": "Spider-Man: Into the Spider-Verse (Soundtrack From & Inspired by the Motion Picture)",
+      "spotify_url": "https://open.spotify.com/track/3KkXRkHbMCARz0aVfEt68P",
+      "duration_ms": 158040,
+      "played_at": "2026-12-03T07:21:44-06:00"
+    },
+    {
+      "track": "Legendary",
+      "artist": "Welshly Arms",
+      "album": "No Place Is Home",
+      "spotify_url": "https://open.spotify.com/track/2bDENJyfbxj0neGiXUFvIX",
+      "duration_ms": 232173,
+      "played_at": "2026-12-03T07:19:50-06:00"
+    },
     {
       "track": "Legendary",
       "artist": "Welshly Arms",
@@ -26,30 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/4HCOHRCSQelz2GPX8iTamO",
       "duration_ms": 224877,
       "played_at": "2026-12-03T06:47:58-06:00"
-    },
-    {
-      "track": "BILLIE EILISH.",
-      "artist": "Armani White",
-      "album": "Road to CASABLANCO.",
-      "spotify_url": "https://open.spotify.com/track/2tDOCMuKSX9IEo9TJ4pBBk",
-      "duration_ms": 99280,
-      "played_at": "2026-12-03T06:40:29-06:00"
-    },
-    {
-      "track": "Home",
-      "artist": "Josh Fawaz",
-      "album": "On Repeat",
-      "spotify_url": "https://open.spotify.com/track/5jlKV0dR9nxOlqLSjqUctj",
-      "duration_ms": 182219,
-      "played_at": "2026-12-03T06:36:39-06:00"
-    },
-    {
-      "track": "Like a Stone",
-      "artist": "Audioslave",
-      "album": "Audioslave",
-      "spotify_url": "https://open.spotify.com/track/3YuaBvuZqcwN3CEAyyoaei",
-      "duration_ms": 293960,
-      "played_at": "2026-12-03T06:33:36-06:00"
     }
   ]
 }
