@@ -1,23 +1,47 @@
 {
   "is_sample": false,
-  "status": "RECENT",
-  "track": "Trust in you.",
-  "artist": "^^Tobias slaps",
-  "album": "Trust in you.",
+  "status": "PLAYING",
+  "track": "Dream Of Us",
+  "artist": "luca santiago, zolaaa, Reece Lemonius",
+  "album": "Dream Of Us",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/5KW2MuBM98FwzpSX1Z0Vem",
-  "progress_ms": null,
-  "duration_ms": 209784,
-  "played_at": "2026-12-02T22:13:48-06:00",
-  "updated_at": "2026-12-02T22:45:02-06:00",
+  "spotify_url": "https://open.spotify.com/track/3b6lbijqnlqSERiDw0R8Vh",
+  "progress_ms": 77496,
+  "duration_ms": 191004,
+  "played_at": null,
+  "updated_at": "2026-12-03T06:15:01-06:00",
   "recent": [
     {
-      "track": "Trust in you.",
-      "artist": "^^Tobias slaps",
-      "album": "Trust in you.",
-      "spotify_url": "https://open.spotify.com/track/5KW2MuBM98FwzpSX1Z0Vem",
-      "duration_ms": 209784,
-      "played_at": "2026-12-02T22:13:48-06:00"
+      "track": "Flower In A Hurricane (feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard) [From GTAVI: Original Score]",
+      "artist": "Justice, Tame Impala, SZA, Grand Theft Auto VI, King Gizzard & The Lizard Wizard",
+      "album": "Flower In A Hurricane (feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard) [From GTAVI: Original Score]",
+      "spotify_url": "https://open.spotify.com/track/4HCOHRCSQelz2GPX8iTamO",
+      "duration_ms": 224877,
+      "played_at": "2026-12-03T06:13:43-06:00"
+    },
+    {
+      "track": "dots",
+      "artist": "all things break",
+      "album": "dots",
+      "spotify_url": "https://open.spotify.com/track/1yPRNFhue7yteEtFKn32W6",
+      "duration_ms": 213809,
+      "played_at": "2026-12-03T06:09:58-06:00"
+    },
+    {
+      "track": "Secret Lovers",
+      "artist": "Portugal Sunset, ODBLU, Brunette Drive",
+      "album": "Secret Lovers",
+      "spotify_url": "https://open.spotify.com/track/3znf2iImqF3EZ2w5LQLhL5",
+      "duration_ms": 117628,
+      "played_at": "2026-12-03T06:06:24-06:00"
+    },
+    {
+      "track": "The Sound of Silence - Afrohouse",
+      "artist": "Sefu Aura",
+      "album": "The Sound of Silence (Afrohouse)",
+      "spotify_url": "https://open.spotify.com/track/3QYH5ry9VMhjhyjZyUP2vP",
+      "duration_ms": 313230,
+      "played_at": "2026-12-03T06:04:26-06:00"
     },
     {
       "track": "Trust in you.",
@@ -25,31 +49,7 @@
       "album": "Trust in you.",
       "spotify_url": "https://open.spotify.com/track/5KW2MuBM98FwzpSX1Z0Vem",
       "duration_ms": 209784,
-      "played_at": "2026-12-02T22:12:08-06:00"
-    },
-    {
-      "track": "Losing My Religion",
-      "artist": "DEFREEZE, B-Rain, Erick Gardina",
-      "album": "Losing My Religion",
-      "spotify_url": "https://open.spotify.com/track/0fS2ZLRBEehMSTUXyy78mM",
-      "duration_ms": 162804,
-      "played_at": "2026-12-02T22:11:50-06:00"
-    },
-    {
-      "track": "Musculacaou",
-      "artist": "NAOMI",
-      "album": "Musculacaou",
-      "spotify_url": "https://open.spotify.com/track/6jk9I9syawZ8UnrFV1jqWM",
-      "duration_ms": 74752,
-      "played_at": "2026-12-02T22:09:07-06:00"
-    },
-    {
-      "track": "Bronze Blueprint",
-      "artist": "TRAN VAN THANH",
-      "album": "Bronze Blueprint",
-      "spotify_url": "https://open.spotify.com/track/4YTtm7RSXo172IbWAkAfWf",
-      "duration_ms": 157104,
-      "played_at": "2026-12-02T22:07:51-06:00"
+      "played_at": "2026-12-03T05:59:12-06:00"
     }
   ]
 }
