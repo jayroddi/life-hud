@@ -1514,6 +1514,7 @@
   }
   function buildMl() {
     const n = snapCols(), gal = $('ml-gallery'), all = ML();
+    mlb.classList.toggle('narrow', n < 6);
     const items = mlFilter === 'all' ? all : all.filter(e => e.c === mlFilter);
     const groups = []; let cur = null;
     items.forEach(e => { const k = mlYear(e.d); if (!cur || cur.k !== k) { cur = { k, items: [] }; groups.push(cur); } cur.items.push(e); });
@@ -1532,7 +1533,7 @@
   }
   function relayoutMl() {
     if (!mlb.classList.contains('on')) return;
-    const n = String(snapCols());
+    const n = String(snapCols()); mlb.classList.toggle('narrow', +n < 6);
     document.querySelectorAll('#mlb .ml-grid').forEach(grid => {
       if (grid.dataset.cols === n) return;
       const tiles = [...grid.querySelectorAll('.ml-tile')].sort((a, b) => +a.dataset.order - +b.dataset.order);
