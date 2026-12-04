@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "RECENT",
-  "track": "Everlong - Acoustic Version",
-  "artist": "Foo Fighters",
-  "album": "Greatest Hits",
+  "track": "Keep Your Head Up",
+  "artist": "Diplo",
+  "album": "Keep Your Head Up",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/3QmesrvdbPjwf7i40nht1D",
+  "spotify_url": "https://open.spotify.com/track/32dAySvc8XNya3KkZKg3TG",
   "progress_ms": null,
-  "duration_ms": 250906,
-  "played_at": "2026-12-04T11:13:52-06:00",
-  "updated_at": "2026-12-04T11:17:40-06:00",
+  "duration_ms": 152343,
+  "played_at": "2026-12-04T11:38:57-06:00",
+  "updated_at": "2026-12-04T12:00:01-06:00",
   "recent": [
     {
-      "track": "Everlong - Acoustic Version",
-      "artist": "Foo Fighters",
-      "album": "Greatest Hits",
-      "spotify_url": "https://open.spotify.com/track/3QmesrvdbPjwf7i40nht1D",
-      "duration_ms": 250906,
-      "played_at": "2026-12-04T11:13:52-06:00"
+      "track": "Keep Your Head Up",
+      "artist": "Diplo",
+      "album": "Keep Your Head Up",
+      "spotify_url": "https://open.spotify.com/track/32dAySvc8XNya3KkZKg3TG",
+      "duration_ms": 152343,
+      "played_at": "2026-12-04T11:38:57-06:00"
     },
     {
-      "track": "The Middle",
-      "artist": "Jimmy Eat World",
-      "album": "Bleed American",
-      "spotify_url": "https://open.spotify.com/track/6GG73Jik4jUlQCkKg9JuGO",
-      "duration_ms": 165853,
-      "played_at": "2026-12-04T11:09:41-06:00"
+      "track": "Drive - 2017 Remaster",
+      "artist": "The Cars",
+      "album": "Heartbeat City (Expanded Edition)",
+      "spotify_url": "https://open.spotify.com/track/2lFFiNm0XtgJ6wkdncTB4k",
+      "duration_ms": 234332,
+      "played_at": "2026-12-04T11:38:43-06:00"
     },
     {
-      "track": "i think about you all the time",
-      "artist": "The Maine",
-      "album": "The Maine (deluxe)",
-      "spotify_url": "https://open.spotify.com/track/79pZInaK8oqfx5oV4eMomi",
-      "duration_ms": 196458,
-      "played_at": "2026-12-04T11:06:54-06:00"
+      "track": "Drive - 2017 Remaster",
+      "artist": "The Cars",
+      "album": "Heartbeat City (Expanded Edition)",
+      "spotify_url": "https://open.spotify.com/track/2lFFiNm0XtgJ6wkdncTB4k",
+      "duration_ms": 234332,
+      "played_at": "2026-12-04T11:28:14-06:00"
     },
     {
-      "track": "Fat Lip - Remastered 2026",
-      "artist": "Sum 41",
-      "album": "All Killer No Filler (25th Anniversary)",
-      "spotify_url": "https://open.spotify.com/track/2SSgh1eaw4n2p4erkxCJOu",
-      "duration_ms": 178573,
-      "played_at": "2026-12-04T11:03:37-06:00"
+      "track": "Last Thing You Need (from GTAVI: The Album)",
+      "artist": "Morgan Wallen, Grand Theft Auto VI",
+      "album": "Last Thing You Need (from GTAVI: The Album)",
+      "spotify_url": "https://open.spotify.com/track/5qGziX9216V8hKJjGg8RtH",
+      "duration_ms": 196000,
+      "played_at": "2026-12-04T11:27:15-06:00"
     },
     {
-      "track": "Iris",
-      "artist": "The Goo Goo Dolls",
-      "album": "Dizzy up the Girl",
-      "spotify_url": "https://open.spotify.com/track/6Qyc6fS4DsZjB2mRW9DsQs",
-      "duration_ms": 289533,
-      "played_at": "2026-12-04T11:00:38-06:00"
+      "track": "Syndicated Reality",
+      "artist": "Search The City",
+      "album": "Flight",
+      "spotify_url": "https://open.spotify.com/track/1Qt75ZSQgSKwIC2eTAp624",
+      "duration_ms": 200549,
+      "played_at": "2026-12-04T11:23:59-06:00"
     }
   ]
 }
