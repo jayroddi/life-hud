@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "The Taste of Ink",
-  "artist": "The Used",
-  "album": "The Used",
+  "track": "Iris",
+  "artist": "The Goo Goo Dolls",
+  "album": "Dizzy up the Girl",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/5jZ1Z2GFTf2gwmFc3qiUxs",
-  "progress_ms": 62341,
-  "duration_ms": 208693,
+  "spotify_url": "https://open.spotify.com/track/6Qyc6fS4DsZjB2mRW9DsQs",
+  "progress_ms": 252848,
+  "duration_ms": 289533,
   "played_at": null,
-  "updated_at": "2026-12-04T10:00:02-06:00",
+  "updated_at": "2026-12-04T11:00:02-06:00",
   "recent": [
     {
-      "track": "Kick Myself",
+      "track": "Keeper",
+      "artist": "Yellowcard",
+      "album": "Paper Walls",
+      "spotify_url": "https://open.spotify.com/track/3Fg9qVpq9nSMxogABB3yTM",
+      "duration_ms": 235546,
+      "played_at": "2026-12-04T10:55:48-06:00"
+    },
+    {
+      "track": "Bright Lights",
+      "artist": "Matchbox Twenty",
+      "album": "More Than You Think You Are",
+      "spotify_url": "https://open.spotify.com/track/4dZhQj20JbKlD9oR0X8kjZ",
+      "duration_ms": 234426,
+      "played_at": "2026-12-04T10:51:52-06:00"
+    },
+    {
+      "track": "Pick Your Poison",
+      "artist": "Knox",
+      "album": "Going, Going, Gone (For Good)",
+      "spotify_url": "https://open.spotify.com/track/219zISw7zIiQcc9wns7zDR",
+      "duration_ms": 159151,
+      "played_at": "2026-12-04T10:47:57-06:00"
+    },
+    {
+      "track": "I'm The Problem",
       "artist": "Morgan Wallen",
       "album": "I’m The Problem",
-      "spotify_url": "https://open.spotify.com/track/50kjUO9iWqTamrb3va05hu",
-      "duration_ms": 159297,
-      "played_at": "2026-12-04T09:58:59-06:00"
+      "spotify_url": "https://open.spotify.com/track/7AeM1BGYM7emrqmQn1PuWv",
+      "duration_ms": 177811,
+      "played_at": "2026-12-04T10:45:18-06:00"
     },
     {
-      "track": "Castles In The Sky",
-      "artist": "Ian van Dahl, Marsha",
-      "album": "Vocal Trance Hits - The Anthems",
-      "spotify_url": "https://open.spotify.com/track/3uMZMYC0GurzpeTf9QvPe0",
-      "duration_ms": 227133,
-      "played_at": "2026-12-04T09:56:19-06:00"
-    },
-    {
-      "track": "The Emptiness Machine",
-      "artist": "Linkin Park",
-      "album": "From Zero (Deluxe Edition)",
-      "spotify_url": "https://open.spotify.com/track/3AA50LilsWIK5HstsdUa0I",
-      "duration_ms": 190427,
-      "played_at": "2026-12-04T09:52:31-06:00"
-    },
-    {
-      "track": "From Zero (Intro)",
-      "artist": "Linkin Park",
-      "album": "From Zero (Deluxe Edition)",
-      "spotify_url": "https://open.spotify.com/track/23m5rUpKrW85DNikaGm7j8",
-      "duration_ms": 22174,
-      "played_at": "2026-12-04T09:49:21-06:00"
-    },
-    {
-      "track": "I-RO-HA-NI-HO-HE-TO (feat. UtaRen)",
-      "artist": "RE:FINE, UtaRen",
-      "album": "Tokyo Neo Club Jazz Connection vol.2",
-      "spotify_url": "https://open.spotify.com/track/5owI3znddEdrzRIHXET70b",
-      "duration_ms": 216216,
-      "played_at": "2026-12-04T09:48:51-06:00"
+      "track": "Dying Breed",
+      "artist": "The Killers",
+      "album": "Imploding The Mirage",
+      "spotify_url": "https://open.spotify.com/track/0SieiDcGvj8cZ0K4hcT3Zd",
+      "duration_ms": 246000,
+      "played_at": "2026-12-04T10:42:19-06:00"
     }
   ]
 }
