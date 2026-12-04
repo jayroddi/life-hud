@@ -1,16 +1,32 @@
 {
   "is_sample": false,
   "status": "RECENT",
-  "track": "Keep Your Head Up",
-  "artist": "Diplo",
-  "album": "Keep Your Head Up",
+  "track": "Calling You",
+  "artist": "Blue October",
+  "album": "History For Sale",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/32dAySvc8XNya3KkZKg3TG",
+  "spotify_url": "https://open.spotify.com/track/5BqW7B2eS98AlUAwW7EFLp",
   "progress_ms": null,
-  "duration_ms": 152343,
-  "played_at": "2026-12-04T11:38:57-06:00",
-  "updated_at": "2026-12-04T12:00:01-06:00",
+  "duration_ms": 239506,
+  "played_at": "2026-12-04T13:59:05-06:00",
+  "updated_at": "2026-12-04T17:15:02-06:00",
   "recent": [
+    {
+      "track": "Calling You",
+      "artist": "Blue October",
+      "album": "History For Sale",
+      "spotify_url": "https://open.spotify.com/track/5BqW7B2eS98AlUAwW7EFLp",
+      "duration_ms": 239506,
+      "played_at": "2026-12-04T13:59:05-06:00"
+    },
+    {
+      "track": "Congratulations",
+      "artist": "Blue October, Imogen Heap",
+      "album": "Foiled",
+      "spotify_url": "https://open.spotify.com/track/5JBqISOEhyNyISj5E4THUO",
+      "duration_ms": 241786,
+      "played_at": "2026-12-04T13:58:35-06:00"
+    },
     {
       "track": "Keep Your Head Up",
       "artist": "Diplo",
@@ -34,22 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/2lFFiNm0XtgJ6wkdncTB4k",
       "duration_ms": 234332,
       "played_at": "2026-12-04T11:28:14-06:00"
-    },
-    {
-      "track": "Last Thing You Need (from GTAVI: The Album)",
-      "artist": "Morgan Wallen, Grand Theft Auto VI",
-      "album": "Last Thing You Need (from GTAVI: The Album)",
-      "spotify_url": "https://open.spotify.com/track/5qGziX9216V8hKJjGg8RtH",
-      "duration_ms": 196000,
-      "played_at": "2026-12-04T11:27:15-06:00"
-    },
-    {
-      "track": "Syndicated Reality",
-      "artist": "Search The City",
-      "album": "Flight",
-      "spotify_url": "https://open.spotify.com/track/1Qt75ZSQgSKwIC2eTAp624",
-      "duration_ms": 200549,
-      "played_at": "2026-12-04T11:23:59-06:00"
     }
   ]
 }
