@@ -1,55 +1,55 @@
 {
   "is_sample": false,
-  "status": "RECENT",
-  "track": "Breathe",
-  "artist": "Michelle Branch",
-  "album": "Hotel Paper",
+  "status": "PLAYING",
+  "track": "Hour of Parting",
+  "artist": "Sun Ra",
+  "album": "Sound Sun Pleasure",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/635mzxhITS1xY3AVSLKgyD",
-  "progress_ms": null,
-  "duration_ms": 211773,
-  "played_at": "2026-12-03T19:09:46-06:00",
-  "updated_at": "2026-12-03T19:45:02-06:00",
+  "spotify_url": "https://open.spotify.com/track/3pJ3y2gEJ3KXHRvqWF4PRn",
+  "progress_ms": 90157,
+  "duration_ms": 287464,
+  "played_at": null,
+  "updated_at": "2026-12-04T08:00:01-06:00",
   "recent": [
     {
-      "track": "Breathe",
-      "artist": "Michelle Branch",
-      "album": "Hotel Paper",
-      "spotify_url": "https://open.spotify.com/track/635mzxhITS1xY3AVSLKgyD",
-      "duration_ms": 211773,
-      "played_at": "2026-12-03T19:09:46-06:00"
+      "track": "The Taste of Ink",
+      "artist": "The Used",
+      "album": "The Used",
+      "spotify_url": "https://open.spotify.com/track/5jZ1Z2GFTf2gwmFc3qiUxs",
+      "duration_ms": 208693,
+      "played_at": "2026-12-04T07:57:50-06:00"
     },
     {
-      "track": "a thousand years",
-      "artist": "Christina Perri",
-      "album": "a thousand years",
-      "spotify_url": "https://open.spotify.com/track/6lanRgr6wXibZr8KgzXxBl",
-      "duration_ms": 285120,
-      "played_at": "2026-12-03T19:06:50-06:00"
+      "track": "Kick Myself",
+      "artist": "Morgan Wallen",
+      "album": "I’m The Problem",
+      "spotify_url": "https://open.spotify.com/track/50kjUO9iWqTamrb3va05hu",
+      "duration_ms": 159297,
+      "played_at": "2026-12-04T07:54:21-06:00"
     },
     {
-      "track": "a thousand years",
-      "artist": "Christina Perri",
-      "album": "a thousand years",
-      "spotify_url": "https://open.spotify.com/track/6lanRgr6wXibZr8KgzXxBl",
-      "duration_ms": 285120,
-      "played_at": "2026-12-03T18:59:44-06:00"
+      "track": "Castles In The Sky",
+      "artist": "Ian van Dahl, Marsha",
+      "album": "Vocal Trance Hits - The Anthems",
+      "spotify_url": "https://open.spotify.com/track/3uMZMYC0GurzpeTf9QvPe0",
+      "duration_ms": 227133,
+      "played_at": "2026-12-04T07:47:37-06:00"
     },
     {
-      "track": "a thousand years",
-      "artist": "Christina Perri",
-      "album": "a thousand years",
-      "spotify_url": "https://open.spotify.com/track/6lanRgr6wXibZr8KgzXxBl",
-      "duration_ms": 285120,
-      "played_at": "2026-12-03T18:59:11-06:00"
+      "track": "The Emptiness Machine",
+      "artist": "Linkin Park",
+      "album": "From Zero (Deluxe Edition)",
+      "spotify_url": "https://open.spotify.com/track/3AA50LilsWIK5HstsdUa0I",
+      "duration_ms": 190427,
+      "played_at": "2026-12-04T07:43:48-06:00"
     },
     {
-      "track": "a thousand years",
-      "artist": "Christina Perri",
-      "album": "a thousand years",
-      "spotify_url": "https://open.spotify.com/track/6lanRgr6wXibZr8KgzXxBl",
-      "duration_ms": 285120,
-      "played_at": "2026-12-03T18:52:49-06:00"
+      "track": "From Zero (Intro)",
+      "artist": "Linkin Park",
+      "album": "From Zero (Deluxe Edition)",
+      "spotify_url": "https://open.spotify.com/track/23m5rUpKrW85DNikaGm7j8",
+      "duration_ms": 22174,
+      "played_at": "2026-12-04T07:40:37-06:00"
     }
   ]
 }
