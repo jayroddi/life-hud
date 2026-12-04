@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "Hour of Parting",
-  "artist": "Sun Ra",
-  "album": "Sound Sun Pleasure",
+  "track": "Do You Remember Love",
+  "artist": "Emi Aramaki",
+  "album": "Do You Remember Love / Yokohama Rainy Blue",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/3pJ3y2gEJ3KXHRvqWF4PRn",
-  "progress_ms": 90157,
-  "duration_ms": 287464,
+  "spotify_url": "https://open.spotify.com/track/0BX4OqSpiBG8b5oJQD2QWH",
+  "progress_ms": 319889,
+  "duration_ms": 327656,
   "played_at": null,
-  "updated_at": "2026-12-04T08:00:01-06:00",
+  "updated_at": "2026-12-04T09:15:01-06:00",
   "recent": [
     {
-      "track": "The Taste of Ink",
-      "artist": "The Used",
-      "album": "The Used",
-      "spotify_url": "https://open.spotify.com/track/5jZ1Z2GFTf2gwmFc3qiUxs",
-      "duration_ms": 208693,
-      "played_at": "2026-12-04T07:57:50-06:00"
+      "track": "はじまるふたり",
+      "artist": "Marina Saito",
+      "album": "はじまるふたり",
+      "spotify_url": "https://open.spotify.com/track/3hQmt1hTV86s6orq4cOutA",
+      "duration_ms": 295680,
+      "played_at": "2026-12-04T09:09:41-06:00"
     },
     {
-      "track": "Kick Myself",
-      "artist": "Morgan Wallen",
-      "album": "I’m The Problem",
-      "spotify_url": "https://open.spotify.com/track/50kjUO9iWqTamrb3va05hu",
-      "duration_ms": 159297,
-      "played_at": "2026-12-04T07:54:21-06:00"
+      "track": "New Love（新しい恋） - Pop in the City Version",
+      "artist": "Japanese City Pop",
+      "album": "Shibuya Special（渋谷スペシャル）",
+      "spotify_url": "https://open.spotify.com/track/0GOrmofHNWcW7KJQqlpTUl",
+      "duration_ms": 73539,
+      "played_at": "2026-12-04T09:04:44-06:00"
     },
     {
-      "track": "Castles In The Sky",
-      "artist": "Ian van Dahl, Marsha",
-      "album": "Vocal Trance Hits - The Anthems",
-      "spotify_url": "https://open.spotify.com/track/3uMZMYC0GurzpeTf9QvPe0",
-      "duration_ms": 227133,
-      "played_at": "2026-12-04T07:47:37-06:00"
+      "track": "Destination Love（恋の行き先） - Japanese City Pop Version",
+      "artist": "Japanese City Pop",
+      "album": "Shibuya Special（渋谷スペシャル）",
+      "spotify_url": "https://open.spotify.com/track/30ukhOvKOO4nAmrDsWJoEr",
+      "duration_ms": 89612,
+      "played_at": "2026-12-04T09:03:31-06:00"
     },
     {
-      "track": "The Emptiness Machine",
-      "artist": "Linkin Park",
-      "album": "From Zero (Deluxe Edition)",
-      "spotify_url": "https://open.spotify.com/track/3AA50LilsWIK5HstsdUa0I",
-      "duration_ms": 190427,
-      "played_at": "2026-12-04T07:43:48-06:00"
+      "track": "Welcome to Paradise（楽園へようこそ）",
+      "artist": "Japanese City Pop",
+      "album": "Shibuya Special（渋谷スペシャル）",
+      "spotify_url": "https://open.spotify.com/track/7EruvE8vUF8v51F99GgJNE",
+      "duration_ms": 108488,
+      "played_at": "2026-12-04T09:02:01-06:00"
     },
     {
-      "track": "From Zero (Intro)",
-      "artist": "Linkin Park",
-      "album": "From Zero (Deluxe Edition)",
-      "spotify_url": "https://open.spotify.com/track/23m5rUpKrW85DNikaGm7j8",
-      "duration_ms": 22174,
-      "played_at": "2026-12-04T07:40:37-06:00"
+      "track": "Love on the Ocean（海の上の恋）",
+      "artist": "Japanese City Pop",
+      "album": "Shibuya Special（渋谷スペシャル）",
+      "spotify_url": "https://open.spotify.com/track/0JMa13JQ9GjsbY2Zf8VaJl",
+      "duration_ms": 162022,
+      "played_at": "2026-12-04T09:00:13-06:00"
     }
   ]
 }
