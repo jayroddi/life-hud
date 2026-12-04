@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "RECENT",
-  "track": "All the Old Things",
-  "artist": "Sunrise Skater Kids, Christina Rotondo",
-  "album": "Friendville",
+  "track": "Breathe",
+  "artist": "Michelle Branch",
+  "album": "Hotel Paper",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/5MxUmeEt4KJMr8ag1WBP1A",
+  "spotify_url": "https://open.spotify.com/track/635mzxhITS1xY3AVSLKgyD",
   "progress_ms": null,
-  "duration_ms": 257996,
-  "played_at": "2026-12-03T14:07:15-06:00",
-  "updated_at": "2026-12-03T17:15:03-06:00",
+  "duration_ms": 211773,
+  "played_at": "2026-12-03T19:09:46-06:00",
+  "updated_at": "2026-12-03T19:45:02-06:00",
   "recent": [
     {
-      "track": "All the Old Things",
-      "artist": "Sunrise Skater Kids, Christina Rotondo",
-      "album": "Friendville",
-      "spotify_url": "https://open.spotify.com/track/5MxUmeEt4KJMr8ag1WBP1A",
-      "duration_ms": 257996,
-      "played_at": "2026-12-03T14:07:15-06:00"
+      "track": "Breathe",
+      "artist": "Michelle Branch",
+      "album": "Hotel Paper",
+      "spotify_url": "https://open.spotify.com/track/635mzxhITS1xY3AVSLKgyD",
+      "duration_ms": 211773,
+      "played_at": "2026-12-03T19:09:46-06:00"
     },
     {
-      "track": "A Whole New World",
-      "artist": "Yellowcard, Disney, Chrissy Costanza",
-      "album": "A Whole New Sound",
-      "spotify_url": "https://open.spotify.com/track/3qY20OIOEiBOzIi3ajP6l0",
-      "duration_ms": 141519,
-      "played_at": "2026-12-03T14:07:02-06:00"
+      "track": "a thousand years",
+      "artist": "Christina Perri",
+      "album": "a thousand years",
+      "spotify_url": "https://open.spotify.com/track/6lanRgr6wXibZr8KgzXxBl",
+      "duration_ms": 285120,
+      "played_at": "2026-12-03T19:06:50-06:00"
     },
     {
-      "track": "LIVE2CHANGE",
-      "artist": "Hotel Apache",
-      "album": "LIVE2CHANGE",
-      "spotify_url": "https://open.spotify.com/track/4wCqQgIc4K9VMWC7YZKcTS",
-      "duration_ms": 215882,
-      "played_at": "2026-12-03T14:04:40-06:00"
+      "track": "a thousand years",
+      "artist": "Christina Perri",
+      "album": "a thousand years",
+      "spotify_url": "https://open.spotify.com/track/6lanRgr6wXibZr8KgzXxBl",
+      "duration_ms": 285120,
+      "played_at": "2026-12-03T18:59:44-06:00"
     },
     {
-      "track": "Nightfalls",
-      "artist": "Keith Urban",
-      "album": "Nightfalls",
-      "spotify_url": "https://open.spotify.com/track/40dk5rE3CFqxJG8sII98Hq",
-      "duration_ms": 220892,
-      "played_at": "2026-12-03T14:01:03-06:00"
+      "track": "a thousand years",
+      "artist": "Christina Perri",
+      "album": "a thousand years",
+      "spotify_url": "https://open.spotify.com/track/6lanRgr6wXibZr8KgzXxBl",
+      "duration_ms": 285120,
+      "played_at": "2026-12-03T18:59:11-06:00"
     },
     {
-      "track": "Heaven",
-      "artist": "DJ Sammy, Yanou, Do",
-      "album": "Heaven",
-      "spotify_url": "https://open.spotify.com/track/0KT6DLAELYSbgfUemzwGPX",
-      "duration_ms": 235000,
-      "played_at": "2026-12-03T13:57:22-06:00"
+      "track": "a thousand years",
+      "artist": "Christina Perri",
+      "album": "a thousand years",
+      "spotify_url": "https://open.spotify.com/track/6lanRgr6wXibZr8KgzXxBl",
+      "duration_ms": 285120,
+      "played_at": "2026-12-03T18:52:49-06:00"
     }
   ]
 }
