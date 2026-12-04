@@ -1,16 +1,32 @@
 {
   "is_sample": false,
-  "status": "PLAYING",
-  "track": "Do You Remember Love",
-  "artist": "Emi Aramaki",
-  "album": "Do You Remember Love / Yokohama Rainy Blue",
+  "status": "RECENT",
+  "track": "Million Miles Away - Edit",
+  "artist": "Vantage, Milk Talk",
+  "album": "Million Miles Away (Edit)",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/0BX4OqSpiBG8b5oJQD2QWH",
-  "progress_ms": 319889,
-  "duration_ms": 327656,
-  "played_at": null,
-  "updated_at": "2026-12-04T09:15:01-06:00",
+  "spotify_url": "https://open.spotify.com/track/3bVVmBBPPQ47Go4NkGC3XW",
+  "progress_ms": null,
+  "duration_ms": 211995,
+  "played_at": "2026-12-04T09:18:41-06:00",
+  "updated_at": "2026-12-04T09:30:02-06:00",
   "recent": [
+    {
+      "track": "Million Miles Away - Edit",
+      "artist": "Vantage, Milk Talk",
+      "album": "Million Miles Away (Edit)",
+      "spotify_url": "https://open.spotify.com/track/3bVVmBBPPQ47Go4NkGC3XW",
+      "duration_ms": 211995,
+      "played_at": "2026-12-04T09:18:41-06:00"
+    },
+    {
+      "track": "Do You Remember Love",
+      "artist": "Emi Aramaki",
+      "album": "Do You Remember Love / Yokohama Rainy Blue",
+      "spotify_url": "https://open.spotify.com/track/0BX4OqSpiBG8b5oJQD2QWH",
+      "duration_ms": 327656,
+      "played_at": "2026-12-04T09:15:09-06:00"
+    },
     {
       "track": "はじまるふたり",
       "artist": "Marina Saito",
@@ -34,22 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/30ukhOvKOO4nAmrDsWJoEr",
       "duration_ms": 89612,
       "played_at": "2026-12-04T09:03:31-06:00"
-    },
-    {
-      "track": "Welcome to Paradise（楽園へようこそ）",
-      "artist": "Japanese City Pop",
-      "album": "Shibuya Special（渋谷スペシャル）",
-      "spotify_url": "https://open.spotify.com/track/7EruvE8vUF8v51F99GgJNE",
-      "duration_ms": 108488,
-      "played_at": "2026-12-04T09:02:01-06:00"
-    },
-    {
-      "track": "Love on the Ocean（海の上の恋）",
-      "artist": "Japanese City Pop",
-      "album": "Shibuya Special（渋谷スペシャル）",
-      "spotify_url": "https://open.spotify.com/track/0JMa13JQ9GjsbY2Zf8VaJl",
-      "duration_ms": 162022,
-      "played_at": "2026-12-04T09:00:13-06:00"
     }
   ]
 }
