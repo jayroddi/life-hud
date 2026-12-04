@@ -224,7 +224,7 @@
     add({ key: 'medialog', label: 'media-log', crumb: 'MEDIA LOG', hub: pos('medialog'), zoom: 1.75, core: 'life', tree: 'kronos', treeKey: 'log', axis: -1, series: 'log', tags: ['albums - movies - books', 'media-log - snaps - real', 'teal - gold - italic'],
       kv: [['VALUE', core.life.value], ['LOG 7D', String(R.life.log_7)], ['LOG 30D', String(R.life.log_30)], ['SNAPS 7D', String(R.life.snaps_7)]],
       stat: { n: String(R.life.log_7), l: 'log items 7d' }, sum: `${core.life.value} · ${core.life.status}`, desc: `${core.life.unit}. ${core.life.sub}`,
-      ratio: { n: hitsTxt('log'), c: pct(H.hits.log, H.total.log), l: 'DAYS LOGGED / 30D' }, kpi: `${core.life.value}` });
+      ratio: { n: `${K.media30.hits}/${K.media30.total}`, c: pct(K.media30.hits, K.media30.total), l: 'DAYS LOGGED / 30D' }, kpi: `${core.life.value}` });
     add({ key: 'moments', label: 'moments-lobe', crumb: 'OBSIDIAN BRAIN', node: lobeNode[1], zoom: 1.35, lobe: 1, tree: 'vault', treeKey: 'moments', axis: -1, series: 'life', tags: ['moments - notes - capture', 'obsidian - lobe-1 - real', 'teal - gold - italic'],
       kv: [['LOBE', 'moments'], ['NOTES', fmt(lobeCount[1])], ['SHARE', pct(lobeCount[1], B.n)], ['TOP DEG', fmt(B.deg[lobeNode[1]])]], stat: { n: fmt(lobeCount[1]), l: 'moments notes' },
       sum: `${fmt(lobeCount[1])} notes · lobe 1`, desc: `moments lobe, the biggest of the four. anonymous node id ${B.id[lobeNode[1]]}, ${fmt(B.deg[lobeNode[1]])} links`, ratio: { n: fmt(lobeCount[1]), c: pct(lobeCount[1], B.n), l: `OF ${fmt(B.n)} NOTES` }, kpi: `moments ${fmt(lobeCount[1])} notes` });
@@ -850,8 +850,9 @@
 
   // habit matrix
   const habitC = $('habit'), hctx = habitC.getContext('2d');
-  const HROWS = [['STEPS 10K', 'steps'], ['EX 60M', 'exercise'], ['SLEEP 6H', 'sleep'], ['FAITH', 'faith'], ['LOG', 'log']];
-  const hotRow = { steps: 0, training: 1, sleep: 2, faith: 3, medialog: 4, life: -1 };
+  // rows top to bottom: code (the old /grind code grid: commits, bots, prs, rides, journal, workouts), workouts, steps, sleep, faith
+  const HROWS = [['CODE', 'code'], ['WORKOUTS', 'exercise'], ['STEPS 10K', 'steps'], ['SLEEP 6H', 'sleep'], ['FAITH', 'faith']];
+  const hotRow = { build: 0, training: 1, steps: 2, sleep: 3, faith: 4, life: -1 };
   function drawHabit(now) {
     const [w, h] = sizeCanvas(habitC); hctx.setTransform(dpr, 0, 0, dpr, 0, 0); hctx.clearRect(0, 0, w, h);
     const Hh2 = K.habit30, lw = 52, top = 10, n = 30;
@@ -876,13 +877,14 @@
     });
   }
 
-  // habit matrix full screen: the old /grind year grids (steps, workouts, sleep, faith, log),
+  // habit matrix full screen: the old /grind year grids (code, workouts, steps, sleep, faith),
   // fed by K.habitYear from the same sources as the 30-day card. weeks start on sunday (sun–sat, sunday on top).
   const habitBtn = $('habitbtn'), hlb = $('hlb'), hgrids = $('hgrids');
   const HSHORT = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
   const HLONG = 'january february march april may june july august september october november december'.split(' ');
   const STEPS_CUTS = [2500, 5000, 7500, 10000];
   const EX_CUTS = [14, 29, 59, 89];
+  const CODE_CUTS = [2, 8, 14, 24];
   const SLEEP_STREAK = 70;
   const habitReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hParse = iso => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); };
@@ -1194,13 +1196,13 @@
     const model = hGridFor(today);
     hgrids.replaceChildren();
     const packs = [];
-    /* steps */
-    const st = Y.steps || {};
-    const stDays = {};
-    Object.keys(st.days || {}).forEach(iso => { const n = Number((st.days || {})[iso]); if (n > 0) stDays[iso] = { total: n, steps: n }; });
-    const secS = hSection('steps', 'steps', 'step', 'steps');
-    hgrids.appendChild(secS); hBuild(secS, model);
-    packs.push([secS, { days: stDays, edges: st.edges || STEPS_CUTS }]);
+    /* code: the old /grind code grid restored. daily contribution counts only, fixed cuts 2 / 8 / 14 / 24 */
+    const cd = Y.code || {};
+    const cdDays = {};
+    Object.keys(cd.days || {}).forEach(iso => { const r = (cd.days || {})[iso] || {}; const n = Number(r.total); if (n > 0) cdDays[iso] = Object.assign({}, r, { total: n }); });
+    const secC = hSection('code', 'code', 'contribution', 'code');
+    hgrids.appendChild(secC); hBuild(secC, model);
+    packs.push([secC, { days: cdDays, edges: cd.edges || CODE_CUTS }]);
     /* workouts / exercise minutes, same cuts as the old grind workouts grid */
     const wo = Y.workouts || {};
     const woDays = {};
@@ -1208,6 +1210,13 @@
     const secW = hSection('workouts', 'workouts', 'workout', 'workouts');
     hgrids.appendChild(secW); hBuild(secW, model);
     packs.push([secW, { days: woDays, exercise: wo.exercise || {}, edges: wo.edges || EX_CUTS }]);
+    /* steps */
+    const st = Y.steps || {};
+    const stDays = {};
+    Object.keys(st.days || {}).forEach(iso => { const n = Number((st.days || {})[iso]); if (n > 0) stDays[iso] = { total: n, steps: n }; });
+    const secS = hSection('steps', 'steps', 'step', 'steps');
+    hgrids.appendChild(secS); hBuild(secS, model);
+    packs.push([secS, { days: stDays, edges: st.edges || STEPS_CUTS }]);
     /* sleep */
     const sl = Y.sleep || {};
     const slDays = {};
@@ -1225,13 +1234,6 @@
     const secF = hSection('faith', 'faith', 'day', 'faith');
     hgrids.appendChild(secF); hBuild(secF, model);
     packs.push([secF, fa]);
-    /* log: media-log item counts only, never titles or blurbs */
-    const lg = Y.log || {};
-    const lgDays = {};
-    Object.keys(lg.days || {}).forEach(iso => { const n = Number((lg.days || {})[iso]); if (n > 0) lgDays[iso] = { total: n }; });
-    const secG = hSection('log', 'log', 'item', 'log');
-    hgrids.appendChild(secG); hBuild(secG, model);
-    packs.push([secG, { days: lgDays }]);
     packs.forEach(([sec, pack]) => hApply(sec, pack, model));
     const n = $('hlb-n'); if (n) n.textContent = 'THROUGH ' + today.replace(/-/g, '.');
   }
