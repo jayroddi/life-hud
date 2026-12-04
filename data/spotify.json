@@ -1,55 +1,55 @@
 {
   "is_sample": false,
-  "status": "PLAYING",
-  "track": "Iris",
-  "artist": "The Goo Goo Dolls",
-  "album": "Dizzy up the Girl",
+  "status": "RECENT",
+  "track": "Everlong - Acoustic Version",
+  "artist": "Foo Fighters",
+  "album": "Greatest Hits",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/6Qyc6fS4DsZjB2mRW9DsQs",
-  "progress_ms": 252848,
-  "duration_ms": 289533,
-  "played_at": null,
-  "updated_at": "2026-12-04T11:00:02-06:00",
+  "spotify_url": "https://open.spotify.com/track/3QmesrvdbPjwf7i40nht1D",
+  "progress_ms": null,
+  "duration_ms": 250906,
+  "played_at": "2026-12-04T11:13:52-06:00",
+  "updated_at": "2026-12-04T11:17:40-06:00",
   "recent": [
     {
-      "track": "Keeper",
-      "artist": "Yellowcard",
-      "album": "Paper Walls",
-      "spotify_url": "https://open.spotify.com/track/3Fg9qVpq9nSMxogABB3yTM",
-      "duration_ms": 235546,
-      "played_at": "2026-12-04T10:55:48-06:00"
+      "track": "Everlong - Acoustic Version",
+      "artist": "Foo Fighters",
+      "album": "Greatest Hits",
+      "spotify_url": "https://open.spotify.com/track/3QmesrvdbPjwf7i40nht1D",
+      "duration_ms": 250906,
+      "played_at": "2026-12-04T11:13:52-06:00"
     },
     {
-      "track": "Bright Lights",
-      "artist": "Matchbox Twenty",
-      "album": "More Than You Think You Are",
-      "spotify_url": "https://open.spotify.com/track/4dZhQj20JbKlD9oR0X8kjZ",
-      "duration_ms": 234426,
-      "played_at": "2026-12-04T10:51:52-06:00"
+      "track": "The Middle",
+      "artist": "Jimmy Eat World",
+      "album": "Bleed American",
+      "spotify_url": "https://open.spotify.com/track/6GG73Jik4jUlQCkKg9JuGO",
+      "duration_ms": 165853,
+      "played_at": "2026-12-04T11:09:41-06:00"
     },
     {
-      "track": "Pick Your Poison",
-      "artist": "Knox",
-      "album": "Going, Going, Gone (For Good)",
-      "spotify_url": "https://open.spotify.com/track/219zISw7zIiQcc9wns7zDR",
-      "duration_ms": 159151,
-      "played_at": "2026-12-04T10:47:57-06:00"
+      "track": "i think about you all the time",
+      "artist": "The Maine",
+      "album": "The Maine (deluxe)",
+      "spotify_url": "https://open.spotify.com/track/79pZInaK8oqfx5oV4eMomi",
+      "duration_ms": 196458,
+      "played_at": "2026-12-04T11:06:54-06:00"
     },
     {
-      "track": "I'm The Problem",
-      "artist": "Morgan Wallen",
-      "album": "I’m The Problem",
-      "spotify_url": "https://open.spotify.com/track/7AeM1BGYM7emrqmQn1PuWv",
-      "duration_ms": 177811,
-      "played_at": "2026-12-04T10:45:18-06:00"
+      "track": "Fat Lip - Remastered 2026",
+      "artist": "Sum 41",
+      "album": "All Killer No Filler (25th Anniversary)",
+      "spotify_url": "https://open.spotify.com/track/2SSgh1eaw4n2p4erkxCJOu",
+      "duration_ms": 178573,
+      "played_at": "2026-12-04T11:03:37-06:00"
     },
     {
-      "track": "Dying Breed",
-      "artist": "The Killers",
-      "album": "Imploding The Mirage",
-      "spotify_url": "https://open.spotify.com/track/0SieiDcGvj8cZ0K4hcT3Zd",
-      "duration_ms": 246000,
-      "played_at": "2026-12-04T10:42:19-06:00"
+      "track": "Iris",
+      "artist": "The Goo Goo Dolls",
+      "album": "Dizzy up the Girl",
+      "spotify_url": "https://open.spotify.com/track/6Qyc6fS4DsZjB2mRW9DsQs",
+      "duration_ms": 289533,
+      "played_at": "2026-12-04T11:00:38-06:00"
     }
   ]
 }
