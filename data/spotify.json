@@ -1,55 +1,55 @@
 {
   "is_sample": false,
-  "status": "RECENT",
-  "track": "Million Miles Away - Edit",
-  "artist": "Vantage, Milk Talk",
-  "album": "Million Miles Away (Edit)",
+  "status": "PLAYING",
+  "track": "The Taste of Ink",
+  "artist": "The Used",
+  "album": "The Used",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/3bVVmBBPPQ47Go4NkGC3XW",
-  "progress_ms": null,
-  "duration_ms": 211995,
-  "played_at": "2026-12-04T09:18:41-06:00",
-  "updated_at": "2026-12-04T09:30:02-06:00",
+  "spotify_url": "https://open.spotify.com/track/5jZ1Z2GFTf2gwmFc3qiUxs",
+  "progress_ms": 62341,
+  "duration_ms": 208693,
+  "played_at": null,
+  "updated_at": "2026-12-04T10:00:02-06:00",
   "recent": [
     {
-      "track": "Million Miles Away - Edit",
-      "artist": "Vantage, Milk Talk",
-      "album": "Million Miles Away (Edit)",
-      "spotify_url": "https://open.spotify.com/track/3bVVmBBPPQ47Go4NkGC3XW",
-      "duration_ms": 211995,
-      "played_at": "2026-12-04T09:18:41-06:00"
+      "track": "Kick Myself",
+      "artist": "Morgan Wallen",
+      "album": "I’m The Problem",
+      "spotify_url": "https://open.spotify.com/track/50kjUO9iWqTamrb3va05hu",
+      "duration_ms": 159297,
+      "played_at": "2026-12-04T09:58:59-06:00"
     },
     {
-      "track": "Do You Remember Love",
-      "artist": "Emi Aramaki",
-      "album": "Do You Remember Love / Yokohama Rainy Blue",
-      "spotify_url": "https://open.spotify.com/track/0BX4OqSpiBG8b5oJQD2QWH",
-      "duration_ms": 327656,
-      "played_at": "2026-12-04T09:15:09-06:00"
+      "track": "Castles In The Sky",
+      "artist": "Ian van Dahl, Marsha",
+      "album": "Vocal Trance Hits - The Anthems",
+      "spotify_url": "https://open.spotify.com/track/3uMZMYC0GurzpeTf9QvPe0",
+      "duration_ms": 227133,
+      "played_at": "2026-12-04T09:56:19-06:00"
     },
     {
-      "track": "はじまるふたり",
-      "artist": "Marina Saito",
-      "album": "はじまるふたり",
-      "spotify_url": "https://open.spotify.com/track/3hQmt1hTV86s6orq4cOutA",
-      "duration_ms": 295680,
-      "played_at": "2026-12-04T09:09:41-06:00"
+      "track": "The Emptiness Machine",
+      "artist": "Linkin Park",
+      "album": "From Zero (Deluxe Edition)",
+      "spotify_url": "https://open.spotify.com/track/3AA50LilsWIK5HstsdUa0I",
+      "duration_ms": 190427,
+      "played_at": "2026-12-04T09:52:31-06:00"
     },
     {
-      "track": "New Love（新しい恋） - Pop in the City Version",
-      "artist": "Japanese City Pop",
-      "album": "Shibuya Special（渋谷スペシャル）",
-      "spotify_url": "https://open.spotify.com/track/0GOrmofHNWcW7KJQqlpTUl",
-      "duration_ms": 73539,
-      "played_at": "2026-12-04T09:04:44-06:00"
+      "track": "From Zero (Intro)",
+      "artist": "Linkin Park",
+      "album": "From Zero (Deluxe Edition)",
+      "spotify_url": "https://open.spotify.com/track/23m5rUpKrW85DNikaGm7j8",
+      "duration_ms": 22174,
+      "played_at": "2026-12-04T09:49:21-06:00"
     },
     {
-      "track": "Destination Love（恋の行き先） - Japanese City Pop Version",
-      "artist": "Japanese City Pop",
-      "album": "Shibuya Special（渋谷スペシャル）",
-      "spotify_url": "https://open.spotify.com/track/30ukhOvKOO4nAmrDsWJoEr",
-      "duration_ms": 89612,
-      "played_at": "2026-12-04T09:03:31-06:00"
+      "track": "I-RO-HA-NI-HO-HE-TO (feat. UtaRen)",
+      "artist": "RE:FINE, UtaRen",
+      "album": "Tokyo Neo Club Jazz Connection vol.2",
+      "spotify_url": "https://open.spotify.com/track/5owI3znddEdrzRIHXET70b",
+      "duration_ms": 216216,
+      "played_at": "2026-12-04T09:48:51-06:00"
     }
   ]
 }
