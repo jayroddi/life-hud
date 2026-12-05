@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "RECENT",
-  "track": "Calling You",
-  "artist": "Blue October",
-  "album": "History For Sale",
+  "track": "The Heart of Me",
+  "artist": "Miike Snow",
+  "album": "iii",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/5BqW7B2eS98AlUAwW7EFLp",
+  "spotify_url": "https://open.spotify.com/track/4MBTPJod6j1k2mPbPaPFfH",
   "progress_ms": null,
-  "duration_ms": 239506,
-  "played_at": "2026-12-04T13:59:05-06:00",
-  "updated_at": "2026-12-04T17:15:02-06:00",
+  "duration_ms": 239880,
+  "played_at": "2026-12-05T11:38:38-06:00",
+  "updated_at": "2026-12-05T11:45:02-06:00",
   "recent": [
     {
-      "track": "Calling You",
-      "artist": "Blue October",
-      "album": "History For Sale",
-      "spotify_url": "https://open.spotify.com/track/5BqW7B2eS98AlUAwW7EFLp",
-      "duration_ms": 239506,
-      "played_at": "2026-12-04T13:59:05-06:00"
+      "track": "The Heart of Me",
+      "artist": "Miike Snow",
+      "album": "iii",
+      "spotify_url": "https://open.spotify.com/track/4MBTPJod6j1k2mPbPaPFfH",
+      "duration_ms": 239880,
+      "played_at": "2026-12-05T11:38:38-06:00"
     },
     {
-      "track": "Congratulations",
-      "artist": "Blue October, Imogen Heap",
-      "album": "Foiled",
-      "spotify_url": "https://open.spotify.com/track/5JBqISOEhyNyISj5E4THUO",
-      "duration_ms": 241786,
-      "played_at": "2026-12-04T13:58:35-06:00"
+      "track": "The Heart of Me",
+      "artist": "Miike Snow",
+      "album": "iii",
+      "spotify_url": "https://open.spotify.com/track/4MBTPJod6j1k2mPbPaPFfH",
+      "duration_ms": 239880,
+      "played_at": "2026-12-05T11:38:23-06:00"
     },
     {
-      "track": "Keep Your Head Up",
-      "artist": "Diplo",
-      "album": "Keep Your Head Up",
-      "spotify_url": "https://open.spotify.com/track/32dAySvc8XNya3KkZKg3TG",
-      "duration_ms": 152343,
-      "played_at": "2026-12-04T11:38:57-06:00"
+      "track": "ANABOLIC SPUDSMAN",
+      "artist": "Bilmuri, Spencer Stewart",
+      "album": "GOBLIN HOURS",
+      "spotify_url": "https://open.spotify.com/track/2ZNnF1YqMZiZjJYUKa2Be9",
+      "duration_ms": 200181,
+      "played_at": "2026-12-05T11:35:29-06:00"
     },
     {
-      "track": "Drive - 2017 Remaster",
-      "artist": "The Cars",
-      "album": "Heartbeat City (Expanded Edition)",
-      "spotify_url": "https://open.spotify.com/track/2lFFiNm0XtgJ6wkdncTB4k",
-      "duration_ms": 234332,
-      "played_at": "2026-12-04T11:38:43-06:00"
+      "track": "Make You Mine",
+      "artist": "PUBLIC, Danielle Bradbery",
+      "album": "Make You Mine",
+      "spotify_url": "https://open.spotify.com/track/6E6DXpiRT7ZgQzdYlBjWd4",
+      "duration_ms": 224500,
+      "played_at": "2026-12-05T11:32:08-06:00"
     },
     {
-      "track": "Drive - 2017 Remaster",
-      "artist": "The Cars",
-      "album": "Heartbeat City (Expanded Edition)",
-      "spotify_url": "https://open.spotify.com/track/2lFFiNm0XtgJ6wkdncTB4k",
-      "duration_ms": 234332,
-      "played_at": "2026-12-04T11:28:14-06:00"
+      "track": "The Emptiness Machine",
+      "artist": "Linkin Park",
+      "album": "From Zero",
+      "spotify_url": "https://open.spotify.com/track/1EDPVGbyPKJPeGqATwXZvN",
+      "duration_ms": 190427,
+      "played_at": "2026-12-05T11:28:23-06:00"
     }
   ]
 }
