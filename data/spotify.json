@@ -1,23 +1,39 @@
 {
   "is_sample": false,
-  "status": "RECENT",
-  "track": "The Heart of Me",
-  "artist": "Miike Snow",
-  "album": "iii",
+  "status": "PLAYING",
+  "track": "Don't Let Me Go",
+  "artist": "Amidy",
+  "album": "Don't Let Me Go",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/4MBTPJod6j1k2mPbPaPFfH",
-  "progress_ms": null,
-  "duration_ms": 239880,
-  "played_at": "2026-12-05T11:38:38-06:00",
-  "updated_at": "2026-12-05T11:45:02-06:00",
+  "spotify_url": "https://open.spotify.com/track/3yu9uLWQbwpQuoc52VRgv9",
+  "progress_ms": 1080,
+  "duration_ms": 307000,
+  "played_at": null,
+  "updated_at": "2026-12-05T12:45:09-06:00",
   "recent": [
     {
-      "track": "The Heart of Me",
-      "artist": "Miike Snow",
-      "album": "iii",
-      "spotify_url": "https://open.spotify.com/track/4MBTPJod6j1k2mPbPaPFfH",
-      "duration_ms": 239880,
-      "played_at": "2026-12-05T11:38:38-06:00"
+      "track": "Ain't It Fun",
+      "artist": "Paramore",
+      "album": "Paramore",
+      "spotify_url": "https://open.spotify.com/track/1j8z4TTjJ1YOdoFEDwJTQa",
+      "duration_ms": 296520,
+      "played_at": "2026-12-05T12:41:04-06:00"
+    },
+    {
+      "track": "How You Remind Me",
+      "artist": "Nickelback",
+      "album": "Silver Side Up",
+      "spotify_url": "https://open.spotify.com/track/0gmbgwZ8iqyMPmXefof8Yf",
+      "duration_ms": 223840,
+      "played_at": "2026-12-05T12:36:06-06:00"
+    },
+    {
+      "track": "Someone Close",
+      "artist": "Judah Earl",
+      "album": "Someone Close",
+      "spotify_url": "https://open.spotify.com/track/50H78EhrsZgo6wnJ2TTfmQ",
+      "duration_ms": 321279,
+      "played_at": "2026-12-05T12:32:22-06:00"
     },
     {
       "track": "The Heart of Me",
@@ -25,31 +41,15 @@
       "album": "iii",
       "spotify_url": "https://open.spotify.com/track/4MBTPJod6j1k2mPbPaPFfH",
       "duration_ms": 239880,
-      "played_at": "2026-12-05T11:38:23-06:00"
+      "played_at": "2026-12-05T12:26:52-06:00"
     },
     {
-      "track": "ANABOLIC SPUDSMAN",
-      "artist": "Bilmuri, Spencer Stewart",
-      "album": "GOBLIN HOURS",
-      "spotify_url": "https://open.spotify.com/track/2ZNnF1YqMZiZjJYUKa2Be9",
-      "duration_ms": 200181,
-      "played_at": "2026-12-05T11:35:29-06:00"
-    },
-    {
-      "track": "Make You Mine",
-      "artist": "PUBLIC, Danielle Bradbery",
-      "album": "Make You Mine",
-      "spotify_url": "https://open.spotify.com/track/6E6DXpiRT7ZgQzdYlBjWd4",
-      "duration_ms": 224500,
-      "played_at": "2026-12-05T11:32:08-06:00"
-    },
-    {
-      "track": "The Emptiness Machine",
-      "artist": "Linkin Park",
-      "album": "From Zero",
-      "spotify_url": "https://open.spotify.com/track/1EDPVGbyPKJPeGqATwXZvN",
-      "duration_ms": 190427,
-      "played_at": "2026-12-05T11:28:23-06:00"
+      "track": "Getaway Car",
+      "artist": "My Favorite Highway",
+      "album": "How To Call A Bluff",
+      "spotify_url": "https://open.spotify.com/track/7bnDCe4AN4l9jgxTUwzJ8u",
+      "duration_ms": 257184,
+      "played_at": "2026-12-05T11:57:58-06:00"
     }
   ]
 }
