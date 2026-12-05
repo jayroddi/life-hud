@@ -237,7 +237,7 @@ i.c3 { left: 2px; bottom: 2px; border-bottom-width: 1.5px; border-left-width: 1.
 #lb .lbi { flex: 1 1 auto; min-height: 0; padding: 0; }
 #lb .lbi img { position: absolute; inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); max-width: none; max-height: none; object-fit: contain; }
 .lbi img.in { animation: lbin .22s ease-out; } @keyframes lbin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.lbc { flex: 0 0 auto; padding: 2px 12px 9px; font-size: 11px; color: var(--ink); text-align: center; } .lbc .cdt { color: var(--goldtxt); font-weight: 800; letter-spacing: .1em; } .lbc .cs { color: var(--ink2); }
+.lbc { flex: 0 0 auto; padding: 2px 12px 9px; font-size: 11px; color: var(--ink2); text-align: center; } .lbc .cdt { color: var(--ink2); font-weight: 500; } .lbc .cs { color: var(--ink2); }
 .lbk { flex: 0 0 auto; padding: 5px 10px 7px; border-top: 1px solid var(--line); font-size: 8px; letter-spacing: .14em; color: var(--ink2); text-align: center; }
 .snap-btn .cnt { position: absolute; right: 6px; bottom: 5px; padding: 1px 5px; background: var(--bg); border: 1px solid var(--teal); color: var(--teal); font-size: 8.5px; font-weight: 800; letter-spacing: .1em; font-style: italic; }
 

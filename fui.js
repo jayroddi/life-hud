@@ -1409,7 +1409,7 @@
         const src = snapThumb(s);
         if (eagerLeft > 0) { img.src = src; img.loading = 'eager'; eagerLeft--; }
         else { img.dataset.src = src; img.loading = 'lazy'; }
-        const cap = document.createElement('span'); cap.className = 'stamp'; cap.textContent = line;
+        const cap = document.createElement('span'); cap.className = 'stamp'; cap.textContent = s.date;
         btn.append(img, cap);
         btn.addEventListener('click', () => openLb(i));
         return btn;
