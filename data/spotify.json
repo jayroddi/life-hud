@@ -1,16 +1,48 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "Don't Let Me Go",
-  "artist": "Amidy",
-  "album": "Don't Let Me Go",
+  "track": "Work",
+  "artist": "Gang Starr",
+  "album": "Full Clip: A Decade Of Gang Starr",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/3yu9uLWQbwpQuoc52VRgv9",
-  "progress_ms": 1080,
-  "duration_ms": 307000,
+  "spotify_url": "https://open.spotify.com/track/0FzxHygj55RdtuNhmSyGe5",
+  "progress_ms": 175231,
+  "duration_ms": 176266,
   "played_at": null,
-  "updated_at": "2026-12-05T12:45:09-06:00",
+  "updated_at": "2026-12-05T13:00:01-06:00",
   "recent": [
+    {
+      "track": "Love in the Middle of a Firefight (feat. Brendon Urie)",
+      "artist": "Dillon Francis, Brendon Urie",
+      "album": "Money Sucks, Friends Rule",
+      "spotify_url": "https://open.spotify.com/track/21AHQlJa5Q0s1Jx2PeulUD",
+      "duration_ms": 199188,
+      "played_at": "2026-12-05T12:57:06-06:00"
+    },
+    {
+      "track": "III. Telegraph Ave. (\"Oakland\" by Lloyd)",
+      "artist": "Childish Gambino",
+      "album": "Because the Internet",
+      "spotify_url": "https://open.spotify.com/track/0fgosF2PWrYbyy9e7BclKz",
+      "duration_ms": 210673,
+      "played_at": "2026-12-05T12:53:46-06:00"
+    },
+    {
+      "track": "Don't Let Me Go",
+      "artist": "Amidy",
+      "album": "Don't Let Me Go",
+      "spotify_url": "https://open.spotify.com/track/3yu9uLWQbwpQuoc52VRgv9",
+      "duration_ms": 307000,
+      "played_at": "2026-12-05T12:50:14-06:00"
+    },
+    {
+      "track": "Cold Hard Bitch",
+      "artist": "Jet",
+      "album": "Get Born (Deluxe Edition)",
+      "spotify_url": "https://open.spotify.com/track/0wESZs7gN7TvfDbVP0w3Aw",
+      "duration_ms": 243200,
+      "played_at": "2026-12-05T12:45:07-06:00"
+    },
     {
       "track": "Ain't It Fun",
       "artist": "Paramore",
@@ -18,38 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/1j8z4TTjJ1YOdoFEDwJTQa",
       "duration_ms": 296520,
       "played_at": "2026-12-05T12:41:04-06:00"
-    },
-    {
-      "track": "How You Remind Me",
-      "artist": "Nickelback",
-      "album": "Silver Side Up",
-      "spotify_url": "https://open.spotify.com/track/0gmbgwZ8iqyMPmXefof8Yf",
-      "duration_ms": 223840,
-      "played_at": "2026-12-05T12:36:06-06:00"
-    },
-    {
-      "track": "Someone Close",
-      "artist": "Judah Earl",
-      "album": "Someone Close",
-      "spotify_url": "https://open.spotify.com/track/50H78EhrsZgo6wnJ2TTfmQ",
-      "duration_ms": 321279,
-      "played_at": "2026-12-05T12:32:22-06:00"
-    },
-    {
-      "track": "The Heart of Me",
-      "artist": "Miike Snow",
-      "album": "iii",
-      "spotify_url": "https://open.spotify.com/track/4MBTPJod6j1k2mPbPaPFfH",
-      "duration_ms": 239880,
-      "played_at": "2026-12-05T12:26:52-06:00"
-    },
-    {
-      "track": "Getaway Car",
-      "artist": "My Favorite Highway",
-      "album": "How To Call A Bluff",
-      "spotify_url": "https://open.spotify.com/track/7bnDCe4AN4l9jgxTUwzJ8u",
-      "duration_ms": 257184,
-      "played_at": "2026-12-05T11:57:58-06:00"
     }
   ]
 }
