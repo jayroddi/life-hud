@@ -57,20 +57,20 @@
     <path d="M70 30 C 95 55, 95 95, 70 125" fill="none" stroke="#ffb81c" stroke-width=".7" stroke-dasharray="2.2 2.2" opacity=".4"/>
     <path d="M72 30 C 97 55, 97 95, 72 125" fill="none" stroke="#ffb81c" stroke-width=".4" opacity=".3"/></svg>`;
   const packBrand = latest.teamShort || latest.team || C.set || '';
-  const packYear = P.length === 1
-    ? `${esc(latest.year || '')} <small>season</small>`
-    : esc('seasons');
+  const packYear = (P.length === 1 && latest.year)
+    ? `${esc(latest.year)} <small>season</small>`
+    : '';
   const packName = [PLAYER.first, PLAYER.last].filter(Boolean).map(esc).join('<br>');
   const crest = latest.logo ? `<img class="pack-crest" src="${esc(latest.logo)}" alt="">` : '';
   const eagle = latest.eagle ? `<img class="eagle" src="${esc(latest.eagle)}" alt="">` : '';
   const ribbonN = P.length + ' CARD' + (P.length === 1 ? '' : 'S');
   const lookfor = P.length === 1
     ? `<span>${esc(latest.label || ((latest.year || '') + ' season'))}</span><span>${esc(latest.teamLockup || latest.team || '')}</span>`
-    : `<span>${P.length} season cards</span><span>${esc(C.set || '')}</span>`;
+    : `<span>${P.map(p => esc(p.label || p.year || '')).filter(Boolean).join(' · ')}</span>`;
   const face = `<div class="face">${stripes}
     <div class="crimp t"></div>
     <div class="band"><span class="mark">${esc(packBrand)}</span>${eagle}</div>
-    <div class="hero"><span class="year">${packYear}</span><h1 class="team">${packName}</h1><div class="setname">${esc(C.set || '')}</div><div class="city">${esc(latest.city || C.city || '')}</div></div>
+    <div class="hero">${packYear ? `<span class="year">${packYear}</span>` : ''}<h1 class="team">${packName}</h1><div class="setname">${esc(C.set || '')}</div><div class="city">${esc(latest.city || C.city || '')}</div></div>
     <div class="ribbon">${ribbonN}<small>per pack</small></div>
     <div class="lookfor">${lookfor}</div>
     ${crest}
@@ -123,7 +123,7 @@
         <div class="nameplate">
           <span class="jnum" data-digits="${String(p.num || '').length}" aria-label="jersey ${esc(p.num)}">${esc(p.num)}</span>
           <div class="id"><span class="fn">${esc(firstLine(p))}</span><span class="ln">${esc(lastName(p))}</span><span class="pos">${esc(p.pos)}</span></div>
-          <span class="tm"><span class="school">${esc(teamOnCard(p))}</span>${p.serial ? `<span class="serial">${esc(p.serial)}</span>` : (p.rarity ? `<span class="rarity">${esc(p.rarity)}</span>` : '')}</span></div>
+          <span class="tm"><span class="school">${esc(teamOnCard(p))}</span>${p.serial ? `<span class="serial">${esc(p.serial)}</span>` : ''}</span></div>
       </div>
       <div class="side back">
         <div class="back-top"><h4>${esc(fullName(p))}</h4><span class="cardno">card ${String(i + 1).padStart(2, '0')}</span></div>

@@ -1,9 +1,11 @@
 /* One pack. Each object in player.seasons becomes one card in that pack.
-   Add a new season by inserting another object in the array (newest first). */
+   For now these are uniform-style cards with the same player content.
+   Only photo, colors, hue and rarity change per card. Do not invent years or teams.
+   A later real season can be inserted here (newest first) with its own year and team. */
 window.PACK = {
   set: "baseball",
   city: "Frisco, TX",
-  storageKey: "cardpack-demo:opened:v1",
+  storageKey: "cardpack-demo:opened:v2",
   player: {
     slug: "gabriel",
     first: "Gabriel",
@@ -59,32 +61,64 @@ window.PACK = {
         hue: 42,
         kind: "hit",
         stats: [["2025", 24, 71, 26, 6, 2, 18, 9], ["2026", 28, 84, 33, 9, 4, 25, 12]]
-      }
-      /* Later season example — paste as another object in this array (newest first).
-         One pack holds every season card. Fill in the real year and team when known.
-         Known for later: green pinstripe Eagles look (#11, and #12 once), and a red travel-ball uniform.
-      ,{
-        id: "eagles-11",
-        year: "20XX",
-        label: "20XX season",
-        team: "Team Name",
-        teamShort: "Eagles",
-        teamLockup: "Team Name",
-        city: "",
-        logo: "",
-        eagle: "",
+      },
+      {
+        id: "pinstripe",
+        label: "pinstripe",
+        team: "Legacy Christian Academy",
+        teamShort: "LCA",
+        teamLockup: "Legacy Christian Academy (LCA)",
+        city: "Frisco, TX",
+        logo: "img/lca-crest.png",
+        eagle: "img/lca-eagle.png",
         colors: { primary: "#154734", accent: "#ffb81c" },
-        num: "11",
+        num: "3",
         pos: "1B/OF",
         posLong: "first base / outfield",
-        photo: "",
-        rarity: "chrome",
-        serial: "",
-        hue: 140,
+        photo: "img/g-hero-pinstripe.webp",
+        rarity: "pine",
+        hue: 145,
         kind: "hit",
-        stats: []
+        stats: [["2025", 24, 71, 26, 6, 2, 18, 9], ["2026", 28, 84, 33, 9, 4, 25, 12]]
+      },
+      {
+        id: "travel-ball",
+        label: "travel ball",
+        team: "Legacy Christian Academy",
+        teamShort: "LCA",
+        teamLockup: "Legacy Christian Academy (LCA)",
+        city: "Frisco, TX",
+        logo: "img/lca-crest.png",
+        eagle: "img/lca-eagle.png",
+        colors: { primary: "#b42318", accent: "#ffd0c8" },
+        num: "3",
+        pos: "1B/OF",
+        posLong: "first base / outfield",
+        photo: "img/g-hero-travel.webp",
+        rarity: "ruby",
+        hue: 8,
+        kind: "hit",
+        stats: [["2025", 24, 71, 26, 6, 2, 18, 9], ["2026", 28, 84, 33, 9, 4, 25, 12]]
+      },
+      {
+        id: "black-jersey",
+        label: "black jersey",
+        team: "Legacy Christian Academy",
+        teamShort: "LCA",
+        teamLockup: "Legacy Christian Academy (LCA)",
+        city: "Frisco, TX",
+        logo: "img/lca-crest.png",
+        eagle: "img/lca-eagle.png",
+        colors: { primary: "#1a1a1d", accent: "#c8c8cc" },
+        num: "3",
+        pos: "1B/OF",
+        posLong: "first base / outfield",
+        photo: "img/g-hero-black.webp",
+        rarity: "chrome",
+        hue: 240,
+        kind: "hit",
+        stats: [["2025", 24, 71, 26, 6, 2, 18, 9], ["2026", 28, 84, 33, 9, 4, 25, 12]]
       }
-      */
     ]
   }
 };

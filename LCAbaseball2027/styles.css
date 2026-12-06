@@ -142,6 +142,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .card[data-r=chrome]{--frame:linear-gradient(160deg,#eef1f5,#9aa2af 45%,#f7f9fb 55%,#aeb5c1);--fg:var(--ink);--acc:var(--red)}
 .card[data-r=refractor]{--frame:linear-gradient(160deg,#e8f6ff,#9bd4ff 25%,#e7c8ff 50%,#ffe2a6 75%,#b9f3d9);--fg:var(--ink);--acc:#1a5fd0}
 .card[data-r=gold]{--frame:linear-gradient(160deg,#fff3c4,#d8a641 30%,#fff1c2 50%,#b9862a 70%,#f6d37a);--fg:#2a1e05;--acc:#7a5410}
+.card[data-r=pine]{--frame:linear-gradient(160deg,#e8f3df,#3d6b4a 30%,#f2f8ec 50%,#2a4f35 70%,#c5ddb4);--fg:#122116;--acc:#1a4a32}
+.card[data-r=ruby]{--frame:linear-gradient(160deg,#ffd6d0,#b42318 30%,#ffe4df 50%,#8b1510 70%,#f5b7b0);--fg:#2a0a08;--acc:#8b1510}
 .photo{position:relative;height:72%;border-radius:calc(var(--cw)*.03);overflow:hidden;
   background:radial-gradient(90% 70% at 50% 30%,hsl(var(--h) 55% 46%),hsl(var(--h) 60% 16%) 75%);}
 .photo .num{position:absolute;right:-.05em;top:-.12em;font-weight:900;font-style:italic;font-size:calc(var(--cw)*.62);line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.22)}
@@ -161,10 +163,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .nameplate .tm .serial,.nameplate .tm .rarity{flex:none;white-space:nowrap;letter-spacing:.08em;text-transform:uppercase}
 .serial{font-style:italic;font-weight:900;color:var(--acc);opacity:1}
 .card .sheen{mix-blend-mode:soft-light}
-.card[data-r=gold] .sheen,.card[data-r=refractor] .sheen{mix-blend-mode:screen}
+.card[data-r=gold] .sheen,.card[data-r=refractor] .sheen,.card[data-r=pine] .sheen,.card[data-r=ruby] .sheen{mix-blend-mode:screen}
 .card .holo{opacity:0}
-.card[data-r=refractor] .holo,.card[data-r=gold] .holo{opacity:.35}
+.card[data-r=refractor] .holo,.card[data-r=gold] .holo,.card[data-r=pine] .holo,.card[data-r=ruby] .holo{opacity:.35}
 .card[data-r=gold] .side{box-shadow:0 0 0 1px #fff3c4,0 0 26px rgba(227,187,92,.45),0 14px 30px rgba(0,0,0,.5)}
+.card[data-r=pine] .side{box-shadow:0 0 0 1px #e8f3df,0 0 26px rgba(45,90,61,.45),0 14px 30px rgba(0,0,0,.5)}
+.card[data-r=ruby] .side{box-shadow:0 0 0 1px #ffd6d0,0 0 26px rgba(180,35,24,.4),0 14px 30px rgba(0,0,0,.5)}
 /* back of card */
 .back{background:linear-gradient(160deg,#ece7da,#d4cdbb);color:var(--ink);display:flex;flex-direction:column;gap:calc(var(--cw)*.03)}
 .back-top{display:flex;justify-content:space-between;align-items:flex-start;gap:calc(var(--cw)*.03)}
