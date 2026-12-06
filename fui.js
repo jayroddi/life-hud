@@ -568,158 +568,245 @@
     });
   }
 
-  /* 11 han // tokyo drift: youtube-nocookie, 0:30–1:55, tap to play with sound, never fullscreen.
-     core metrics data and buildBars/updateBars stay so the bars can come back later. */
-  const HAN_ID = 'Wyz2NhxdObM';
-  const HAN_START = 30;
-  const HAN_END = 115;
-  const hanRoot = $('han');
-  const hanBtn = $('han-play');
-  const hanCard = $('w11');
-  let hanPlayer = null, hanReady = false, hanWant = false, hanWatchId = 0, hanApi = null;
+  /* 11 globe // home base: teal wireframe, gold home-base dot. location lives in
+     data/location.json ({ name, lat, lon, tz, zone }) so it can change when traveling.
+     land outlines: data/globe-land.json (simplified natural-earth 110m, a few kb). */
+  const GLOBE_HOME = { name: 'dallas', lat: 32.7767, lon: -96.7970, tz: 'America/Chicago', zone: 'ct' };
+  let globeLoc = { name: GLOBE_HOME.name, lat: GLOBE_HOME.lat, lon: GLOBE_HOME.lon, tz: GLOBE_HOME.tz, zone: GLOBE_HOME.zone };
+  let globeLand = [];
+  const globeC = $('globe'), globeLab = $('globe-lab');
+  const globeCtx = globeC && globeC.getContext ? globeC.getContext('2d') : null;
+  let globeVisible = true, globeReduced = false, globeYaw = 0, globeLast = 0, globeReady = false;
 
-  /* only writes when a value actually differs: the MutationObserver below watches these same attributes,
-     so an unconditional setAttribute re-fires it forever and locks the main thread (safari + chrome) */
-  function hanLockFrame() {
-    const iframe = hanCard.querySelector('iframe');
-    if (!iframe) return;
-    ['allowfullscreen', 'mozallowfullscreen', 'webkitallowfullscreen'].forEach(a => { if (iframe.hasAttribute(a)) iframe.removeAttribute(a); });
-    const allow = (iframe.getAttribute('allow') || '').split(';').map(s => s.trim()).filter(Boolean)
-      .filter(s => !/fullscreen/i.test(s));
-    if (!allow.some(s => /^autoplay$/i.test(s))) allow.push('autoplay');
-    const next = allow.join('; ');
-    if (iframe.getAttribute('allow') !== next) iframe.setAttribute('allow', next);
-    if (iframe.getAttribute('playsinline') !== '1') iframe.setAttribute('playsinline', '1');
-    if (iframe.getAttribute('webkit-playsinline') !== '1') iframe.setAttribute('webkit-playsinline', '1');
+  function setGlobeLoc(raw) {
+    if (!raw || typeof raw !== 'object') return;
+    const name = lc(String(raw.name || raw.city || '')).replace(/\./g, '').trim();
+    const lat = Number(raw.lat), lon = Number(raw.lon);
+    const tz = String(raw.tz || raw.timezone || '').trim();
+    const zone = lc(String(raw.zone || '')).replace(/\./g, '').trim();
+    if (name) globeLoc.name = name;
+    if (lat >= -90 && lat <= 90) globeLoc.lat = lat;
+    if (lon >= -180 && lon <= 180) globeLoc.lon = lon;
+    if (tz) globeLoc.tz = tz;
+    if (zone) globeLoc.zone = zone;
   }
 
-  function hanShowPlay(on) {
-    hanBtn.classList.toggle('off', !on);
-    hanBtn.setAttribute('aria-hidden', on ? 'false' : 'true');
-  }
-
-  function hanStopAndReset() {
-    if (!hanPlayer) return;
-    try {
-      hanPlayer.pauseVideo();
-      hanPlayer.seekTo(HAN_START, true);
-    } catch (e) {}
-    hanShowPlay(true);
-  }
-
-  function hanTick() {
-    if (!hanPlayer || typeof hanPlayer.getCurrentTime !== 'function') return;
-    let t = 0;
-    try { t = hanPlayer.getCurrentTime() || 0; } catch (e) { return; }
-    if (t && t < HAN_START - 0.35) {
-      try { hanPlayer.seekTo(HAN_START, true); } catch (e) {}
+  function decodeGlobeLand(data) {
+    const rings = (data && data.rings) || (Array.isArray(data) ? data : []);
+    const q = Number(data && data.q) || 10;
+    const out = [];
+    for (let i = 0; i < rings.length; i++) {
+      const flat = rings[i];
+      if (!flat || flat.length < 6) continue;
+      const pts = [];
+      for (let j = 0; j + 1 < flat.length; j += 2) pts.push({ lon: flat[j] / q, lat: flat[j + 1] / q });
+      if (pts.length >= 3) out.push(pts);
     }
-    if (t >= HAN_END - 0.05) hanStopAndReset();
+    return out;
   }
 
-  function hanState(e) {
-    const YT = hanApi || window.YT;
-    const ENDED = (YT && YT.PlayerState && YT.PlayerState.ENDED) || 0;
-    const PLAYING = (YT && YT.PlayerState && YT.PlayerState.PLAYING) || 1;
-    if (e.data === PLAYING) {
-      hanShowPlay(false);
-      if (!hanWatchId) hanWatchId = setInterval(hanTick, 200);
-      hanTick();
-    } else {
-      if (hanWatchId) { clearInterval(hanWatchId); hanWatchId = 0; }
-      if (e.data === ENDED) hanStopAndReset();
+  function globeClockText(d) {
+    try {
+      const tp = new Intl.DateTimeFormat('en-US', { timeZone: globeLoc.tz, hour: 'numeric', minute: '2-digit', hour12: true }).formatToParts(d || new Date());
+      const g = k => (tp.find(x => x.type === k) || {}).value || '';
+      const mer = /^p/i.test(g('dayPeriod')) ? 'pm' : 'am';
+      const hour = String(Number(g('hour')) || 0);
+      const minute = (g('minute') || '00').padStart(2, '0');
+      return lc(globeLoc.name) + ' // ' + hour + ':' + minute + ' ' + mer + ' ' + (globeLoc.zone || 'ct');
+    } catch (e) {
+      return lc(globeLoc.name || 'home');
     }
   }
 
-  function hanPlayNow() {
-    if (!hanPlayer || !hanReady) return;
-    try {
-      hanPlayer.unMute();
-      hanPlayer.setVolume(100);
-      const t = hanPlayer.getCurrentTime ? (hanPlayer.getCurrentTime() || 0) : 0;
-      if (t < HAN_START - 0.2 || t >= HAN_END - 0.2) hanPlayer.seekTo(HAN_START, true);
-      hanPlayer.playVideo();
-    } catch (e) {}
+  function writeGlobeLab() {
+    const el = document.getElementById('globe-lab');
+    if (el) {
+      const t = globeClockText(new Date());
+      if (el.textContent !== t) el.textContent = t;
+    }
+    const tag = document.getElementById('t11');
+    if (tag && tag.textContent !== globeLoc.name) tag.textContent = globeLoc.name;
   }
 
-  function hanOnReady() {
-    hanReady = true;
-    hanLockFrame();
-    try { hanPlayer.seekTo(HAN_START, true); hanPlayer.pauseVideo(); hanPlayer.unMute(); } catch (e) {}
-    if (hanWant) hanPlayNow();
+  function globeProject(lat, lon, cLon, cLat, R, cx, cy) {
+    const φ = lat * Math.PI / 180, λ = lon * Math.PI / 180;
+    const λ0 = cLon * Math.PI / 180, φ0 = cLat * Math.PI / 180;
+    const dλ = λ - λ0;
+    const cosφ = Math.cos(φ), sinφ = Math.sin(φ), cosφ0 = Math.cos(φ0), sinφ0 = Math.sin(φ0), cosd = Math.cos(dλ);
+    const x = cosφ * Math.sin(dλ);
+    const y = cosφ0 * sinφ - sinφ0 * cosφ * cosd;
+    const z = sinφ0 * sinφ + cosφ0 * cosφ * cosd;
+    return { x: cx + R * x, y: cy - R * y, z: z };
   }
 
-  function hanLoadApi() {
-    if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
-    return new Promise(resolve => {
-      const prev = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = function () {
-        if (typeof prev === 'function') try { prev(); } catch (e) {}
-        resolve(window.YT);
-      };
-      if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
-        const s = document.createElement('script');
-        s.src = 'https://www.youtube.com/iframe_api';
-        s.async = true;
-        document.head.appendChild(s);
-      }
-      if (window.YT && window.YT.Player) resolve(window.YT);
-    });
+  function globeLerp(a, b, t) {
+    return { lat: a.lat + (b.lat - a.lat) * t, lon: a.lon + (b.lon - a.lon) * t };
   }
 
-  function initHan() {
-    if (!document.getElementById('han-frame')) return;
-    hanBtn.addEventListener('click', ev => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      hanWant = true;
-      hanPlayNow();
-    });
-    const abortFs = () => {
-      const el = document.fullscreenElement || document.webkitFullscreenElement;
-      if (!el) return;
-      const inside = el === hanCard || (el.closest && el.closest('#w11')) || (hanCard.contains && hanCard.contains(el));
-      if (!inside) return;
-      try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {}
-    };
-    document.addEventListener('fullscreenchange', abortFs);
-    document.addEventListener('webkitfullscreenchange', abortFs);
-    const mo = new MutationObserver(hanLockFrame);
-    mo.observe(hanRoot, { childList: true, subtree: true, attributes: true, attributeFilter: ['allow', 'allowfullscreen'] });
-    hanLoadApi().then(YT => {
-      hanApi = YT;
-      hanPlayer = new YT.Player('han-frame', {
-        width: '100%',
-        height: '100%',
-        videoId: HAN_ID,
-        host: 'https://www.youtube-nocookie.com',
-        playerVars: {
-          autoplay: 0,
-          mute: 0,
-          start: HAN_START,
-          end: HAN_END,
-          fs: 0,
-          playsinline: 1,
-          rel: 0,
-          modestbranding: 1,
-          controls: 1,
-          iv_load_policy: 3,
-          disablekb: 1,
-          cc_load_policy: 0,
-          origin: location.origin,
-          widget_referrer: location.href
-        },
-        events: {
-          onReady: hanOnReady,
-          onStateChange: hanState
+  function globeStroke(ctx, pts, cLon, cLat, R, cx, cy, front) {
+    if (!pts || pts.length < 2) return;
+    const proj = p => globeProject(p.lat, p.lon, cLon, cLat, R, cx, cy);
+    ctx.beginPath();
+    let drawing = false, last = null, lastP = null, segs = 0;
+    const maxJump = R * 0.85;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], q = proj(p);
+      const vis = q.z > 0;
+      if (last) {
+        const lastVis = last.z > 0;
+        if (Math.hypot(q.x - last.x, q.y - last.y) > maxJump) { drawing = false; last = q; lastP = p; continue; }
+        if (lastVis !== vis) {
+          const a = proj(lastP), b = q;
+          const t = a.z === b.z ? 0.5 : a.z / (a.z - b.z);
+          const mid = proj(globeLerp(lastP, p, t < 0 ? 0 : t > 1 ? 1 : t));
+          if (front ? lastVis : !lastVis) {
+            if (!drawing) { ctx.moveTo(last.x, last.y); drawing = true; }
+            ctx.lineTo(mid.x, mid.y); segs++;
+            drawing = false;
+          } else {
+            ctx.moveTo(mid.x, mid.y); drawing = true;
+          }
         }
-      });
-      hanLockFrame();
-      setTimeout(hanLockFrame, 200);
-      setTimeout(hanLockFrame, 1000);
-    }).catch(() => {});
+      }
+      if (front ? vis : !vis) {
+        if (!drawing) { ctx.moveTo(q.x, q.y); drawing = true; }
+        else { ctx.lineTo(q.x, q.y); segs++; }
+      } else {
+        drawing = false;
+      }
+      last = q; lastP = p;
+    }
+    if (segs) ctx.stroke();
   }
-  try { initHan(); } catch (e) { console.error('initHan', e); }
+
+  function globeMeridians(step) {
+    const lines = [];
+    for (let lon = -180; lon < 180; lon += step) {
+      const pts = [];
+      for (let lat = -80; lat <= 80; lat += 5) pts.push({ lat: lat, lon: lon });
+      lines.push(pts);
+    }
+    return lines;
+  }
+  function globeParallels(step) {
+    const lines = [];
+    for (let lat = -75; lat <= 75; lat += step) {
+      const pts = [];
+      for (let lon = -180; lon <= 180; lon += 5) pts.push({ lat: lat, lon: lon });
+      lines.push(pts);
+    }
+    return lines;
+  }
+  const GLOBE_MER = globeMeridians(30);
+  const GLOBE_PAR = globeParallels(15);
+
+  function drawGlobe(now) {
+    if (!globeCtx || !document.getElementById('globe')) return;
+    const c = globeC;
+    const size = sizeCanvas(c);
+    const w = size[0], h = size[1];
+    const ctx = globeCtx;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const cx = w * 0.5, cy = h * 0.5;
+    const R = Math.max(8, Math.min(w, h) * 0.46);
+    const cLon = globeLoc.lon + (globeReduced ? 0 : globeYaw);
+    const cLat = globeLoc.lat * 0.7;
+    const teal = (COL && COL.teal) || '#1AADB3';
+    const gold = (COL && COL.gold) || '#FFD700';
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+
+    /* sphere outline */
+    ctx.globalAlpha = 0.85;
+    ctx.strokeStyle = teal;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+    /* backfaces first, faint, then front */
+    ctx.lineWidth = 0.6;
+    ctx.strokeStyle = teal;
+    ctx.globalAlpha = 0.1;
+    for (let i = 0; i < GLOBE_MER.length; i++) globeStroke(ctx, GLOBE_MER[i], cLon, cLat, R, cx, cy, false);
+    for (let i = 0; i < GLOBE_PAR.length; i++) globeStroke(ctx, GLOBE_PAR[i], cLon, cLat, R, cx, cy, false);
+    ctx.globalAlpha = 0.12;
+    ctx.lineWidth = 0.8;
+    for (let i = 0; i < globeLand.length; i++) globeStroke(ctx, globeLand[i], cLon, cLat, R, cx, cy, false);
+
+    ctx.lineWidth = 0.6;
+    ctx.globalAlpha = 0.38;
+    for (let i = 0; i < GLOBE_MER.length; i++) globeStroke(ctx, GLOBE_MER[i], cLon, cLat, R, cx, cy, true);
+    for (let i = 0; i < GLOBE_PAR.length; i++) globeStroke(ctx, GLOBE_PAR[i], cLon, cLat, R, cx, cy, true);
+    ctx.lineWidth = 1.05;
+    ctx.globalAlpha = 0.95;
+    for (let i = 0; i < globeLand.length; i++) globeStroke(ctx, globeLand[i], cLon, cLat, R, cx, cy, true);
+
+    /* gold home-base dot */
+    const dot = globeProject(globeLoc.lat, globeLoc.lon, cLon, cLat, R, cx, cy);
+    if (dot.z > -0.05) {
+      const t = now == null ? Date.now() : (typeof now === 'number' ? now : Date.now());
+      const on = globeReduced ? 1 : ((t / 1400) % 1 < 0.6 ? 1 : 0.28);
+      const a = Math.max(0, Math.min(1, (dot.z + 0.05) / 0.6)) * on;
+      ctx.globalAlpha = 0.35 * a;
+      ctx.fillStyle = gold;
+      ctx.beginPath(); ctx.arc(dot.x, dot.y, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = a;
+      ctx.beginPath(); ctx.arc(dot.x, dot.y, 2.6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    globeReady = true;
+  }
+
+  function stepGlobe(now) {
+    const hidden = typeof document.hidden === 'boolean' && document.hidden;
+    const run = !globeReduced && globeVisible && !hidden;
+    if (run) {
+      const t = now == null ? performance.now() : now;
+      if (globeLast) {
+        const dt = Math.min(0.08, Math.max(0, (t - globeLast) / 1000));
+        globeYaw += dt * (360 / 56);
+        if (globeYaw >= 360) globeYaw -= 360;
+      }
+      globeLast = t;
+    } else {
+      globeLast = now == null ? performance.now() : now;
+    }
+    drawGlobe(now == null ? Date.now() : now);
+  }
+
+  function initGlobe() {
+    if (!document.getElementById('globe')) return;
+    try {
+      globeReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const mq = matchMedia('(prefers-reduced-motion: reduce)');
+      const onMq = e => { globeReduced = !!(e && e.matches); drawGlobe(Date.now()); };
+      if (mq.addEventListener) mq.addEventListener('change', onMq);
+      else if (mq.addListener) mq.addListener(onMq);
+    } catch (e) {}
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { globeLast = performance.now(); stepGlobe(performance.now()); } });
+    if (typeof IntersectionObserver === 'function') {
+      try {
+        const io = new IntersectionObserver(entries => {
+          globeVisible = entries.some(e => e.isIntersecting);
+          if (globeVisible) { globeLast = performance.now(); stepGlobe(performance.now()); }
+        }, { threshold: 0.05 });
+        const host = document.getElementById('w11') || globeC;
+        if (host) io.observe(host);
+      } catch (e) {}
+    }
+    writeGlobeLab();
+    drawGlobe(Date.now());
+    Promise.all([
+      fetch('data/location.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch('data/globe-land.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
+    ]).then(pair => {
+      const loc = pair[0], land = pair[1];
+      if (loc) setGlobeLoc(loc);
+      if (land) globeLand = decodeGlobeLand(land);
+      writeGlobeLab();
+      drawGlobe(Date.now());
+    });
+  }
+  try { initGlobe(); } catch (e) { console.error('initGlobe', e); }
 
   /* terminal lightbox: every entry, oldest at the top, NEWEST AT THE BOTTOM, opens scrolled to the newest; scrolling up goes back in time */
   const tlb = $('tlb'), tlist = $('tlist');
@@ -1877,7 +1964,7 @@
     setTooltip(T); setInspector(T); setTags(T); setRatio(T); setLife(T); setStat(T); setPulse(T); setRadar(T); setFeed(T); setTerm(T, false); updateBars(T);
     setQuote();
   }
-  function redrawStatic() { if (!K || !targets.length) return; const T = targets[active]; drawHabit(NOW()); drawPulse(NOW(), 0); }
+  function redrawStatic() { if (!K || !targets.length) return; const T = targets[active]; drawHabit(NOW()); drawPulse(NOW(), 0); try { drawGlobe(Date.now()); } catch (e) {} }
 
   /* 07 dev portfolio: live countdown to 2027-01-01 00:00:00 america/chicago (cst, -06:00) */
   const LAUNCH = Date.parse('2027-01-01T00:00:00-06:00');
@@ -1906,6 +1993,7 @@
       const hour = (tg('hour') || '0').padStart(2, ' ');
       const tc = `${hour}:${tg('minute') || '00'}:${tg('second') || '00'} ${mer}`;
       if ($('tc').textContent !== tc) $('tc').textContent = tc;
+      writeGlobeLab();
     } catch (e) {}
   }
   if (!REC) { writeClock(); setInterval(writeClock, 250); }
@@ -1922,6 +2010,7 @@
     step('drawPulse', () => drawPulse(now, t));
     step('drawRadar', () => drawRadar(dt));
     step('drawHabit', () => drawHabit(now));
+    step('globe', () => stepGlobe(now));
     step('tickCountdown', () => tickCountdown(now));
     step('spotify', () => { if (!SHOT && (spN = (spN + 1) % 30) === 0) setTags(); else if (!SHOT) tickSp(); });
     writeClock(now);
@@ -1994,6 +2083,7 @@
     safe('typed arrays', () => { B.x = Float32Array.from(b.x); B.y = Float32Array.from(b.y); });
     safe('readColors', readColors);
     safe('applySystemTheme', applySystemTheme);
+    safe('drawGlobe', () => drawGlobe(Date.now()));
     $('gcount').textContent = `GRAPH / ${fmt(B.n)} NODES - ${fmt(B.m)} LINKS`;
     safe('buildTargets', buildTargets);
     safe('buildBars', buildBars);
@@ -2006,7 +2096,7 @@
     setTimeout(() => {
       safe('deferred modules', () => { measureFeed(); if (targets[active]) { setFeed(targets[active]); setTooltip(targets[active]); setTerm(targets[active], true); } fitQuote(); fitLife(); renderMlog(); });
     }, 50);
-    const relayout = force => { safe('relayout', () => { fitStage(); resizeGraph(); drawGrid(); measureFeed(); if (targets[active]) setFeed(targets[active]); if (targets[active]) setTooltip(targets[active]); fitQuote(); fitLife(); renderMlog(); recenter(force); }); };
+    const relayout = force => { safe('relayout', () => { fitStage(); resizeGraph(); drawGrid(); measureFeed(); if (targets[active]) setFeed(targets[active]); if (targets[active]) setTooltip(targets[active]); fitQuote(); fitLife(); renderMlog(); drawGlobe(Date.now()); recenter(force); }); };
     safe('fitStage', fitStage);
     safe('fitLife', fitLife);
     addEventListener('resize', () => { if (!pinchedZoom()) relayout(false); });
