@@ -1,0 +1,268 @@
+(() => {
+  const C = window.PACK, P = C.players;
+  const $ = (s, r = document) => r.querySelector(s);
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const store = {
+    get: () => { try { return localStorage.getItem(C.storageKey) === '1'; } catch (e) { return false; } },
+    set: v => { try { v ? localStorage.setItem(C.storageKey, '1') : localStorage.removeItem(C.storageKey); } catch (e) {} }
+  };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const views = ['packStage', 'stackStage', 'binderStage', 'playerStage'];
+  const show = id => views.forEach(v => { $('#' + v).hidden = v !== id; });
+  let stackLive = false;
+
+  /* ---------- sheen input (tilt + drag) ---------- */
+  let tx = .5, ty = .5, raf = 0;
+  const setSheen = (x, y) => {
+    tx = Math.max(0, Math.min(1, x)); ty = Math.max(0, Math.min(1, y));
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; root.style.setProperty('--sx', tx.toFixed(3)); root.style.setProperty('--sy', ty.toFixed(3)); });
+    document.body.classList.remove('idle');
+  };
+  if (!reduce) document.body.classList.add('idle');
+  const onTilt = e => { if (e.gamma == null) return; setSheen(.5 + e.gamma / 70, .5 + (e.beta - 45) / 70); };
+  const tiltBtn = $('#tiltBtn');
+  const DOE = window.DeviceOrientationEvent;
+  if (DOE && typeof DOE.requestPermission === 'function' && !reduce) {
+    tiltBtn.hidden = false;           // iOS 13+: needs a tap to ask
+    tiltBtn.addEventListener('click', async () => {
+      try {
+        const r = await DOE.requestPermission();
+        if (r === 'granted') { addEventListener('deviceorientation', onTilt); tiltBtn.textContent = '✦ tilt on'; setTimeout(() => tiltBtn.hidden = true, 900); }
+        else { tiltBtn.textContent = 'drag the pack to shine it'; setTimeout(() => tiltBtn.hidden = true, 2200); }
+      } catch (e) { tiltBtn.hidden = true; }
+    });
+  } else if (DOE && 'ontouchstart' in window && !reduce) {
+    addEventListener('deviceorientation', onTilt);
+  }
+
+  /* ---------- pack face ---------- */
+  const stripes = `<svg class="stripes" viewBox="0 0 100 162" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-10 128 L110 74 L110 84 L-10 138Z" fill="#e2372b" opacity=".9"/>
+    <path d="M-10 142 L110 88 L110 91 L-10 145Z" fill="#e2372b" opacity=".55"/>
+    <path d="M-10 150 L110 96 L110 97.4 L-10 151.4Z" fill="#fff" opacity=".22"/>
+    <path d="M70 30 C 95 55, 95 95, 70 125" fill="none" stroke="#e2372b" stroke-width=".7" stroke-dasharray="2.2 2.2" opacity=".35"/>
+    <path d="M72 30 C 97 55, 97 95, 72 125" fill="none" stroke="#e2372b" stroke-width=".4" opacity=".25"/></svg>`;
+  const teamLines = C.team.split(' ').map(esc).join('<br>');
+  const face = `<div class="face">${stripes}
+    <div class="crimp t"></div>
+    <div class="band"><span class="mark"><i></i>${esc(C.brand)}</span><span>${esc(C.set)}</span></div>
+    <div class="hero"><span class="year">${esc(C.year)}</span><h1 class="team">${teamLines}</h1><div class="setname">${esc(C.set)}</div></div>
+    <div class="tier">${esc(C.tier)}</div>
+    <div class="ribbon">${P.length} CARDS<small>per pack</small></div>
+    <div class="lookfor">look for <b>gold 1/1</b> · refractors · rookie debuts</div>
+    <div class="fine-pack">sample odds · demo pack · not for sale</div>
+    <div class="crimp b"></div>
+    <div class="holo"></div><div class="sheen"></div></div>`;
+  $('#packTop').innerHTML = face; $('#packBody').innerHTML = face;
+
+  /* ---------- cards ---------- */
+  const fig = `<svg viewBox="0 0 100 80" aria-hidden="true"><circle cx="50" cy="26" r="15" fill="#000"/><path d="M14 80 C14 54 32 44 50 44 C68 44 86 54 86 80Z" fill="#000"/></svg>`;
+  const lastName = p => p.last || p.first;
+  const firstLine = p => p.last ? p.first : '';
+  const hitHead = ['YR', 'G', 'AB', 'H', '2B', 'HR', 'RBI', 'SB'], pitHead = ['YR', 'G', 'IP', 'W', 'ERA', 'K', 'BB'];
+  const head = p => p.kind === 'pitch' ? pitHead : hitHead;
+  const fmt = (v, i, p) => p.kind === 'pitch' && i === 4 ? Number(v).toFixed(2) : p.kind === 'pitch' && i === 2 ? Number(v).toFixed(1) : v;
+  const cardHTML = (p, i) => `<div class="card" data-r="${p.rarity}" data-slug="${p.slug}" style="--h:${p.hue}">
+    <div class="card-in">
+      <div class="side front">
+        <div class="photo">${fig}<span class="num">${esc(p.num)}</span><span class="soon">photo soon</span><div class="holo"></div><div class="sheen"></div></div>
+        <span class="cno">#${String(i + 1).padStart(2, '0')}</span><span class="setmk">S1 ’${esc(C.year.slice(2))}</span>
+        ${p.rookie ? '<span class="rk">RK</span>' : ''}
+        <div class="nameplate"><span class="pos">${esc(p.pos)}</span>
+          <span class="fn">${esc(firstLine(p))}</span><span class="ln">${esc(lastName(p))}</span>
+          <span class="tm"><span>${esc(C.team)}</span>${p.serial ? `<span class="serial">${esc(p.serial)}</span>` : `<span>${esc(p.rarity)}</span>`}</span></div>
+      </div>
+      <div class="side back">
+        <h4>${esc(p.first)} ${esc(p.last)}</h4>
+        <div class="meta">${esc(p.posLong)} · b/t ${esc(p.bats)}/${esc(p.throws)} · class ${esc(p.grad)}<br>ht ${esc(p.ht)} · wt ${esc(p.wt)}</div>
+        <div class="blurb">${esc(p.bio)}</div>
+        <table><tr>${head(p).map(h => `<th>${h}</th>`).join('')}</tr>${p.stats.map(r => `<tr>${r.map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>`).join('')}</table>
+        <div class="cr">#${String(i + 1).padStart(2, '0')} · sample data · ${esc(C.brand)} ${esc(C.set)} © ${esc(C.year)} demo</div>
+      </div>
+    </div></div>`;
+  const allCards = P.map(cardHTML).join('');
+
+  /* ---------- rip gesture ---------- */
+  const pack = $('#pack'), packTop = $('#packTop'), glow = $('#tearGlow'), packWrap = $('#packWrap');
+  let rip = null, ripped = false;
+  const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+  const setProgress = p => {
+    glow.style.width = (p * 100) + '%';
+    packTop.style.transform = `rotate(${-p * 7}deg) translateY(${-p * 6}px)`;
+    packTop.style.setProperty('--rot', (-p * 7) + 'deg');
+  };
+  pack.addEventListener('pointerdown', e => {
+    if (ripped) return;
+    const r = pack.getBoundingClientRect(), y = e.clientY - r.top, tearY = r.height * .105;
+    pack.setPointerCapture(e.pointerId);
+    rip = { id: e.pointerId, x0: e.clientX, r, tearing: y < tearY + 56 && y > tearY - 56, p: 0, last: 0 };
+  });
+  pack.addEventListener('pointermove', e => {
+    if (!rip || e.pointerId !== rip.id) {
+      if (e.pointerType === 'mouse' && !ripped) { const r = pack.getBoundingClientRect(); setSheen((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }
+      return;
+    }
+    const { r } = rip;
+    if (rip.tearing) {
+      const p = Math.max(0, Math.min(1, (e.clientX - rip.x0) / (r.width * .7)));
+      rip.p = p; setProgress(p);
+      if (p - rip.last > .2) { vib(8); rip.last = p; }
+      if (p >= 1) finishRip();
+    } else setSheen((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+  });
+  const endRip = e => {
+    if (!rip || (e && e.pointerId !== rip.id)) return;
+    if (rip.tearing && !ripped) { if (rip.p > .55) finishRip(); else { packTop.style.transition = 'transform .25s'; setProgress(0); setTimeout(() => packTop.style.transition = '', 260); } }
+    rip = null;
+  };
+  pack.addEventListener('pointerup', endRip); pack.addEventListener('pointercancel', endRip);
+
+  function finishRip() {
+    if (ripped) return; ripped = true; rip = null; vib([12, 30, 18]);
+    setProgress(1); glow.style.width = '100%';
+    pack.classList.add('ripped'); $('#hint').style.opacity = 0; tiltBtn.hidden = true;
+    const wait = reduce ? 50 : 1;
+    setTimeout(() => {
+      packWrap.classList.add('pulling');
+      setTimeout(() => {
+        packWrap.classList.add('dropping');
+        setTimeout(startStack, reduce ? 60 : 520);
+      }, reduce ? 60 : 760);
+    }, reduce ? wait : 420);
+  }
+
+  function resetPack() {
+    ripped = false; rip = null;
+    pack.classList.remove('ripped'); packWrap.classList.remove('pulling', 'dropping');
+    packTop.style.transform = ''; glow.style.width = '0';
+    $('#hint').style.opacity = ''; $('#packCards').innerHTML = P.slice().reverse().map((p, k) => cardHTML(p, P.length - 1 - k)).join('');
+    if (DOE && typeof DOE.requestPermission === 'function' && !reduce && !tiltOn) tiltBtn.hidden = false;
+  }
+  let tiltOn = false; addEventListener('deviceorientation', () => { tiltOn = true; }, { once: true });
+
+  /* ---------- stack ---------- */
+  const stack = $('#stack');
+  let order = P.map((_, i) => i);
+  const layout = () => {
+    const cards = [...stack.children];
+    order.forEach((idx, d) => {
+      const c = cards[idx];
+      c.style.zIndex = P.length - d;
+      c.style.transform = d < 4 ? `translateY(${d * 10}px) scale(${1 - d * .045})` : `translateY(30px) scale(.86)`;
+      c.style.opacity = d < 4 ? 1 : 0;
+    });
+    $('#counter').textContent = `${order[0] + 1} / ${P.length}`;
+  };
+  function startStack() {
+    show('stackStage'); stackLive = true; store.set(true);
+    if (location.hash !== '#/') history.replaceState(null, '', '#/');
+    $('#stackTitle').textContent = `${C.team} · ${C.set}`;
+    stack.innerHTML = allCards; order = P.map((_, i) => i);
+    const cards = [...stack.children], mid = (P.length - 1) / 2;
+    if (reduce) { layout(); return; }
+    stack.classList.add('fan');
+    cards.forEach((c, i) => { c.style.zIndex = P.length - i; c.style.transform = 'translateY(60vh) scale(.9)'; });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      cards.forEach((c, i) => {
+        const k = i === 0 ? 0 : (i % 2 ? -1 : 1) * Math.ceil(i / 2);
+        c.style.transitionDelay = (i * 60) + 'ms';
+        c.style.transform = `translateX(${k * 15}%) translateY(${Math.abs(k) * 3 - 6}%) rotate(${k * 8}deg) scale(.66)`;
+      });
+      setTimeout(() => {
+        cards.forEach(c => c.style.transitionDelay = '');
+        stack.classList.remove('fan'); layout();
+      }, 1900);
+    }));
+  }
+  let drag = null;
+  stack.addEventListener('pointerdown', e => {
+    const top = stack.children[order[0]]; if (!top || stack.classList.contains('fan')) return;
+    stack.setPointerCapture(e.pointerId); drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, el: top, moved: false };
+    top.classList.add('drag');
+  });
+  stack.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.dx = e.clientX - drag.x0; if (Math.abs(drag.dx) > 6 || Math.abs(e.clientY - drag.y0) > 6) drag.moved = true;
+    drag.el.style.transform = `translateX(${drag.dx}px) rotate(${drag.dx * .06}deg)`;
+  });
+  const endDrag = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { el, dx, moved } = drag; el.classList.remove('drag'); drag = null;
+    if (!moved) { go(P[order[0]].slug); layout(); return; }
+    if (Math.abs(dx) > 70) {
+      el.style.transform = `translateX(${Math.sign(dx) * 120}vw) rotate(${Math.sign(dx) * 22}deg)`;
+      setTimeout(() => { order.push(order.shift()); el.classList.add('drag'); el.style.opacity = 0; layout(); el.getBoundingClientRect(); el.classList.remove('drag'); layout(); }, reduce ? 10 : 260);
+      vib(6);
+    } else layout();
+  };
+  stack.addEventListener('pointerup', endDrag); stack.addEventListener('pointercancel', endDrag);
+
+  /* ---------- binder ---------- */
+  function renderBinder() {
+    $('#binderTitle').textContent = `${C.team} · roster`;
+    $('#binder').innerHTML = P.map((p, i) => `<a class="slot fade-in" style="animation-delay:${i * 40}ms" href="#/${p.slug}" aria-label="${esc(p.first + ' ' + p.last)}">${cardHTML(p, i)}</a>`).join('');
+    show('binderStage');
+  }
+
+  /* ---------- player page ---------- */
+  function renderPlayer(p) {
+    const i = P.indexOf(p);
+    const head = p.kind === 'pitch' ? pitHead : hitHead;
+    const st = $('#playerStage');
+    st.style.setProperty('--h', p.hue);
+    st.innerHTML = `<div class="pp fade-in">
+      <header class="bar"><button class="ghost" id="ppBack">‹ ${stackLive ? 'pack' : 'roster'}</button><span class="bar-title">#${String(i + 1).padStart(2, '0')} / ${P.length}</span></header>
+      <div class="pp-hero">${cardHTML(p, i)}<small>tap card to flip</small></div>
+      <h1><span>${esc(firstLine(p))}</span>${esc(lastName(p))}</h1>
+      <div class="sub">${esc(p.posLong)} · #${esc(p.num)} · ${esc(C.team)}</div>
+      <p class="bio">${esc(p.bio)}</p>
+      <h2>vitals</h2>
+      <div class="chips">
+        <div class="chip"><b>${esc(p.bats)}/${esc(p.throws)}</b><span>b / t</span></div>
+        <div class="chip"><b>${esc(p.grad)}</b><span>grad</span></div>
+        <div class="chip"><b>${esc(p.ht)}</b><span>height</span></div>
+        <div class="chip"><b>${esc(p.wt)}</b><span>weight</span></div>
+      </div>
+      <h2>measurables <em>sample data</em></h2>
+      <div class="chips m">${p.meas.map(m => `<div class="chip"><b>${esc(m[1])}</b><span>${esc(m[0])}</span></div>`).join('')}</div>
+      <h2>stats <em>sample data</em></h2>
+      <table class="stats"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+        <tbody>${p.stats.map(r => `<tr>${r.map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <h2>highlights</h2>
+      <div class="media">
+        <div class="ph vid"><span>reel coming soon</span></div>
+        <div class="ph">photo</div><div class="ph">photo</div><div class="ph">photo</div><div class="ph">photo</div>
+      </div>
+      <div class="actions"><button id="ppShare">share card</button><button class="alt" id="ppRoster">roster ▦</button></div>
+      <p class="fine">demo build · sample players and sample data</p>
+    </div>`;
+    show('playerStage'); st.scrollTop = 0;
+    const card = $('.pp-hero .card', st);
+    card.addEventListener('click', () => card.classList.toggle('flipped'));
+    $('#ppBack').onclick = () => { if (stackLive) go(''); else go('roster'); };
+    $('#ppRoster').onclick = () => go('roster');
+    $('#ppShare').onclick = async () => {
+      const url = location.href.split('#')[0] + '#/' + p.slug;
+      try { if (navigator.share) { await navigator.share({ title: `${p.first} ${p.last}`.trim(), url }); return; } } catch (e) { return; }
+      try { await navigator.clipboard.writeText(url); toast('link copied'); } catch (e) { toast(url); }
+    };
+  }
+  function toast(t) { const d = document.createElement('div'); d.className = 'toast fade-in'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
+
+  /* ---------- routing ---------- */
+  const go = r => { location.hash = '#/' + r; };
+  function route() {
+    const r = (location.hash || '').replace(/^#\/?/, '');
+    const p = P.find(x => x.slug === r);
+    if (p) return renderPlayer(p);
+    if (r === 'roster') return renderBinder();
+    if (stackLive) { show('stackStage'); return; }
+    if (store.get() && r !== 'pack') return renderBinder();
+    resetPack(); show('packStage');
+  }
+  $('#toBinder').onclick = () => go('roster');
+  $('#ripAgain').onclick = () => { store.set(false); stackLive = false; go('pack'); };
+  addEventListener('hashchange', route);
+  route();
+})();

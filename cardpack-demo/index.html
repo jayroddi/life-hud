@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sample team // series one</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#07080c">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<main id="app">
+  <!-- pack stage -->
+  <section id="packStage" class="view" aria-label="sealed card pack">
+    <div class="pack-wrap" id="packWrap">
+      <div class="pack-cards" id="packCards" aria-hidden="true"></div>
+      <div class="pack" id="pack">
+        <div class="pack-body" id="packBody"></div>
+        <div class="pack-top" id="packTop"></div>
+        <div class="tear" id="tear" aria-hidden="true">
+          <span class="notch l"></span><span class="notch r"></span>
+          <span class="tear-dots"></span>
+          <span class="tear-glow" id="tearGlow"></span>
+        </div>
+      </div>
+    </div>
+    <p class="hint" id="hint"><span class="arrow">→</span> swipe the dotted line to open</p>
+    <button class="tilt-btn" id="tiltBtn" hidden>✦ tap to enable tilt</button>
+  </section>
+
+  <!-- pulled cards / stack -->
+  <section id="stackStage" class="view" hidden aria-label="your cards">
+    <header class="bar">
+      <span class="bar-title" id="stackTitle"></span>
+      <button class="ghost" id="toBinder">roster ▦</button>
+    </header>
+    <div class="stack" id="stack"></div>
+    <p class="hint small" id="stackHint">swipe to shuffle · tap to open</p>
+    <p class="counter" id="counter"></p>
+  </section>
+
+  <!-- binder page -->
+  <section id="binderStage" class="view" hidden aria-label="roster">
+    <header class="bar">
+      <span class="bar-title" id="binderTitle"></span>
+      <button class="ghost" id="ripAgain">rip again ↻</button>
+    </header>
+    <div class="binder" id="binder"></div>
+    <p class="fine">demo build · sample players and sample data</p>
+  </section>
+
+  <!-- player page -->
+  <section id="playerStage" class="view scroll" hidden aria-label="player"></section>
+</main>
+<script src="config.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
