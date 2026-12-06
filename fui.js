@@ -563,6 +563,159 @@
     });
   }
 
+  /* 11 han // tokyo drift: youtube-nocookie, 0:30–1:55, tap to play with sound, never fullscreen.
+     core metrics data and buildBars/updateBars stay so the bars can come back later. */
+  const HAN_ID = 'Wyz2NhxdObM';
+  const HAN_START = 30;
+  const HAN_END = 115;
+  const hanRoot = $('han');
+  const hanBtn = $('han-play');
+  const hanCard = $('w11');
+  let hanPlayer = null, hanReady = false, hanWant = false, hanWatchId = 0, hanApi = null;
+
+  function hanLockFrame() {
+    const iframe = hanCard.querySelector('iframe');
+    if (!iframe) return;
+    iframe.removeAttribute('allowfullscreen');
+    iframe.removeAttribute('allowFullScreen');
+    iframe.removeAttribute('mozallowfullscreen');
+    iframe.removeAttribute('webkitallowfullscreen');
+    let allow = (iframe.getAttribute('allow') || '').split(';').map(s => s.trim()).filter(Boolean)
+      .filter(s => !/fullscreen/i.test(s));
+    if (!allow.some(s => /^autoplay$/i.test(s))) allow.push('autoplay');
+    iframe.setAttribute('allow', allow.join('; '));
+    iframe.setAttribute('playsinline', '1');
+    iframe.setAttribute('webkit-playsinline', '1');
+  }
+
+  function hanShowPlay(on) {
+    hanBtn.classList.toggle('off', !on);
+    hanBtn.setAttribute('aria-hidden', on ? 'false' : 'true');
+  }
+
+  function hanStopAndReset() {
+    if (!hanPlayer) return;
+    try {
+      hanPlayer.pauseVideo();
+      hanPlayer.seekTo(HAN_START, true);
+    } catch (e) {}
+    hanShowPlay(true);
+  }
+
+  function hanTick() {
+    if (!hanPlayer || typeof hanPlayer.getCurrentTime !== 'function') return;
+    let t = 0;
+    try { t = hanPlayer.getCurrentTime() || 0; } catch (e) { return; }
+    if (t && t < HAN_START - 0.35) {
+      try { hanPlayer.seekTo(HAN_START, true); } catch (e) {}
+    }
+    if (t >= HAN_END - 0.05) hanStopAndReset();
+  }
+
+  function hanState(e) {
+    const YT = hanApi || window.YT;
+    const ENDED = (YT && YT.PlayerState && YT.PlayerState.ENDED) || 0;
+    const PLAYING = (YT && YT.PlayerState && YT.PlayerState.PLAYING) || 1;
+    if (e.data === PLAYING) {
+      hanShowPlay(false);
+      if (!hanWatchId) hanWatchId = setInterval(hanTick, 200);
+      hanTick();
+    } else {
+      if (hanWatchId) { clearInterval(hanWatchId); hanWatchId = 0; }
+      if (e.data === ENDED) hanStopAndReset();
+    }
+  }
+
+  function hanPlayNow() {
+    if (!hanPlayer || !hanReady) return;
+    try {
+      hanPlayer.unMute();
+      hanPlayer.setVolume(100);
+      const t = hanPlayer.getCurrentTime ? (hanPlayer.getCurrentTime() || 0) : 0;
+      if (t < HAN_START - 0.2 || t >= HAN_END - 0.2) hanPlayer.seekTo(HAN_START, true);
+      hanPlayer.playVideo();
+    } catch (e) {}
+  }
+
+  function hanOnReady() {
+    hanReady = true;
+    hanLockFrame();
+    try { hanPlayer.seekTo(HAN_START, true); hanPlayer.pauseVideo(); hanPlayer.unMute(); } catch (e) {}
+    if (hanWant) hanPlayNow();
+  }
+
+  function hanLoadApi() {
+    if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+    return new Promise(resolve => {
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () {
+        if (typeof prev === 'function') try { prev(); } catch (e) {}
+        resolve(window.YT);
+      };
+      if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+        const s = document.createElement('script');
+        s.src = 'https://www.youtube.com/iframe_api';
+        s.async = true;
+        document.head.appendChild(s);
+      }
+      if (window.YT && window.YT.Player) resolve(window.YT);
+    });
+  }
+
+  function initHan() {
+    if (!document.getElementById('han-frame')) return;
+    hanBtn.addEventListener('click', ev => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      hanWant = true;
+      hanPlayNow();
+    });
+    const abortFs = () => {
+      const el = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!el) return;
+      const inside = el === hanCard || (el.closest && el.closest('#w11')) || (hanCard.contains && hanCard.contains(el));
+      if (!inside) return;
+      try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {}
+    };
+    document.addEventListener('fullscreenchange', abortFs);
+    document.addEventListener('webkitfullscreenchange', abortFs);
+    const mo = new MutationObserver(hanLockFrame);
+    mo.observe(hanRoot, { childList: true, subtree: true, attributes: true, attributeFilter: ['allow', 'allowfullscreen'] });
+    hanLoadApi().then(YT => {
+      hanApi = YT;
+      hanPlayer = new YT.Player('han-frame', {
+        width: '100%',
+        height: '100%',
+        videoId: HAN_ID,
+        host: 'https://www.youtube-nocookie.com',
+        playerVars: {
+          autoplay: 0,
+          mute: 0,
+          start: HAN_START,
+          end: HAN_END,
+          fs: 0,
+          playsinline: 1,
+          rel: 0,
+          modestbranding: 1,
+          controls: 1,
+          iv_load_policy: 3,
+          disablekb: 1,
+          cc_load_policy: 0,
+          origin: location.origin,
+          widget_referrer: location.href
+        },
+        events: {
+          onReady: hanOnReady,
+          onStateChange: hanState
+        }
+      });
+      hanLockFrame();
+      setTimeout(hanLockFrame, 200);
+      setTimeout(hanLockFrame, 1000);
+    }).catch(() => {});
+  }
+  initHan();
+
   /* terminal lightbox: every entry, oldest at the top, NEWEST AT THE BOTTOM, opens scrolled to the newest; scrolling up goes back in time */
   const tlb = $('tlb'), tlist = $('tlist');
   const termStampFull = iso => ctParts(iso).md;
@@ -855,7 +1008,7 @@
   const hotRow = { build: 0, training: 1, steps: 2, sleep: 3, faith: 4, life: -1 };
   function drawHabit(now) {
     const [w, h] = sizeCanvas(habitC); hctx.setTransform(dpr, 0, 0, dpr, 0, 0); hctx.clearRect(0, 0, w, h);
-    const Hh2 = K.habit30, lw = 52, top = 10, n = 30;
+    const Hh2 = habit30View(), lw = 52, top = 10, n = 30;
     const cw = (w - lw) / n, rh = (h - top - 2) / HROWS.length;
     hctx.font = 'italic 700 7.5px "JetBrains Mono", monospace'; hctx.textBaseline = 'middle';
     hctx.fillStyle = COL.ink2; hctx.textAlign = 'left'; hctx.fillText('30D', lw, 4); hctx.textAlign = 'right'; hctx.fillText('0D', w, 4);
@@ -890,6 +1043,39 @@
   const hParse = iso => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); };
   const hFmt = ms => { const dt = new Date(ms); return dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dt.getUTCDate()).padStart(2, '0'); };
   const hAdd = (iso, n) => hFmt(hParse(iso) + n * 86400000);
+  // America/Chicago calendar day from the clock, not from the last health export.
+  // the today marker must move at midnight even when that day has no data yet.
+  function chicagoToday(ms) {
+    const d = new Date(ms == null ? Date.now() : ms);
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
+    const g = k => (parts.find(p => p.type === k) || {}).value || '';
+    return `${g('year')}-${g('month')}-${g('day')}`;
+  }
+  function habit30View() {
+    const today = chicagoToday();
+    const dates = [];
+    for (let i = 29; i >= 0; i--) dates.push(hAdd(today, -i));
+    const Y = (K && K.habitYear) || {}, H = (K && K.habit30) || {};
+    const by = { code: {}, exercise: {}, steps: {}, sleep: {}, faith: {} };
+    (H.dates || []).forEach((iso, i) => { Object.keys(by).forEach(k => { const c = (H.cells || {})[k]; if (c) by[k][iso] = c[i]; }); });
+    const cells = { code: [], exercise: [], steps: [], sleep: [], faith: [] };
+    dates.forEach(iso => {
+      const cd = Y.code && Y.code.days && Y.code.days[iso];
+      cells.code.push(cd && cd.total != null ? cd.total : (iso in by.code ? by.code[iso] : null));
+      const ex = Y.workouts && Y.workouts.exercise && Y.workouts.exercise[iso];
+      cells.exercise.push(ex != null ? ex : (iso in by.exercise ? by.exercise[iso] : null));
+      const st = Y.steps && Y.steps.days ? Y.steps.days[iso] : null;
+      const stn = typeof st === 'number' ? st : (st && st.steps);
+      cells.steps.push(stn != null ? stn : (iso in by.steps ? by.steps[iso] : null));
+      const sl = Y.sleep && Y.sleep.days && Y.sleep.days[iso];
+      cells.sleep.push(sl && sl.asleep_min != null ? sl.asleep_min : (iso in by.sleep ? by.sleep[iso] : null));
+      const fa = Y.faith || {};
+      const no = new Set(fa.no || []);
+      if (fa.start && iso >= fa.start && iso <= today) cells.faith.push(no.has(iso) ? 0 : 1);
+      else cells.faith.push(iso in by.faith ? by.faith[iso] : null);
+    });
+    return { dates, cells, bars: H.bars || { code: 25, exercise: 60, steps: 10000, sleep: 360, faith: 1 } };
+  }
   const hWeekday = iso => new Date(hParse(iso)).getUTCDay(); // 0 sunday … 6 saturday
   const hCommas = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const hShort = iso => HSHORT[+iso.slice(5, 7) - 1] + ' ' + (+iso.slice(8));
@@ -1191,9 +1377,10 @@
   }
   function renderHlb() {
     const Y = (K && K.habitYear) || {};
-    const today = Y.through || (K && K.as_of) || '';
+    const today = chicagoToday();
     if (!today || !hgrids) return;
     const model = hGridFor(today);
+    hgrids.dataset.today = today;
     hgrids.replaceChildren();
     const packs = [];
     /* code: the old /grind code grid restored. daily contribution counts only, fixed cuts 2 / 8 / 14 / 24 */
@@ -1453,7 +1640,7 @@
        albums `artist // title`, books `title // author`, movies / shows / games title only.
      full screen: the old jayroddi.dev /log cover wall (category chips with counts, year headings, gold glow favorites, `title // author`
        captions on hover / tap) laid out like the 05 snap masonry (round-robin columns, 6 desktop / 3 phone). newest first.
-     data: kronos.json `media` (built from data/media.json by build/build_data.py), covers in assets/media/ */
+     data: kronos.json `media` (built from data/media.json by hud-build/build_data.py), covers in assets/media/ */
   const MEDIA_DIR = 'assets/media/';
   const MLC = [['all', 'all', ''], ['movies', 'movies', '🍿'], ['shows', 'shows', '📺'], ['books', 'books', '📚'], ['albums', 'albums', '💿'], ['games', 'games', '🎮']];
   const mlb = $('mlb'), mlogEl = $('mlog');
@@ -1720,6 +1907,7 @@
     const mer = /^p/i.test(tg('dayPeriod')) ? 'pm' : 'am';
     const tc = `${tg('hour').padStart(2, ' ')}:${tg('minute')}:${tg('second')} ${mer}`;
     if ($('tc').textContent !== tc) $('tc').textContent = tc;
+    if (typeof hlb !== 'undefined' && hlb && hlb.classList.contains('on') && hgrids && hgrids.dataset.today && hgrids.dataset.today !== chicagoToday()) renderHlb();
     // terminal typing
     if (!SHOT) termTick(dt);
     if (!SHOT && qCur && qTyped < qCur.text.length + 1) { qTyped += dt * 55; showQuote(Math.min(qCur.text.length, Math.floor(qTyped))); }

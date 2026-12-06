@@ -421,3 +421,25 @@ html.shot .ml-tile.glow::after { animation: none; box-shadow: inset 0 0 0 2px #F
 /* 3-column (phone / duo) media log: one row of chips like the mock */
 #mlb.narrow .ml-chips { flex-wrap: nowrap; gap: calc(5px * var(--ui, 1)); padding: 0 8px calc(8px * var(--ui, 1)); }
 #mlb.narrow .ml-chip { padding: 0 calc(8px * var(--ui, 1)); font-size: calc(11px * var(--ui, 1)); gap: .3em; min-height: calc(26px * var(--ui, 1)); }
+
+/* 11 han // tokyo drift: fixed-height inline clip, lowercase header, tap-to-play overlay */
+#w11 > header { text-transform: none; }
+#han { position: absolute; inset: 0; background: #07090C; overflow: hidden; }
+#han-frame, #han iframe {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  border: 0; display: block; background: #07090C;
+}
+#han-play {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0; padding: 0; border: 0; cursor: pointer;
+  background: color-mix(in srgb, var(--panel) 78%, #000);
+  color: var(--teal);
+  font-family: "JetBrains Mono Italic", var(--mono);
+  font-style: italic; font-weight: 700;
+  font-size: 12px; letter-spacing: .14em;
+  text-transform: lowercase;
+  -webkit-tap-highlight-color: transparent;
+}
+#han-play:hover, #han-play:focus-visible { color: var(--goldtxt); outline: none; }
+#han-play.off { opacity: 0; pointer-events: none; }
