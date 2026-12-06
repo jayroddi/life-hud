@@ -51,7 +51,7 @@
   const face = `<div class="face">${stripes}
     <div class="crimp t"></div>
     <div class="band"><span class="mark">${esc(C.brand)}</span>${C.eagle ? `<img class="eagle" src="${esc(C.eagle)}" alt="LCA Eagles">` : `<span>${esc(C.set)}</span>`}</div>
-    <div class="hero"><span class="year">${esc(C.year)} <small>season</small></span><h1 class="school">${teamLines}</h1><div class="setname">${esc(C.set)}</div><div class="city">${esc(C.city)}</div></div>
+    <div class="hero"><span class="year">${esc(C.year)} <small>season</small></span><h1 class="team">${teamLines}</h1><div class="setname">${esc(C.set)}</div><div class="city">${esc(C.city)}</div></div>
     <div class="ribbon">${P.length} CARDS<small>per pack</small></div>
     <div class="lookfor"><span>look for <b>gold 1/1</b></span><span>refractors · rookie debuts</span></div>
     ${crest}
