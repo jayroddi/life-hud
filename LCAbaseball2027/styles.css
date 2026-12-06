@@ -18,7 +18,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .view.scroll{display:block;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text;padding-bottom:calc(var(--sab) + 40px)}
 
 /* ---------- pack ---------- */
-#packStage{--pw:min(72vw,43dvh,330px);perspective:1100px}
+#packStage{--pw:min(72vw,43dvh,330px);perspective:1100px;z-index:1}
 @supports not (height:1dvh){#packStage{--pw:min(72vw,43vh,330px)}}
 .pack-wrap{position:relative;width:var(--pw);height:calc(var(--pw)*1.62);
   transform:rotateX(calc((var(--sy) - .5) * -10deg)) rotateY(calc((var(--sx) - .5) * 14deg));
@@ -89,10 +89,25 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .notch.r{right:0;border-right:7px solid var(--ink)}
 .tear-glow{position:absolute;left:0;top:-2px;height:4px;width:0;background:linear-gradient(90deg,#fff8d0,#ffb81c);
   box-shadow:0 0 10px #ffb81c;transform-origin:0 50%}
-.hint{margin:22px 0 0;font-size:16px;letter-spacing:.06em;font-style:italic;text-transform:none;color:var(--gold);text-align:center}
+.hint{position:relative;z-index:6;margin:22px 0 0;font-size:16px;letter-spacing:.06em;font-style:italic;text-transform:none;color:var(--gold);text-align:center;overflow:visible}
 .hint.small{font-size:12px;margin-top:18px;letter-spacing:.2em;text-transform:uppercase;font-style:normal;color:var(--mute)}
-.hint .arrow{display:inline-block;color:var(--gold);margin-right:.35em;animation:nudge 1.4s ease-in-out infinite}
-@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+.cta-arrow{position:absolute;pointer-events:none;left:50%;bottom:1.15em;width:calc(var(--pw)*0.82);height:calc(var(--pw)*1.62*0.90 + 28px);transform:translateX(-38%);overflow:visible}
+.cta-line,.cta-head{stroke:#ffb81c;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;fill:none;opacity:.55;filter:drop-shadow(0 0 3px rgba(255,184,28,.45))}
+.cta-line{stroke-dasharray:1;stroke-dashoffset:1;animation:cta-draw 2.7s ease-in-out infinite}
+.cta-head{opacity:0;animation:cta-head 2.7s ease-in-out infinite}
+@keyframes cta-draw{
+  0%{stroke-dashoffset:1;opacity:.12}
+  38%{stroke-dashoffset:0;opacity:.55}
+  68%{stroke-dashoffset:0;opacity:.48}
+  100%{stroke-dashoffset:0;opacity:.1}
+}
+@keyframes cta-head{
+  0%,32%{opacity:0}
+  42%,68%{opacity:.55}
+  100%{opacity:.1}
+}
+.cta-arrow{animation:cta-bob 2.7s ease-in-out infinite}
+@keyframes cta-bob{0%,100%{transform:translateX(-38%) translateY(0)}50%{transform:translateX(-38%) translateY(-5px)}}
 .tilt-btn{position:absolute;bottom:calc(var(--sab) + 18px);left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.22em;text-transform:uppercase;
   padding:10px 16px;border:1px solid rgba(255,255,255,.18);border-radius:999px;color:var(--chrome);background:rgba(255,255,255,.04);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 
@@ -103,6 +118,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   35%{transform:translate(14vw,-16vh) rotate(-24deg);opacity:1}
   100%{transform:translate(58vw,110vh) rotate(70deg);opacity:.9}}
 .ripped .tear,.ripped~.hint{opacity:0;transition:opacity .2s}
+#stackStage .bar,#stackStage .hint,#stackStage .counter{opacity:0;pointer-events:none;transition:opacity .45s}
+#stackStage.ready .bar,#stackStage.ready .hint,#stackStage.ready .counter{opacity:1;pointer-events:auto}
 .pack-cards{position:absolute;left:7%;width:86%;top:21%;height:calc(var(--pw)*.86*1.4);z-index:1;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
 .pack-cards .card{position:absolute;inset:0}
 .pulling .pack-cards{transform:translateY(-58%)}
@@ -158,8 +175,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .bar{position:absolute;top:calc(var(--sat) + 10px);left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:5}
 .bar-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;margin-right:10px;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--chrome);font-weight:700}
 .ghost{white-space:nowrap;flex:none;font-size:12px;letter-spacing:.2em;text-transform:uppercase;padding:9px 14px;border:1px solid rgba(255,255,255,.2);border-radius:999px;color:var(--paper)}
-#stackStage{--cw:min(70vw,48dvh,320px)}
-@supports not (height:1dvh){#stackStage{--cw:min(70vw,48vh,320px)}}
+#stackStage{z-index:3;--cw:min(70vw,48dvh,320px)}
+@supports not (height:1dvh){#stackStage{z-index:3;--cw:min(70vw,48vh,320px)}}
 .stack{position:relative;width:var(--cw);height:calc(var(--cw)*1.4);touch-action:none}
 .stack .card{--cw:inherit;position:absolute;left:0;top:0;width:100%;height:100%;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
 .stack .card.drag{transition:none}
@@ -213,6 +230,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 @media (prefers-reduced-motion:reduce){
+  .cta-arrow,.cta-line,.cta-head{animation:none!important}
+  .cta-arrow{transform:translateX(-38%)}
+  .cta-line{stroke-dashoffset:0;opacity:.5}
+  .cta-head{opacity:.5}
   .tear-dots{animation:none!important;opacity:1;filter:drop-shadow(0 0 4px #ffb81c) drop-shadow(0 0 10px rgba(255,184,28,.9))}
 
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -223,7 +244,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .slot{container-type:inline-size}
 .slot .card{--cw:calc(100cqw - 0px)}
 #playerStage .pp-hero .card{--cw:min(64vw,300px)}
-.stack.fan~.hint,.stack.fan~.counter{opacity:0}.hint,.counter{transition:opacity .3s}
+.hint,.counter{transition:opacity .3s}
+#stackStage.ready.fan .hint,#stackStage.ready.fan .counter,.stack.fan~.hint,.stack.fan~.counter{opacity:0}
 
 .photo.has-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 18%;pointer-events:none}
 .photo.has-photo svg,.photo.has-photo .soon,.photo.has-photo .num{display:none}
@@ -237,3 +259,5 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #lbPrev{left:4px}#lbNext{right:4px}
 #lbCap{position:absolute;bottom:calc(var(--sab) + 16px);left:0;right:0;text-align:center;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--chrome)}
 .pp .sub{color:var(--gold)}
+
+#stackStage.ready .stack.fan ~ .hint,#stackStage.ready .stack.fan ~ .counter{opacity:0}

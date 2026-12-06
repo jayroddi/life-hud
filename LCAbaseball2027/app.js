@@ -9,7 +9,10 @@
   };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const views = ['packStage', 'stackStage', 'binderStage', 'playerStage'];
-  const show = id => views.forEach(v => { $('#' + v).hidden = v !== id; });
+  const show = (id, keep) => views.forEach(v => {
+    if (keep && v === keep) { $('#' + v).hidden = false; return; }
+    $('#' + v).hidden = v !== id;
+  });
   let stackLive = false;
 
   /* ---------- sheen input (tilt + drag) ---------- */
@@ -124,21 +127,24 @@
     if (ripped) return; ripped = true; rip = null; vib([12, 30, 18]);
     setProgress(1); glow.style.width = '100%';
     pack.classList.add('ripped'); $('#hint').style.opacity = 0; tiltBtn.hidden = true;
-    const wait = reduce ? 50 : 1;
+    if (reduce) {
+      setTimeout(() => startStack(), 80);
+      return;
+    }
     setTimeout(() => {
       packWrap.classList.add('pulling');
-      setTimeout(() => {
-        packWrap.classList.add('dropping');
-        setTimeout(startStack, reduce ? 60 : 520);
-      }, reduce ? 60 : 760);
-    }, reduce ? wait : 420);
+      setTimeout(startStack, 760);
+    }, 420);
   }
 
   function resetPack() {
     ripped = false; rip = null;
     pack.classList.remove('ripped'); packWrap.classList.remove('pulling', 'dropping');
     packTop.style.transform = ''; glow.style.width = '0';
-    $('#hint').style.opacity = ''; $('#packCards').innerHTML = P.slice().reverse().map((p, k) => cardHTML(p, P.length - 1 - k)).join('');
+    $('#hint').style.opacity = '';
+    const fly = $('#packCards');
+    if (fly) { fly.removeAttribute('style'); packWrap.insertBefore(fly, packWrap.firstChild); }
+    fly.innerHTML = P.slice().reverse().map((p, k) => cardHTML(p, P.length - 1 - k)).join('');
     if (DOE && typeof DOE.requestPermission === 'function' && !reduce && !tiltOn) tiltBtn.hidden = false;
   }
   let tiltOn = false; addEventListener('deviceorientation', () => { tiltOn = true; }, { once: true });
@@ -157,26 +163,71 @@
     $('#counter').textContent = `${order[0] + 1} / ${P.length}`;
   };
   function startStack() {
-    show('stackStage'); stackLive = true; store.set(true);
+    stackLive = true; store.set(true);
     if (location.hash !== '#/') history.replaceState(null, '', '#/');
     $('#stackTitle').textContent = `${teamLabel} · ${C.set}`;
+    const fanOf = i => {
+      const k = i === 0 ? 0 : (i % 2 ? -1 : 1) * Math.ceil(i / 2);
+      return `translateX(${k * 15}%) translateY(${Math.abs(k) * 3 - 6}%) rotate(${k * 8}deg) scale(.66)`;
+    };
+    if (reduce) {
+      show('stackStage');
+      stack.innerHTML = allCards; order = P.map((_, i) => i);
+      layout();
+      $('#stackStage').classList.add('ready');
+      return;
+    }
+    const fly = $('#packCards');
+    const first = fly.getBoundingClientRect();
+    show('stackStage', 'packStage');
     stack.innerHTML = allCards; order = P.map((_, i) => i);
-    const cards = [...stack.children], mid = (P.length - 1) / 2;
-    if (reduce) { layout(); return; }
-    stack.classList.add('fan');
-    cards.forEach((c, i) => { c.style.zIndex = P.length - i; c.style.transform = 'translateY(60vh) scale(.9)'; });
+    const cards = [...stack.children];
+    cards.forEach((c, i) => {
+      c.style.transition = 'none';
+      c.style.opacity = '0';
+      c.style.pointerEvents = 'none';
+      c.style.zIndex = P.length - i;
+      c.style.transform = 'none';
+    });
+    const last = cards[0].getBoundingClientRect();
+    // lift the same cards out of the pack wrapper so they can travel while it falls
+    fly.style.transition = 'none';
+    fly.style.position = 'fixed';
+    fly.style.left = first.left + 'px';
+    fly.style.top = first.top + 'px';
+    fly.style.width = first.width + 'px';
+    fly.style.height = first.height + 'px';
+    fly.style.right = 'auto';
+    fly.style.bottom = 'auto';
+    fly.style.transform = 'none';
+    fly.style.transformOrigin = 'top left';
+    fly.style.zIndex = '5';
+    $('#packStage').appendChild(fly);
+    packWrap.classList.add('dropping');
+    const dx = last.left - first.left, dy = last.top - first.top, s = last.width / (first.width || 1);
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      cards.forEach((c, i) => {
-        const k = i === 0 ? 0 : (i % 2 ? -1 : 1) * Math.ceil(i / 2);
-        c.style.transitionDelay = (i * 60) + 'ms';
-        c.style.transform = `translateX(${k * 15}%) translateY(${Math.abs(k) * 3 - 6}%) rotate(${k * 8}deg) scale(.66)`;
-      });
+      fly.style.transition = 'transform .75s cubic-bezier(.22,.8,.22,1)';
+      fly.style.transform = `translate(${dx}px, ${dy}px) scale(${s})`;
       setTimeout(() => {
-        cards.forEach(c => c.style.transitionDelay = '');
-        stack.classList.remove('fan'); layout();
-      }, 1900);
+        cards.forEach(c => { c.style.opacity = '1'; c.style.pointerEvents = ''; });
+        fly.style.opacity = '0';
+        $('#stackStage').classList.add('ready');
+        stack.classList.add('fan');
+        cards.forEach((c, i) => {
+          c.style.transition = 'transform .7s cubic-bezier(.2,.8,.2,1), opacity .2s';
+          c.style.transitionDelay = (i * 55) + 'ms';
+          c.style.transform = fanOf(i);
+        });
+        setTimeout(() => {
+          cards.forEach(c => { c.style.transitionDelay = ''; });
+          stack.classList.remove('fan');
+          layout();
+          show('stackStage');
+        }, 1600);
+      }, 780);
     }));
   }
+
   let drag = null;
   stack.addEventListener('pointerdown', e => {
     const top = stack.children[order[0]]; if (!top || stack.classList.contains('fan')) return;
