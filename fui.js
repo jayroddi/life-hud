@@ -1713,10 +1713,13 @@
     drawGraph(now, t); drawPulse(now, t); drawRadar(dt); drawHabit(now);
     tickCountdown(now);
     if (!SHOT && (spN = (spN + 1) % 30) === 0) setTags(); else if (!SHOT) tickSp();
-    // timecode
+    // clock: 12-hour america/chicago, fixed width (` 7:04:29 pm` / `12:04:29 pm`)
     const d = new Date(REC ? recBase + now : Date.now());
-    const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(d);
-    $('tc').textContent = `${p}:${String(Math.floor(d.getMilliseconds() / 1000 * 30)).padStart(2, '0')}`;
+    const tp = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }).formatToParts(d);
+    const tg = k => (tp.find(x => x.type === k) || {}).value || '';
+    const mer = /^p/i.test(tg('dayPeriod')) ? 'pm' : 'am';
+    const tc = `${tg('hour').padStart(2, ' ')}:${tg('minute')}:${tg('second')} ${mer}`;
+    if ($('tc').textContent !== tc) $('tc').textContent = tc;
     // terminal typing
     if (!SHOT) termTick(dt);
     if (!SHOT && qCur && qTyped < qCur.text.length + 1) { qTyped += dt * 55; showQuote(Math.min(qCur.text.length, Math.floor(qTyped))); }
