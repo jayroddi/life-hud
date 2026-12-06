@@ -4,7 +4,7 @@
     first: PLAYER.first, last: PLAYER.last, bats: PLAYER.bats, throws: PLAYER.throws,
     gradYear: PLAYER.gradYear || PLAYER.grad, grad: PLAYER.grad || PLAYER.gradYear,
     ht: PLAYER.ht, wt: PLAYER.wt, bio: PLAYER.bio, meas: PLAYER.meas || [],
-    gallery: PLAYER.gallery || [],
+    gallery: PLAYER.gallery || [], galleryAlts: PLAYER.galleryAlts || [],
     ...s,
     slug: s.slug || `${PLAYER.slug}-${s.year || s.id || i}`
   });
@@ -51,7 +51,7 @@
 
   /* ---------- pack face (foil wrapper) ---------- */
   // base curve of the chevron: y at the edges, apex at the centre
-  const vy = x => 58 + 16 * (1 - Math.abs(x - 50) / 50);
+  const vy = x => 54 + 12 * (1 - Math.abs(x - 50) / 50);
   const vband = (a, b, fill, extra = '') => `<path d="M0 ${vy(0) + a} L50 ${vy(50) + a} L100 ${vy(100) + a} L100 ${vy(100) + b} L50 ${vy(50) + b} L0 ${vy(0) + b}Z" fill="${fill}" ${extra}/>`;
   const art = `<svg class="art" viewBox="0 0 100 162" preserveAspectRatio="none" aria-hidden="true">
     <defs>
@@ -73,28 +73,16 @@
   const panel = (cls, i) => photoPool[i] ? `<div class="pk-pnl ${cls}"><div class="in"><img src="${esc(photoPool[i])}" alt="" draggable="false" decoding="async" style="object-position:${esc(focusOf(photoPool[i], i))}"></div></div>` : '';
   const season = (latest.year || C.year) ? `${esc(latest.year || C.year)} SEASON` : 'SEASON';
   const countTxt = P.length + ' CARD' + (P.length === 1 ? '' : 'S');
-  const wmRaw = String(C.wordmark || 'today we ball').trim();
-  const wmWords = wmRaw.split(/\s+/);
-  // last word sits on its own line and gets the teal accent (e.g. "today we" / "ball")
-  const wmLines = (wmWords.length > 1 && wmRaw.length > 9)
-    ? [wmWords.slice(0, -1).join(' '), wmWords[wmWords.length - 1]]
-    : [wmRaw];
-  const wmLen = Math.max(...wmLines.map(l => l.length));
-  const wmSize = Math.min(wmLines.length > 1 ? .11 : .15, .86 / (wmLen * .62)).toFixed(4);
-  const wmHtml = wmLines.map((l, i) => `<i class="${i === wmLines.length - 1 && wmLines.length > 1 ? 'accent' : ''}">${esc(l)}</i>`).join('');
-  const wmCard = wmLines.length > 1
-    ? wmLines.map((l, i) => `<b class="${i === wmLines.length - 1 ? 'accent' : ''}">${esc(l)}</b>`).join('')
-    : (wmWords.length > 1
-        ? `<b>${esc(wmWords.slice(0, -1).join(' '))} <span class="accent">${esc(wmWords[wmWords.length - 1])}</span></b>`
-        : `<b>${esc(wmRaw)}</b>`);
-  const subTxt = [C.set, latest.city || C.city].filter(Boolean).join(' · ');
+  const logoSVG = (kind, cls) => kind === 'mark'
+    ? `<svg class="${cls}" viewBox="0 0 265.29 152.22" role="img" aria-label="today we ball"><use href="#twb-mark"/></svg>`
+    : `<svg class="${cls}" viewBox="0 0 280.77 196.22" role="img" aria-label="today we ball"><use href="#twb-lockup"/></svg>`;
   const sealImg = latest.logo || latest.eagle || 'img/lca-eagle.png';
   const faceFx = `<div class="fx-pillow"></div><div class="fx-env"></div><div class="fx-spec"></div><div class="fx-glint"></div><div class="fx-holo"></div><div class="fx-wrink"></div>`;
   const faceTop = `<div class="face">${art}<div class="weave"></div><div class="crimp t"></div>${faceFx}</div>`;
   const faceBody = `<div class="face">${art}<div class="weave"></div>
     ${panel('tl', 0)}${panel('tr', 1)}${panel('bl', 2)}${panel('br', 3)}
     <div class="fadeb"></div>
-    <div class="pk-lock"><div class="pk-plate"><div class="pk-wm" style="--wf:${wmSize}">${wmHtml}</div>${subTxt ? `<div class="lk-sub">${esc(subTxt)}</div>` : ''}</div></div>
+    <div class="twb-pack">${logoSVG('lockup','twb-lockup')}</div>
     <div class="pk-seal"><img src="${esc(sealImg)}" alt=""></div>
     <div class="t-season">${season}</div>
     <div class="t-name">${esc([PLAYER.first, PLAYER.last].filter(Boolean).join(" ")).toUpperCase()}</div>
@@ -191,7 +179,7 @@
       <div class="side front tpl">
         <div class="photo${p.photo ? ' has-photo' : ''}">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(fullName(p))}" draggable="false">` : `${fig}<span class="soon">photo soon</span>`}<div class="holo"></div><div class="sheen"></div></div>
         ${frontSVG(id)}
-        <div class="wm">${wmCard}<i>${esc(gradMark(p))}</i></div>
+        <div class="wm">${logoSVG('mark','twb-mark')}<i>${esc(gradMark(p))}</i></div>
         <div class="tab" style="--tf:${tabFs}">${tab.map(s => `<span>${esc(s)}</span>`).join('')}</div>
         ${badge.length ? `<div class="badge">${badge.map(s => `<span>${esc(s)}</span>`).join('')}</div>` : ''}
         <img class="crest" src="${esc(logo)}" alt="" draggable="false">
@@ -205,7 +193,8 @@
         <div class="back-top"><h4>${esc(fullName(p))}</h4><span class="cardno">card ${String(i + 1).padStart(2, '0')}</span></div>
         <div class="meta">${jersey(p) ? `#${esc(jersey(p))} · ` : ''}${esc(p.posLong)} · b/t ${esc(p.bats)}/${esc(p.throws)} · ${esc(classOf(p))}<br>ht ${esc(p.ht)} · wt ${esc(p.wt)}<br>${esc(p.team || '')} · ${esc(p.city || C.city || '')}</div>
         <div class="blurb">${esc(p.bio)}</div>
-        <table><tr>${head(p).map(h => `<th>${h}</th>`).join('')}</tr>${(p.stats||[]).map(r => `<tr>${r.map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>`).join('')}${totRow(p) ? `<tr class="tot">${totRow(p).map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>` : ''}</table>
+        <div class="stats-block"><div class="stats-label">sample stats</div>
+        <table><tr>${head(p).map(h => `<th>${h}</th>`).join('')}</tr>${(p.stats||[]).map(r => `<tr>${r.map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>`).join('')}${totRow(p) ? `<tr class="tot">${totRow(p).map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>` : ''}</table></div>
         <div class="cr">sample data · ${esc(p.teamShort || p.team || '')} ${esc(C.set || '')} · ${esc(p.city || C.city || '')} · ${esc(p.label || ((p.year || '') + ' season'))}</div>
       </div>
     </div></div>`;
@@ -229,12 +218,10 @@
   };
   pack.addEventListener('pointerdown', e => {
     if (ripped) return;
-    const r = pack.getBoundingClientRect(), y = e.clientY - r.top, tearY = r.height * .07;
+    const r = pack.getBoundingClientRect(), y = e.clientY - r.top;
     pack.setPointerCapture(e.pointerId);
-    const dir = ((e.clientX - r.left) / r.width) < .5 ? 'ltr' : 'rtl';
-    const tearing = y < tearY + 56 && y > tearY - 56;
-    if (tearing) applyDir(dir);
-    rip = { id: e.pointerId, x0: e.clientX, r, tearing, p: 0, last: 0, dir };
+    const tearing = y >= 0 && y < r.height * .26;
+    rip = { id: e.pointerId, x0: e.clientX, r, tearing, p: 0, last: 0, dir: null };
   });
   pack.addEventListener('pointermove', e => {
     if (!rip || e.pointerId !== rip.id) {
@@ -243,8 +230,14 @@
     }
     const { r } = rip;
     if (rip.tearing) {
-      const span = r.width * .7;
-      const raw = rip.dir === 'rtl' ? (rip.x0 - e.clientX) / span : (e.clientX - rip.x0) / span;
+      const dx = e.clientX - rip.x0;
+      if (!rip.dir) {
+        if (Math.abs(dx) < 10) return;
+        applyDir(dx < 0 ? 'rtl' : 'ltr');
+        rip.dir = tearDir;
+      }
+      const span = r.width * .55;
+      const raw = rip.dir === 'rtl' ? -dx / span : dx / span;
       const p = Math.max(0, Math.min(1, raw));
       rip.p = p; setProgress(p);
       if (p - rip.last > .2) { vib(8); rip.last = p; }
@@ -253,15 +246,47 @@
   });
   const endRip = e => {
     if (!rip || (e && e.pointerId !== rip.id)) return;
-    if (rip.tearing && !ripped) { if (rip.p > .55) finishRip(); else { packTop.style.transition = 'transform .25s'; setProgress(0); setTimeout(() => packTop.style.transition = '', 260); } }
+    if (rip.tearing && !ripped) { if (rip.p > .4) finishRip(); else { packTop.style.transition = 'transform .25s'; setProgress(0); setTimeout(() => packTop.style.transition = '', 260); } }
     rip = null;
   };
   pack.addEventListener('pointerup', endRip); pack.addEventListener('pointercancel', endRip);
 
+  function playTear(dir) {
+    if (ripped) return;
+    applyDir(dir);
+    if (reduce) { setProgress(1); finishRip(); return; }
+    packTop.style.transition = 'none';
+    let t0 = null;
+    const dur = 280;
+    const step = ts => {
+      if (ripped) return;
+      if (!t0) t0 = ts;
+      const p = Math.min(1, (ts - t0) / dur);
+      setProgress(p);
+      if (p < 1) requestAnimationFrame(step);
+      else finishRip();
+    };
+    requestAnimationFrame(step);
+  }
+  const openPackBtn = $('#openPack');
+  if (openPackBtn) openPackBtn.addEventListener('click', () => playTear('ltr'));
+  addEventListener('keydown', e => {
+    if (ripped) return;
+    const stage = $('#packStage');
+    if (!stage || stage.hidden) return;
+    if (typeof lb !== 'undefined' && lb && !lb.hidden) return;
+    if (e.target && e.target.closest && e.target.closest('button, input, textarea')) return;
+    if (e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault(); playTear(e.key === 'ArrowRight' || e.key !== 'ArrowLeft' ? 'ltr' : 'rtl');
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault(); playTear('rtl');
+    }
+  });
+
   function finishRip() {
     if (ripped) return; ripped = true; rip = null; vib([12, 30, 18]);
     setProgress(1); glow.style.width = '100%';
-    pack.classList.add('ripped'); $('#hint').style.opacity = 0; tiltBtn.hidden = true;
+    pack.classList.add('ripped'); $('#hint').style.opacity = 0; if (openPackBtn) openPackBtn.style.opacity = 0; if (openPackBtn) openPackBtn.disabled = true; tiltBtn.hidden = true;
     if (reduce) {
       setTimeout(() => startStack(), 80);
       return;
@@ -277,6 +302,7 @@
     pack.classList.remove('ripped', 'tear-rtl', 'tear-ltr'); packWrap.classList.remove('pulling', 'dropping');
     packTop.style.transform = ''; packTop.style.removeProperty('--rot'); glow.style.width = '0';
     $('#hint').style.opacity = '';
+    if (openPackBtn) { openPackBtn.style.opacity = ''; openPackBtn.disabled = false; }
     const fly = $('#packCards');
     if (fly) { fly.removeAttribute('style'); packWrap.insertBefore(fly, packWrap.firstChild); }
     fly.innerHTML = P.slice().reverse().map((p, k) => cardHTML(p, P.length - 1 - k)).join('');
@@ -425,13 +451,14 @@
       </div>
       <h2>measurables <em>sample data</em></h2>
       <div class="chips m">${p.meas.map(m => `<div class="chip"><b>${esc(m[1])}</b><span>${esc(m[0])}</span></div>`).join('')}</div>
-      <h2>stats <em>sample data</em></h2>
+      <h2>stats</h2>
+      <div class="stats-block"><div class="stats-label">sample stats</div>
       <table class="stats"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead>
-        <tbody>${p.stats.map(r => `<tr>${r.map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>`).join('')}${totRow(p) ? `<tr class="tot">${totRow(p).map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>` : ''}</tbody></table>
+        <tbody>${p.stats.map(r => `<tr>${r.map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>`).join('')}${totRow(p) ? `<tr class="tot">${totRow(p).map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>` : ''}</tbody></table></div>
       <h2>highlights</h2>
       <div class="media">
         <div class="ph vid"><span>reel coming soon</span></div>
-        ${(p.gallery||[]).map((src, gi) => `<button type="button" class="ph shot" data-i="${gi}" aria-label="${esc(fullName(p))} photo ${gi+1}"><img src="${esc(src)}" alt="${esc(fullName(p))}"></button>`).join('')}
+        ${(p.gallery||[]).map((src, gi) => { const alt = (PLAYER.galleryAlts && PLAYER.galleryAlts[gi]) || (fullName(p) + ' photo ' + (gi + 1)); return `<button type="button" class="ph shot" data-i="${gi}" aria-label="${esc(alt)}"><img src="${esc(src)}" alt="${esc(alt)}"></button>`; }).join('')}
       </div>
       ${(p.gallery&&p.gallery.length) ? '<p class="pic-credit">some photos by AG Photography</p>' : ''}
       <div class="actions"><button id="ppShare">share card</button><button class="alt" id="ppRoster">seasons ▦</button></div>
@@ -455,14 +482,14 @@
   /* ---------- lightbox ---------- */
   const lb = $('#lb'), lbImg = $('#lbImg'), lbCap = $('#lbCap');
   let lbList = [], lbI = 0, lbDrag = null;
-  let lbAlt = '';
+  let lbAlt = '', lbAlts = [];
   const showLb = () => {
     if (!lbList.length) return;
     lbImg.src = lbList[lbI];
-    lbImg.alt = lbAlt;
+    lbImg.alt = (lbAlts[lbI] || lbAlt || '');
     lbCap.textContent = (lbI + 1) + ' / ' + lbList.length;
   };
-  const openLb = (list, i, alt) => { lbList = list || []; lbI = i || 0; lbAlt = alt || ''; lb.hidden = false; showLb(); };
+  const openLb = (list, i, alts) => { lbList = list || []; lbI = i || 0; lbAlts = Array.isArray(alts) ? alts : []; lbAlt = typeof alts === 'string' ? alts : ''; lb.hidden = false; showLb(); };
   const closeLb = () => { lb.hidden = true; lbImg.removeAttribute('src'); };
   const lbStep = d => { if (!lbList.length) return; lbI = (lbI + d + lbList.length) % lbList.length; showLb(); };
   $('#lbClose').onclick = closeLb;

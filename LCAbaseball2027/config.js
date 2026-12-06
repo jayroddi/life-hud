@@ -1,7 +1,7 @@
 /* One pack. Each object in player.seasons becomes one card in that pack.
    For now these are uniform-style cards with the same player content.
    Only photo, colors, hue and rarity change per card. Do not invent years or teams.
-   Card front template (topps-now style, our own marks): per season set
+   Card front template (our own marks): per season set
    colors { primary: panel + stripe + highlights, secondary: second sliver, stripe }, all read from that
    uniform, plus badge (big stacked words mid-left, or empty), tagline (caps on the dark band),
    tab ("2027|season", lines split with |), and logo (path to the mark in the bottom-left panel; all four use the Eagles logo for now).
@@ -21,7 +21,7 @@ window.PACK = {
     gradYear: "2028",
     ht: "5'10\"",
     wt: "185",
-    bio: "card #1 in the pack. bio, real stats and highlight reels drop here soon",
+    bio: "bio and highlight reels drop here soon",
     meas: [["60 yd", "—"], ["exit velo", "—"], ["throw velo", "—"], ["pop / home to 1st", "—"]],
     gallery: [
       "img/g-jog.webp",
@@ -45,6 +45,29 @@ window.PACK = {
       "img/g-extra-20.webp",
       "img/g-extra-21.webp",
       "img/g-extra-22.webp"
+    ],
+    galleryAlts: [
+      "Gabriel Montanari trotting in a yellow Legacy jersey with his glove",
+      "Gabriel Montanari in a fielding ready stance, yellow jersey, glove down",
+      "Gabriel Montanari batting in a yellow jersey with teammates behind the cage",
+      "Gabriel Montanari mid-swing in a yellow jersey",
+      "Gabriel Montanari stepping on a base in a yellow jersey",
+      "Gabriel Montanari batting in a green pinstripe jersey",
+      "Gabriel Montanari throwing from the outfield, yellow jersey number 3",
+      "Gabriel Montanari running the bases in a yellow jersey",
+      "Gabriel Montanari in his batting follow-through, yellow jersey",
+      "Gabriel Montanari dashing toward a base in a yellow jersey",
+      "Gabriel Montanari sprinting in a yellow jersey, back to the camera",
+      "Gabriel Montanari fielding a ground ball in a yellow jersey",
+      "close-up of Gabriel Montanari in a yellow Legacy jersey and helmet",
+      "Gabriel Montanari standing with teammates on the field",
+      "Gabriel Montanari batting in a green pinstripe jersey with a catcher behind the plate",
+      "Gabriel Montanari catching at night under the LCA lights",
+      "Gabriel Montanari running at night on the LCA field",
+      "Gabriel Montanari running in from the outfield at dusk",
+      "Legacy baseball scoreboard reading 001",
+      "Gabriel Montanari batting in a red jersey",
+      "a play at the plate with Gabriel Montanari in a red jersey"
     ],
     seasons: [
       {
