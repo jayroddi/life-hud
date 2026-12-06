@@ -421,12 +421,13 @@ html.shot .ml-tile.glow::after { animation: none; box-shadow: inset 0 0 0 2px #F
 #mlb.narrow .ml-chips { flex-wrap: nowrap; gap: calc(5px * var(--ui, 1)); padding: 0 8px calc(8px * var(--ui, 1)); }
 #mlb.narrow .ml-chip { padding: 0 calc(8px * var(--ui, 1)); font-size: calc(11px * var(--ui, 1)); gap: .3em; min-height: calc(26px * var(--ui, 1)); }
 
-/* 10 current location: profile square (same size/style as the spotify album cover) left of the globe */
-.loc { display: flex; align-items: center; gap: 9px; height: 100%; min-width: 0; }
+/* 10 current location: profile square (same size/style as the spotify album cover) left of the globe.
+   the photo + globe are a centered group, with a modest gap — the globe box stays square at module height so it does not stretch across the row. */
+.loc { display: flex; align-items: center; justify-content: center; gap: clamp(24px, 12%, 40px); height: 100%; min-width: 0; }
 #globebtn { cursor: pointer; height: 100%; }
 #globebtn:focus-visible { outline: none; }
 #w10:hover, #w10:focus-within { box-shadow: inset 0 0 0 1px var(--teal); }
-#globe-box { flex: 1 1 auto; position: relative; min-width: 0; height: 100%; overflow: hidden; }
+#globe-box { flex: 0 0 auto; position: relative; height: 100%; aspect-ratio: 1; overflow: hidden; }
 #globe-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 html.glb-on, html.glb-on body { overflow: hidden; }
 #glb { position: fixed; inset: 0; z-index: 45; display: none; flex-direction: column; background: var(--bg); }
