@@ -63,6 +63,8 @@
   const fig = `<svg viewBox="0 0 100 80" aria-hidden="true"><circle cx="50" cy="26" r="15" fill="#000"/><path d="M14 80 C14 54 32 44 50 44 C68 44 86 54 86 80Z" fill="#000"/></svg>`;
   const lastName = p => (p.last && p.last.length === 1) ? (p.first + ' ' + p.last) : (p.last || p.first);
   const firstLine = p => (p.last && p.last.length > 1) ? p.first : '';
+  const fullName = p => (p.first + ' ' + (p.last || '')).trim();
+  const baseTitle = document.title;
   const teamLabel = C.teamShort || C.brand;
   const teamOnCard = C.teamLockup || (C.teamShort && C.team ? `${C.team} (${C.teamShort})` : (C.team || teamLabel));
   const gradMark = p => {
@@ -97,7 +99,7 @@
   const cardHTML = (p, i) => `<div class="card" data-r="${p.rarity}" data-slug="${p.slug}" style="--h:${p.hue}">
     <div class="card-in">
       <div class="side front">
-        <div class="photo${p.photo ? ' has-photo' : ''}">${p.photo ? `<img src="${esc(p.photo)}" alt="" draggable="false">` : `${fig}<span class="soon">photo soon</span>`}<div class="holo"></div><div class="sheen"></div></div>
+        <div class="photo${p.photo ? ' has-photo' : ''}">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(fullName(p))}" draggable="false">` : `${fig}<span class="soon">photo soon</span>`}<div class="holo"></div><div class="sheen"></div></div>
         <span class="setmk">${esc(gradMark(p))}</span>
         ${p.rookie ? '<span class="rk">RK</span>' : ''}
         <div class="nameplate">
@@ -312,12 +314,14 @@
       <h2>highlights</h2>
       <div class="media">
         <div class="ph vid"><span>reel coming soon</span></div>
-        ${(p.gallery||[]).map((src, gi) => `<button type="button" class="ph shot" data-i="${gi}" aria-label="photo ${gi+1}"><img src="${esc(src)}" alt=""></button>`).join('')}
+        ${(p.gallery||[]).map((src, gi) => `<button type="button" class="ph shot" data-i="${gi}" aria-label="${esc(fullName(p))} photo ${gi+1}"><img src="${esc(src)}" alt="${esc(fullName(p))}"></button>`).join('')}
       </div>
+      ${(p.gallery&&p.gallery.length) ? '<p class="pic-credit">some photos by AG Photography</p>' : ''}
       <div class="actions"><button id="ppShare">share card</button><button class="alt" id="ppRoster">roster ▦</button></div>
       <p class="fine">demo build · sample players and sample data</p>
     </div>`;
     show('playerStage'); st.scrollTop = 0;
+    document.title = fullName(p) + ' · ' + baseTitle;
     const card = $('.pp-hero .card', st);
     card.addEventListener('click', () => card.classList.toggle('flipped'));
     $('#ppBack').onclick = () => { if (stackLive) go(''); else go('roster'); };
@@ -327,19 +331,21 @@
       try { if (navigator.share) { await navigator.share({ title: `${p.first} ${p.last}`.trim(), url }); return; } } catch (e) { return; }
       try { await navigator.clipboard.writeText(url); toast('link copied'); } catch (e) { toast(url); }
     };
-    st.querySelectorAll('.ph.shot').forEach(btn => btn.onclick = () => openLb(p.gallery, +btn.dataset.i));
+    st.querySelectorAll('.ph.shot').forEach(btn => btn.onclick = () => openLb(p.gallery, +btn.dataset.i, fullName(p)));
   }
   function toast(t) { const d = document.createElement('div'); d.className = 'toast fade-in'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
 
   /* ---------- lightbox ---------- */
   const lb = $('#lb'), lbImg = $('#lbImg'), lbCap = $('#lbCap');
   let lbList = [], lbI = 0, lbDrag = null;
+  let lbAlt = '';
   const showLb = () => {
     if (!lbList.length) return;
     lbImg.src = lbList[lbI];
+    lbImg.alt = lbAlt;
     lbCap.textContent = (lbI + 1) + ' / ' + lbList.length;
   };
-  const openLb = (list, i) => { lbList = list || []; lbI = i || 0; lb.hidden = false; showLb(); };
+  const openLb = (list, i, alt) => { lbList = list || []; lbI = i || 0; lbAlt = alt || ''; lb.hidden = false; showLb(); };
   const closeLb = () => { lb.hidden = true; lbImg.removeAttribute('src'); };
   const lbStep = d => { if (!lbList.length) return; lbI = (lbI + d + lbList.length) % lbList.length; showLb(); };
   $('#lbClose').onclick = closeLb;
@@ -361,10 +367,12 @@
 
   /* ---------- routing ---------- */
   const go = r => { location.hash = '#/' + r; };
+  const slugAlias = { 'gabriel-montanari': 'gabriel' };
   function route() {
-    const r = (location.hash || '').replace(/^#\/?/, '');
+    const r = slugAlias[(location.hash || '').replace(/^#\/?/, '')] || (location.hash || '').replace(/^#\/?/, '');
     const p = P.find(x => x.slug === r);
     if (p) return renderPlayer(p);
+    document.title = baseTitle;
     if (r === 'roster') return renderBinder();
     if (stackLive) { show('stackStage'); return; }
     if (store.get() && r !== 'pack') return renderBinder();
