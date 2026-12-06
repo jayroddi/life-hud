@@ -73,14 +73,20 @@
   const panel = (cls, i) => photoPool[i] ? `<div class="pk-pnl ${cls}"><div class="in"><img src="${esc(photoPool[i])}" alt="" draggable="false" decoding="async" style="object-position:${esc(focusOf(photoPool[i], i))}"></div></div>` : '';
   const season = (latest.year || C.year) ? `${esc(latest.year || C.year)} SEASON` : 'SEASON';
   const countTxt = P.length + ' CARD' + (P.length === 1 ? '' : 'S');
-  const wmRaw = String(C.wordmark || 'showcase').trim();
+  const wmRaw = String(C.wordmark || 'today we ball').trim();
   const wmWords = wmRaw.split(/\s+/);
-  const wmLines = (wmRaw.length > 9 && wmWords.length > 1)
-    ? (() => { let best = [wmRaw, ''], bd = 1e9; for (let k = 1; k < wmWords.length; k++) { const a = wmWords.slice(0, k).join(' '), b = wmWords.slice(k).join(' '), d = Math.abs(a.length - b.length); if (d < bd) { bd = d; best = [a, b]; } } return best; })()
+  // last word sits on its own line and gets the teal accent (e.g. "today we" / "ball")
+  const wmLines = (wmWords.length > 1 && wmRaw.length > 9)
+    ? [wmWords.slice(0, -1).join(' '), wmWords[wmWords.length - 1]]
     : [wmRaw];
   const wmLen = Math.max(...wmLines.map(l => l.length));
-  const wmSize = Math.min(wmLines.length > 1 ? .115 : .15, .8 / (wmLen * .7)).toFixed(4);
-  const wmHtml = wmLines.map(l => `<i>${esc(l)}</i>`).join('');
+  const wmSize = Math.min(wmLines.length > 1 ? .11 : .15, .86 / (wmLen * .62)).toFixed(4);
+  const wmHtml = wmLines.map((l, i) => `<i class="${i === wmLines.length - 1 && wmLines.length > 1 ? 'accent' : ''}">${esc(l)}</i>`).join('');
+  const wmCard = wmLines.length > 1
+    ? wmLines.map((l, i) => `<b class="${i === wmLines.length - 1 ? 'accent' : ''}">${esc(l)}</b>`).join('')
+    : (wmWords.length > 1
+        ? `<b>${esc(wmWords.slice(0, -1).join(' '))} <span class="accent">${esc(wmWords[wmWords.length - 1])}</span></b>`
+        : `<b>${esc(wmRaw)}</b>`);
   const subTxt = [C.set, latest.city || C.city].filter(Boolean).join(' · ');
   const sealImg = latest.logo || latest.eagle || 'img/lca-eagle.png';
   const faceFx = `<div class="fx-pillow"></div><div class="fx-env"></div><div class="fx-spec"></div><div class="fx-glint"></div><div class="fx-holo"></div><div class="fx-wrink"></div>`;
@@ -185,7 +191,7 @@
       <div class="side front tpl">
         <div class="photo${p.photo ? ' has-photo' : ''}">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(fullName(p))}" draggable="false">` : `${fig}<span class="soon">photo soon</span>`}<div class="holo"></div><div class="sheen"></div></div>
         ${frontSVG(id)}
-        <div class="wm"><b>${esc(C.wordmark || 'showcase')}</b><i>${esc(gradMark(p))}</i></div>
+        <div class="wm">${wmCard}<i>${esc(gradMark(p))}</i></div>
         <div class="tab" style="--tf:${tabFs}">${tab.map(s => `<span>${esc(s)}</span>`).join('')}</div>
         ${badge.length ? `<div class="badge">${badge.map(s => `<span>${esc(s)}</span>`).join('')}</div>` : ''}
         <img class="crest" src="${esc(logo)}" alt="" draggable="false">
@@ -208,18 +214,27 @@
 
   /* ---------- rip gesture ---------- */
   const pack = $('#pack'), packTop = $('#packTop'), glow = $('#tearGlow'), packWrap = $('#packWrap');
-  let rip = null, ripped = false;
+  let rip = null, ripped = false, tearDir = 'ltr';
   const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+  const applyDir = d => {
+    tearDir = d === 'rtl' ? 'rtl' : 'ltr';
+    pack.classList.toggle('tear-rtl', tearDir === 'rtl');
+    pack.classList.toggle('tear-ltr', tearDir === 'ltr');
+  };
   const setProgress = p => {
     glow.style.width = (p * 100) + '%';
-    packTop.style.transform = `rotate(${-p * 7}deg) translateY(${-p * 6}px)`;
-    packTop.style.setProperty('--rot', (-p * 7) + 'deg');
+    const rot = (tearDir === 'rtl' ? p : -p) * 7;
+    packTop.style.transform = `rotate(${rot}deg) translateY(${-p * 6}px)`;
+    packTop.style.setProperty('--rot', rot + 'deg');
   };
   pack.addEventListener('pointerdown', e => {
     if (ripped) return;
     const r = pack.getBoundingClientRect(), y = e.clientY - r.top, tearY = r.height * .07;
     pack.setPointerCapture(e.pointerId);
-    rip = { id: e.pointerId, x0: e.clientX, r, tearing: y < tearY + 56 && y > tearY - 56, p: 0, last: 0 };
+    const dir = ((e.clientX - r.left) / r.width) < .5 ? 'ltr' : 'rtl';
+    const tearing = y < tearY + 56 && y > tearY - 56;
+    if (tearing) applyDir(dir);
+    rip = { id: e.pointerId, x0: e.clientX, r, tearing, p: 0, last: 0, dir };
   });
   pack.addEventListener('pointermove', e => {
     if (!rip || e.pointerId !== rip.id) {
@@ -228,7 +243,9 @@
     }
     const { r } = rip;
     if (rip.tearing) {
-      const p = Math.max(0, Math.min(1, (e.clientX - rip.x0) / (r.width * .7)));
+      const span = r.width * .7;
+      const raw = rip.dir === 'rtl' ? (rip.x0 - e.clientX) / span : (e.clientX - rip.x0) / span;
+      const p = Math.max(0, Math.min(1, raw));
       rip.p = p; setProgress(p);
       if (p - rip.last > .2) { vib(8); rip.last = p; }
       if (p >= 1) finishRip();
@@ -256,9 +273,9 @@
   }
 
   function resetPack() {
-    ripped = false; rip = null;
-    pack.classList.remove('ripped'); packWrap.classList.remove('pulling', 'dropping');
-    packTop.style.transform = ''; glow.style.width = '0';
+    ripped = false; rip = null; tearDir = 'ltr';
+    pack.classList.remove('ripped', 'tear-rtl', 'tear-ltr'); packWrap.classList.remove('pulling', 'dropping');
+    packTop.style.transform = ''; packTop.style.removeProperty('--rot'); glow.style.width = '0';
     $('#hint').style.opacity = '';
     const fly = $('#packCards');
     if (fly) { fly.removeAttribute('style'); packWrap.insertBefore(fly, packWrap.firstChild); }
