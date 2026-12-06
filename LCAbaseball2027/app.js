@@ -77,22 +77,40 @@
   const hitHead = ['YR', 'G', 'AB', 'H', '2B', 'HR', 'RBI', 'SB'], pitHead = ['YR', 'G', 'IP', 'W', 'ERA', 'K', 'BB'];
   const head = p => p.kind === 'pitch' ? pitHead : hitHead;
   const fmt = (v, i, p) => p.kind === 'pitch' && i === 4 ? Number(v).toFixed(2) : p.kind === 'pitch' && i === 2 ? Number(v).toFixed(1) : v;
+  const totRow = p => {
+    if (!p.stats || !p.stats.length) return null;
+    const cols = p.stats[0].length;
+    const era = p.kind === 'pitch' ? 4 : -1;
+    const out = [];
+    for (let j = 0; j < cols; j++) {
+      if (j === 0) { out.push('TOT'); continue; }
+      if (j === era) { out.push('—'); continue; }
+      let s = 0;
+      for (const r of p.stats) {
+        const n = Number(r[j]);
+        if (!Number.isNaN(n)) s += n;
+      }
+      out.push(p.kind === 'pitch' && j === 2 ? Number(s.toFixed(1)) : s);
+    }
+    return out;
+  };
   const cardHTML = (p, i) => `<div class="card" data-r="${p.rarity}" data-slug="${p.slug}" style="--h:${p.hue}">
     <div class="card-in">
       <div class="side front">
-        <div class="photo${p.photo ? ' has-photo' : ''}">${p.photo ? `<img src="${esc(p.photo)}" alt="" draggable="false">` : `${fig}<span class="num">${esc(p.num)}</span><span class="soon">photo soon</span>`}<div class="holo"></div><div class="sheen"></div></div>
-        <span class="cno">#${String(i + 1).padStart(2, '0')}</span><span class="setmk">${esc(gradMark(p))}</span>
+        <div class="photo${p.photo ? ' has-photo' : ''}">${p.photo ? `<img src="${esc(p.photo)}" alt="" draggable="false">` : `${fig}<span class="soon">photo soon</span>`}<div class="holo"></div><div class="sheen"></div></div>
+        <span class="setmk">${esc(gradMark(p))}</span>
         ${p.rookie ? '<span class="rk">RK</span>' : ''}
-        <div class="nameplate"><span class="pos">${esc(p.pos)}</span>
-          <span class="fn">${esc(firstLine(p))}</span><span class="ln">${esc(lastName(p))}</span>
+        <div class="nameplate">
+          <span class="jnum" data-digits="${String(p.num).length}" aria-label="jersey ${esc(p.num)}">${esc(p.num)}</span>
+          <div class="id"><span class="fn">${esc(firstLine(p))}</span><span class="ln">${esc(lastName(p))}</span><span class="pos">${esc(p.pos)}</span></div>
           <span class="tm"><span class="school">${esc(teamOnCard)}</span>${p.serial ? `<span class="serial">${esc(p.serial)}</span>` : `<span class="rarity">${esc(p.rarity)}</span>`}</span></div>
       </div>
       <div class="side back">
-        <h4>${esc((p.first + ' ' + (p.last || '')).trim())}</h4>
-        <div class="meta">${esc(p.posLong)} · b/t ${esc(p.bats)}/${esc(p.throws)} · ${esc(classOf(p))}<br>ht ${esc(p.ht)} · wt ${esc(p.wt)}<br>${esc(C.team)} · ${esc(C.city)}</div>
+        <div class="back-top"><h4>${esc((p.first + ' ' + (p.last || '')).trim())}</h4><span class="cardno">card ${String(i + 1).padStart(2, '0')}</span></div>
+        <div class="meta">#${esc(p.num)} · ${esc(p.posLong)} · b/t ${esc(p.bats)}/${esc(p.throws)} · ${esc(classOf(p))}<br>ht ${esc(p.ht)} · wt ${esc(p.wt)}<br>${esc(C.team)} · ${esc(C.city)}</div>
         <div class="blurb">${esc(p.bio)}</div>
-        <table><tr>${head(p).map(h => `<th>${h}</th>`).join('')}</tr>${p.stats.map(r => `<tr>${r.map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>`).join('')}</table>
-        <div class="cr">#${String(i + 1).padStart(2, '0')} · sample data · ${esc(C.brand)} ${esc(C.set)} · ${esc(C.city)} · ${esc(C.year)} season · demo</div>
+        <table><tr>${head(p).map(h => `<th>${h}</th>`).join('')}</tr>${p.stats.map(r => `<tr>${r.map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>`).join('')}${totRow(p) ? `<tr class="tot">${totRow(p).map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>` : ''}</table>
+        <div class="cr">sample data · ${esc(C.brand)} ${esc(C.set)} · ${esc(C.city)} · ${esc(C.year)} season</div>
       </div>
     </div></div>`;
   const allCards = P.map(cardHTML).join('');
@@ -290,7 +308,7 @@
       <div class="chips m">${p.meas.map(m => `<div class="chip"><b>${esc(m[1])}</b><span>${esc(m[0])}</span></div>`).join('')}</div>
       <h2>stats <em>sample data</em></h2>
       <table class="stats"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead>
-        <tbody>${p.stats.map(r => `<tr>${r.map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+        <tbody>${p.stats.map(r => `<tr>${r.map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>`).join('')}${totRow(p) ? `<tr class="tot">${totRow(p).map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>` : ''}</tbody></table>
       <h2>highlights</h2>
       <div class="media">
         <div class="ph vid"><span>reel coming soon</span></div>
