@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>straight outta fuji</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:,">
+<link rel="preload" as="image" imagesrcset="img/bw-2026-12-05-720.jpg 720w, img/bw-2026-12-05-1200.jpg 1200w, img/bw-2026-12-05-2048.jpg 2048w" imagesizes="(min-width: 900px) 70vw, 100vw" fetchpriority="high">
+<style>
+:root{--bandh:30px;--hudh:44px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+--availh:calc(100vh - var(--bandh)*2 - var(--sat) - var(--sab) - var(--hudh)*2);
+--font:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
+@supports (height:100dvh){:root{--availh:calc(100dvh - var(--bandh)*2 - var(--sat) - var(--sab) - var(--hudh)*2)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#fff;overscroll-behavior:none;font-family:var(--font)}
+body{position:fixed;inset:0;overflow:hidden;-webkit-text-size-adjust:100%}
+#feed{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#feed::-webkit-scrollbar{display:none}
+.day{height:100vh;height:100dvh;position:relative;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;contain:layout paint style}
+.stage{--bg:0 0 0;--ink:255 255 255;--band:0 0 0;--hole:30 30 30;--p:0;
+position:absolute;inset:0;background:rgb(var(--bg));color:rgb(var(--ink));touch-action:pan-y;
+user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none;cursor:grab}
+.stage.grabbing{cursor:grabbing}
+.track{position:absolute;top:0;left:0;height:100%;width:200%;display:flex;transform:translate3d(calc(var(--p)*-50%),0,0);will-change:transform}
+.frame{margin:0;flex:0 0 50%;position:relative;display:grid;place-items:center;
+padding:calc(var(--bandh) + var(--sat) + var(--hudh)) 0 calc(var(--bandh) + var(--sab) + var(--hudh))}
+/* film base: two bands of sprocket holes that ride the track */
+.holes{position:absolute;left:0;width:100%;height:var(--bandh);background:rgb(var(--band));pointer-events:none}
+.holes.top{top:var(--sat)}.holes.bot{bottom:var(--sab)}
+.holes::after{content:"";position:absolute;inset:0;background:rgb(var(--hole));
+-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='30'%3E%3Crect x='8' y='11' width='10' height='8' rx='2' fill='%23000'/%3E%3C/svg%3E") 0 0/26px 30px repeat-x;
+mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='30'%3E%3Crect x='8' y='11' width='10' height='8' rx='2' fill='%23000'/%3E%3C/svg%3E") 0 0/26px 30px repeat-x}
+.edge{position:absolute;font-size:8px;letter-spacing:.14em;opacity:.38;white-space:nowrap;pointer-events:none}
+.edge.top{top:calc(var(--sat) + var(--bandh) + var(--hudh) - 8px);left:max(14px,env(safe-area-inset-left))}
+.edge.bot{bottom:calc(var(--sab) + var(--bandh) + var(--hudh) - 8px);right:max(14px,env(safe-area-inset-right))}
+.ph{display:block;object-fit:cover;background-size:cover;background-position:center;aspect-ratio:var(--ar);height:auto;-webkit-user-drag:none;pointer-events:none}
+.f-bw .ph{width:min(100%,calc(var(--availh)*var(--ar)));background-color:#0a0a0a}
+.f-co .ph{width:min(calc(100% - 36px),calc(var(--availh)*var(--ar)));border-radius:3px;background-color:#222;
+box-shadow:0 22px 60px -24px rgb(var(--ink)/calc(.42*var(--p)));filter:brightness(calc(.7 + .3*var(--p)))}
+.f-co::before{content:"";position:absolute;inset:0}
+/* hud type, tiny, lowercase, rides the page colors */
+.hud{position:absolute;left:0;right:0;display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.06em;
+padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right));height:var(--hudh);pointer-events:none;z-index:4}
+.hud.top{top:calc(var(--sat) + var(--bandh))}.hud.bot{bottom:calc(var(--sab) + var(--bandh))}
+.mark{font-weight:400;opacity:.86}.tag{opacity:.4}
+.stamp{display:grid;height:1.3em;line-height:1.3em;overflow:hidden}
+.stamp .s{grid-area:1/1;white-space:nowrap;transition:transform .5s cubic-bezier(.7,0,.2,1),opacity .35s ease}
+.s-co{transform:translateY(105%);opacity:0}
+.is-co .s-bw{transform:translateY(-105%);opacity:0}.is-co .s-co{transform:none;opacity:1}
+.count{display:flex;gap:1px;font-variant-numeric:tabular-nums;opacity:.9}
+.roll{display:grid;height:1.3em;line-height:1.3em;overflow:hidden}
+.roll .n{display:block}
+.roll.l{margin-left:.1ch}
+.r{grid-area:1/1;transition:transform .32s steps(4,end),opacity .2s}
+.r-b{transform:translateY(105%);opacity:0}
+.is-co .r-a{transform:translateY(-105%);opacity:0}.is-co .r-b{transform:none;opacity:1}
+.count.tick{animation:tick .22s steps(3,end)}
+@keyframes tick{0%{transform:translateX(0)}33%{transform:translateX(-2px)}66%{transform:translateX(1px)}100%{transform:none}}
+/* color state washes: drift softly and bloom once on reveal */
+.blobs{position:absolute;inset:-25%;opacity:0;pointer-events:none;filter:blur(40px);transform:translateZ(0)}
+.blobs i{position:absolute;width:70%;height:70%;border-radius:50%;opacity:.7;will-change:transform}
+.blobs i:nth-child(1){left:-5%;top:-5%}.blobs i:nth-child(2){right:-8%;top:20%}.blobs i:nth-child(3){left:20%;bottom:-12%}
+.live .blobs i:nth-child(1){animation:d1 17s ease-in-out infinite alternate}
+.live .blobs i:nth-child(2){animation:d2 21s ease-in-out infinite alternate}
+.live .blobs i:nth-child(3){animation:d3 19s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate3d(18%,22%,0) scale(1.15)}}
+@keyframes d2{to{transform:translate3d(-24%,12%,0) scale(.9)}}
+@keyframes d3{to{transform:translate3d(14%,-20%,0) scale(1.2)}}
+.bloom{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 100% 50%,rgb(255 255 255/.7),rgb(255 255 255/0) 55%);mix-blend-mode:soft-light}
+.pop .bloom{animation:bloom 1s cubic-bezier(.2,.7,.2,1) 1}
+@keyframes bloom{0%{opacity:.9;transform:scale(.2);transform-origin:100% 50%}100%{opacity:0;transform:scale(2.4);transform-origin:100% 50%}}
+.hint{position:absolute;left:0;right:0;bottom:calc(var(--sab) + var(--bandh) + var(--hudh) + 14px);text-align:center;font-size:10px;letter-spacing:.14em;opacity:.55;pointer-events:none;z-index:4;transition:opacity .4s}
+.hint em{font-style:normal;display:inline-block;margin-left:.7em;animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(7px)}}
+.hint.gone{opacity:0}
+.end{background:#000;display:grid;place-items:center;text-align:center}
+.endmsg p{margin:0 0 10px;font-size:13px;letter-spacing:.08em}
+.endmsg .s{font-size:10px;opacity:.45;letter-spacing:.14em}
+@media (min-width:900px){.hud{font-size:12px}.edge{font-size:9px}}
+@media (prefers-reduced-motion:reduce){
+.stamp .s,.r{transition:none}.count.tick,.pop .bloom,.hint em,.live .blobs i{animation:none!important}
+#feed{scroll-behavior:auto}}
+
+</style>
+</head>
+<body>
+<main id="feed">
+<section class="day" data-i="0" data-th='{"tint": "240 223 215", "band": "207 184 174", "hole": "250 242 238", "ink": "47 36 30", "washes": ["217 200 174", "254 196 187", "246 215 200"]}'>
+<div class="stage" tabindex="0" aria-label="photo of the day, swipe sideways to advance the film">
+<div class="blobs" aria-hidden="true"><i style="background:rgb(217 200 174)"></i><i style="background:rgb(254 196 187)"></i><i style="background:rgb(246 215 200)"></i></div>
+<div class="bloom" aria-hidden="true"></div>
+<div class="track">
+<div class="holes top"></div><div class="holes bot"></div>
+<figure class="frame f-bw"><img class="ph" srcset="img/bw-2026-12-05-720.jpg 720w, img/bw-2026-12-05-1200.jpg 1200w, img/bw-2026-12-05-2048.jpg 2048w" sizes="(min-width: 900px) 70vw, 100vw" src="img/bw-2026-12-05-1200.jpg" width="2048" height="1365" alt="black and white photo, 2026.12.05" decoding="async" draggable="false" fetchpriority="high" style="--ar:1.5004;background-image:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/wAALCAANABQBAREA/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/9oACAEBAAA/AMbTZ41dJPM5DgcHoO9dG+pRodpX5cdQeahlmtZG3SLkkd1BrhlYq3ynFb1jdvIirJ823oe9PmuWMhyASK//2Q==)"><span class="edge top">▸ 05 ▸ x100vi ▸ 05a</span><span class="edge bot">05a ▸ 05a</span></figure>
+<figure class="frame f-co"><img class="ph" srcset="img/color-2026-11-30-720.jpg 720w, img/color-2026-11-30-1200.jpg 1200w, img/color-2026-11-30-2048.jpg 2048w" sizes="min(100vw, calc((100dvh - 200px) * 1.500))" src="img/color-2026-11-30-1200.jpg" width="2048" height="1365" alt="color photo, 2026.11.30" decoding="async" draggable="false" fetchpriority="low" style="--ar:1.5004;background-image:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAANABQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCe/wBentrp4zISAxGM9MVSudXS6UCTp71s6l4UhvJWmW5kjZiWwQGGTXK6vpZ04/67zOcfcx/Ws1ZlnT2d/aJbqC6D0orhTKTjjpRVWJ+Z/9k=)"><span class="edge top">▸ 05b ▸ duo ▸ 05b</span><span class="edge bot">05b ▸ 05b</span></figure>
+</div>
+<div class="hud top"><b class="mark">straight outta fuji</b><span class="tag">demo</span></div>
+<div class="hud bot">
+<div class="stamp" aria-live="polite"><span class="s s-bw">2026.12.05 // x100vi</span><span class="s s-co">2026.11.30 // duo</span></div>
+<div class="count"><span class="roll"><span class="n">05</span></span><span class="roll l"><span class="r r-a">a</span><span class="r r-b">b</span></span></div>
+</div>
+<div class="hint" aria-hidden="true"><span>swipe to advance the film</span><em>→</em></div>
+</div></section>
+<section class="day" data-i="1" data-th='{"tint": "213 228 253", "band": "156 190 252", "hole": "238 244 254", "ink": "22 38 68", "washes": ["175 203 254", "236 204 192", "241 218 195"]}'>
+<div class="stage" tabindex="0" aria-label="photo of the day, swipe sideways to advance the film">
+<div class="blobs" aria-hidden="true"><i style="background:rgb(175 203 254)"></i><i style="background:rgb(236 204 192)"></i><i style="background:rgb(241 218 195)"></i></div>
+<div class="bloom" aria-hidden="true"></div>
+<div class="track">
+<div class="holes top"></div><div class="holes bot"></div>
+<figure class="frame f-bw"><img class="ph" srcset="img/bw-2026-12-04-720.jpg 720w, img/bw-2026-12-04-1200.jpg 1200w, img/bw-2026-12-04-2048.jpg 2048w" sizes="(min-width: 900px) 70vw, 100vw" src="img/bw-2026-12-04-1200.jpg" width="2048" height="1365" alt="black and white photo, 2026.12.04" decoding="async" draggable="false" fetchpriority="low" style="--ar:1.5004;background-image:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/wAALCAANABQBAREA/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/9oACAEBAAA/AMOysBOwwxq7/ZCZ5lAGeSSKbLpcCMB546Z7VlR3ksQ+Q4povJJAQxJYnrnoKYWJPU1//9k=)"><span class="edge top">▸ 04 ▸ x100vi ▸ 04a</span><span class="edge bot">04a ▸ 04a</span></figure>
+<figure class="frame f-co"><img class="ph" srcset="img/color-2026-11-29-720.jpg 720w, img/color-2026-11-29-1200.jpg 1200w, img/color-2026-11-29-2048.jpg 2048w" sizes="min(100vw, calc((100dvh - 200px) * 1.500))" src="img/color-2026-11-29-1200.jpg" width="2048" height="1365" alt="color photo, 2026.11.29" decoding="async" draggable="false" fetchpriority="low" style="--ar:1.5004;background-image:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAANABQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCvHokrxRykqscn3Tyc/gKu2eg2W4/apZMAcdFB/magtri4luIpFnZPKULgDO4Dsc1fmeOdi7wqHbq6EqT7VpPEzfWwo0Yo0YdH00RDZZxMp6Fhkn86Khi1KSKMIqKQPWisfaS7mvIux//Z)"><span class="edge top">▸ 04b ▸ duo ▸ 04b</span><span class="edge bot">04b ▸ 04b</span></figure>
+</div>
+<div class="hud top"><b class="mark">straight outta fuji</b><span class="tag">demo</span></div>
+<div class="hud bot">
+<div class="stamp" aria-live="polite"><span class="s s-bw">2026.12.04 // x100vi</span><span class="s s-co">2026.11.29 // duo</span></div>
+<div class="count"><span class="roll"><span class="n">04</span></span><span class="roll l"><span class="r r-a">a</span><span class="r r-b">b</span></span></div>
+</div>
+
+</div></section>
+<section class="day" data-i="2" data-th='{"tint": "197 235 242", "band": "157 198 206", "hole": "230 247 250", "ink": "16 43 48", "washes": ["157 214 224", "234 206 187", "223 225 195"]}'>
+<div class="stage" tabindex="0" aria-label="photo of the day, swipe sideways to advance the film">
+<div class="blobs" aria-hidden="true"><i style="background:rgb(157 214 224)"></i><i style="background:rgb(234 206 187)"></i><i style="background:rgb(223 225 195)"></i></div>
+<div class="bloom" aria-hidden="true"></div>
+<div class="track">
+<div class="holes top"></div><div class="holes bot"></div>
+<figure class="frame f-bw"><img class="ph" data-srcset="img/bw-2026-12-03-720.jpg 720w, img/bw-2026-12-03-1200.jpg 1200w, img/bw-2026-12-03-2048.jpg 2048w" sizes="(min-width: 900px) 70vw, 100vw" width="2048" height="1365" alt="black and white photo, 2026.12.03" decoding="async" draggable="false" style="--ar:1.5004;background-image:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/wAALCAANABQBAREA/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/9oACAEBAAA/AOSsHtw7Jc4CvgbipIH5c1HcWskGGPzRno69DUFLUkczIpT70Z+8meDTXxvO0EDsCc4r/9k=)"><span class="edge top">▸ 03 ▸ x100vi ▸ 03a</span><span class="edge bot">03a ▸ 03a</span></figure>
+<figure class="frame f-co"><img class="ph" data-srcset="img/color-2026-11-28-720.jpg 720w, img/color-2026-11-28-1200.jpg 1200w, img/color-2026-11-28-1365.jpg 1365w" sizes="min(100vw, calc((100dvh - 200px) * 0.667))" width="1365" height="2048" alt="color photo, 2026.11.28" decoding="async" draggable="false" style="--ar:0.6665;background-image:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAUAA0DASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCKCCDU9KEinbdL8jyHqDnIrtbdSsCKx3MqgEnvxXILZSadqNwqK7WzoGDfQ4wT9CfyroLTUBHFslBcrxuHf3odmkyY3U3FkVxyhU9CCP0rMsFDxsh4VMbQO2QD/WiilT2HX0d0f//Z)"><span class="edge top">▸ 03b ▸ duo ▸ 03b</span><span class="edge bot">03b ▸ 03b</span></figure>
+</div>
+<div class="hud top"><b class="mark">straight outta fuji</b><span class="tag">demo</span></div>
+<div class="hud bot">
+<div class="stamp" aria-live="polite"><span class="s s-bw">2026.12.03 // x100vi</span><span class="s s-co">2026.11.28 // duo</span></div>
+<div class="count"><span class="roll"><span class="n">03</span></span><span class="roll l"><span class="r r-a">a</span><span class="r r-b">b</span></span></div>
+</div>
+
+</div></section>
+<section class="day" data-i="3" data-th='{"tint": "253 215 231", "band": "240 163 197", "hole": "255 238 245", "ink": "60 25 42", "washes": ["252 177 210", "253 196 193", "225 215 255"]}'>
+<div class="stage" tabindex="0" aria-label="photo of the day, swipe sideways to advance the film">
+<div class="blobs" aria-hidden="true"><i style="background:rgb(252 177 210)"></i><i style="background:rgb(253 196 193)"></i><i style="background:rgb(225 215 255)"></i></div>
+<div class="bloom" aria-hidden="true"></div>
+<div class="track">
+<div class="holes top"></div><div class="holes bot"></div>
+<figure class="frame f-bw"><img class="ph" data-srcset="img/bw-2026-12-02-720.jpg 720w, img/bw-2026-12-02-1200.jpg 1200w, img/bw-2026-12-02-2048.jpg 2048w" sizes="(min-width: 900px) 70vw, 100vw" width="2048" height="1365" alt="black and white photo, 2026.12.02" decoding="async" draggable="false" style="--ar:1.5004;background-image:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/wAALCAANABQBAREA/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/9oACAEBAAA/AMyDTEsbWK6dknlkXKhDkJ6EepqaGF7th548q2RiAi/xHuSf61Bd6eL2Yy29nuj+6GztBx6CodEvGSRoZAzxqhcDdjGOSPxrVdxcXADjEUUIk8tTgMSOn05qjIZruRnMgQA7QoXgD25r/9k=)"><span class="edge top">▸ 02 ▸ x100vi ▸ 02a</span><span class="edge bot">02a ▸ 02a</span></figure>
+<figure class="frame f-co"><img class="ph" data-srcset="img/color-2026-11-27-720.jpg 720w, img/color-2026-11-27-1200.jpg 1200w, img/color-2026-11-27-1365.jpg 1365w" sizes="min(100vw, calc((100dvh - 200px) * 0.667))" width="1365" height="2048" alt="color photo, 2026.11.27" decoding="async" draggable="false" style="--ar:0.6665;background-image:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAUAA0DASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCtomkWTzytdXgkRF5RTtDA+vfiqeowW/8AaVxHvkZIyFRlAbIxn1HrWzYSrb2sHlRqzSqHcnnA7f596JbRLTDWiJIJMli65yfX9f0olu7bHS6TUeaxJpNvGLRcD+Lb+GBWVqaGK78tHcKFDYz3PWiinPZGkm/Yo//Z)"><span class="edge top">▸ 02b ▸ duo ▸ 02b</span><span class="edge bot">02b ▸ 02b</span></figure>
+</div>
+<div class="hud top"><b class="mark">straight outta fuji</b><span class="tag">demo</span></div>
+<div class="hud bot">
+<div class="stamp" aria-live="polite"><span class="s s-bw">2026.12.02 // x100vi</span><span class="s s-co">2026.11.27 // duo</span></div>
+<div class="count"><span class="roll"><span class="n">02</span></span><span class="roll l"><span class="r r-a">a</span><span class="r r-b">b</span></span></div>
+</div>
+
+</div></section>
+<section class="day" data-i="4" data-th='{"tint": "251 220 198", "band": "215 182 159", "hole": "255 240 230", "ink": "52 34 20", "washes": ["237 192 161", "236 202 211", "230 222 193"]}'>
+<div class="stage" tabindex="0" aria-label="photo of the day, swipe sideways to advance the film">
+<div class="blobs" aria-hidden="true"><i style="background:rgb(237 192 161)"></i><i style="background:rgb(236 202 211)"></i><i style="background:rgb(230 222 193)"></i></div>
+<div class="bloom" aria-hidden="true"></div>
+<div class="track">
+<div class="holes top"></div><div class="holes bot"></div>
+<figure class="frame f-bw"><img class="ph" data-srcset="img/bw-2026-12-01-720.jpg 720w, img/bw-2026-12-01-1200.jpg 1200w, img/bw-2026-12-01-2048.jpg 2048w" sizes="(min-width: 900px) 70vw, 100vw" width="2048" height="1365" alt="black and white photo, 2026.12.01" decoding="async" draggable="false" style="--ar:1.5004;background-image:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/wAALCAANABQBAREA/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/9oACAEBAAA/AOXhMb/Kx8sNxzyBW9pKraWJSIqLqRyiNu27Rjrk1Gsc0C7Y4rONev8ApGGdj/eJPrXPbyDwAK6G3wukRTDJk3YJf5gePSsuXUJ5n3l2B9M5r//Z)"><span class="edge top">▸ 01 ▸ x100vi ▸ 01a</span><span class="edge bot">01a ▸ 01a</span></figure>
+<figure class="frame f-co"><img class="ph" data-srcset="img/color-2026-11-26-720.jpg 720w, img/color-2026-11-26-1200.jpg 1200w, img/color-2026-11-26-2048.jpg 2048w" sizes="min(100vw, calc((100dvh - 200px) * 1.500))" width="2048" height="1365" alt="color photo, 2026.11.26" decoding="async" draggable="false" style="--ar:1.5004;background-image:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAANABQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDUsmsblJX8mGNYmwxYAYHY1i3upRxaqJLZI5IItoHlKQjHn86w5fmwzEkDkjsa7SG7aSxcOoKOCdvbHp+VZN2Wxty827Kb3FhqKpO96kTbdpQOFx+FFc9JfLE5RraJivGcYzRWll2RnZdz/9k=)"><span class="edge top">▸ 01b ▸ duo ▸ 01b</span><span class="edge bot">01b ▸ 01b</span></figure>
+</div>
+<div class="hud top"><b class="mark">straight outta fuji</b><span class="tag">demo</span></div>
+<div class="hud bot">
+<div class="stamp" aria-live="polite"><span class="s s-bw">2026.12.01 // x100vi</span><span class="s s-co">2026.11.26 // duo</span></div>
+<div class="count"><span class="roll"><span class="n">01</span></span><span class="roll l"><span class="r r-a">a</span><span class="r r-b">b</span></span></div>
+</div>
+
+</div></section>
+<section class="day end"><div class="endmsg"><p>end of roll 🎞️</p><p class="s">more frames tomorrow</p><p class="s up">↑ rewind</p></div></section>
+</main>
+<script>
+(()=>{
+'use strict';
+const feed=document.getElementById('feed');
+const days=[...document.querySelectorAll('.day:not(.end)')];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const meta=document.querySelector('meta[name=theme-color]');
+const lerp=(a,b,t)=>a+(b-a)*t;
+const BW={bg:[0,0,0],ink:[255,255,255],band:[0,0,0],hole:[30,30,30]};
+const parse=s=>s.split(' ').map(Number);
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(lerp(v,b[i],t))).join(' ');
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+const S=days.map((el,i)=>{
+  const th=JSON.parse(el.dataset.th);
+  return {el,i,stage:el.querySelector('.stage'),count:el.querySelector('.count'),hint:el.querySelector('.hint'),
+    th:{bg:parse(th.tint),ink:parse(th.ink),band:parse(th.band),hole:parse(th.hole)},
+    p:0,state:0,v:0,raf:0,axis:null,sx:0,sy:0,sp:0,id:null,samples:[],moved:false,t0:0};
+});
+let active=0, touched=false;
+
+/* paint: p is the film position, 0 = b&w frame, 1 = color frame. everything else derives from it */
+function paint(s){
+  const t=clamp(s.p,0,1), st=s.stage.style;
+  st.setProperty('--p',s.p.toFixed(4));
+  st.setProperty('--bg',mix(BW.bg,s.th.bg,t));
+  st.setProperty('--ink',mix(BW.ink,s.th.ink,t));
+  st.setProperty('--band',mix(BW.band,s.th.band,t));
+  st.setProperty('--hole',mix(BW.hole,s.th.hole,t));
+  const b=s.stage.firstElementChild; // .blobs
+  b.style.opacity=(t*t).toFixed(3);
+  s.el.classList.toggle('live',t>0.02);
+}
+function setTheme(s){ if(s.i===active) meta.content='rgb('+mix(BW.bg,s.th.bg,s.state).split(' ').join(',')+')'; }
+
+function setState(s,n,fromAnim){
+  if(s.state===n) return;
+  s.state=n;
+  s.el.classList.toggle('is-co',n===1);
+  s.count.classList.remove('tick'); void s.count.offsetWidth; s.count.classList.add('tick');
+  if(n===1){ s.el.classList.remove('pop'); void s.el.offsetWidth; s.el.classList.add('pop'); }
+  if(navigator.vibrate) try{navigator.vibrate(6)}catch(e){}
+  if(s.hint&&n===1) s.hint.classList.add('gone');
+  setTheme(s);
+}
+
+/* mechanical film advance: a slightly under-damped spring, so the frame lands with a small clunk */
+function go(s,target,v0){
+  cancelAnimationFrame(s.raf);
+  setState(s,target);
+  if(reduce.matches){ s.p=target; s.v=0; paint(s); return; }
+  s.v=v0||0;
+  let last=performance.now();
+  const K=330,C=27;
+  const step=now=>{
+    let dt=Math.min(0.032,(now-last)/1000); last=now;
+    const a=-K*(s.p-target)-C*s.v;
+    s.v+=a*dt; s.p+=s.v*dt;
+    if(Math.abs(s.p-target)<0.0008&&Math.abs(s.v)<0.02){ s.p=target; s.v=0; paint(s); return; }
+    paint(s); s.raf=requestAnimationFrame(step);
+  };
+  s.raf=requestAnimationFrame(step);
+}
+function toggle(s){ go(s,s.state?0:1,s.state?-1.2:1.2); touched=true; }
+
+/* pointer gestures: horizontal moves the film, vertical is left to the scroller (touch-action: pan-y) */
+S.forEach(s=>{
+  const el=s.stage;
+  el.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0) return;
+    s.id=e.pointerId; s.axis=null; s.moved=false; s.sx=e.clientX; s.sy=e.clientY; s.sp=s.p; s.t0=e.timeStamp;
+    s.samples=[[e.timeStamp,e.clientX]];
+  });
+  el.addEventListener('pointermove',e=>{
+    if(e.pointerId!==s.id) return;
+    const dx=e.clientX-s.sx, dy=e.clientY-s.sy;
+    if(!s.axis){
+      if(Math.max(Math.abs(dx),Math.abs(dy))<7) return;
+      /* axis lock: it has to be clearly sideways, and mouse drags are never vertical */
+      s.axis=(Math.abs(dx)>Math.abs(dy)*1.25)?'x':'y';
+      if(s.axis==='y'){ s.id=null; return; }
+      cancelAnimationFrame(s.raf); s.sp=s.p; s.sx=e.clientX;
+      try{el.setPointerCapture(e.pointerId)}catch(_){}
+      el.classList.add('grabbing'); touched=true; if(s.hint) s.hint.classList.add('gone');
+      return;
+    }
+    if(s.axis!=='x') return;
+    e.preventDefault();
+    s.moved=true;
+    const W=el.clientWidth;
+    let p=s.sp-(e.clientX-s.sx)/W;
+    if(p<0) p=p*0.28; else if(p>1) p=1+(p-1)*0.28; // resist at both ends of the strip
+    s.p=p; paint(s);
+    s.samples.push([e.timeStamp,e.clientX]); if(s.samples.length>6) s.samples.shift();
+  });
+  const end=e=>{
+    if(e.pointerId!==s.id) return;
+    s.id=null; el.classList.remove('grabbing');
+    if(s.axis==='x'){
+      const W=el.clientWidth, a=s.samples[0], b=s.samples[s.samples.length-1];
+      const v=(b[0]-a[0])>0? -((b[1]-a[1])/W)/((b[0]-a[0])/1000):0; // p per second
+      let target=s.state;
+      if(s.state===0) target=(s.p>0.3||v>0.9)?1:0; else target=(s.p<0.7||v<-0.9)?0:1;
+      if(e.type==='pointercancel') target=s.state;
+      go(s,target,v*0.35);
+    } else if(!s.axis && e.type==='pointerup' && e.timeStamp-s.t0<350){
+      toggle(s); // a plain tap also turns the film, handy near the screen edge where safari owns the swipe
+    }
+    s.axis=null;
+  };
+  el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end);
+  el.addEventListener('dragstart',e=>e.preventDefault());
+  el.addEventListener('contextmenu',e=>{ if(e.pointerType==='touch') e.preventDefault(); });
+  /* trackpads and horizontal wheels */
+  let acc=0, wt=0;
+  el.addEventListener('wheel',e=>{
+    if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    const now=performance.now(); if(now-wt>250) acc=0; wt=now; acc+=e.deltaX;
+    if(Math.abs(acc)>70&&!s.lock){ s.lock=1; setTimeout(()=>s.lock=0,650);
+      if(acc>0&&s.state===0) go(s,1,1.2); else if(acc<0&&s.state===1) go(s,0,-1.2); acc=0; touched=true; if(s.hint) s.hint.classList.add('gone'); }
+  },{passive:false});
+});
+
+/* keyboard: left/right turn the film, up/down move between days */
+addEventListener('keydown',e=>{
+  const s=S[active]; if(!s||e.metaKey||e.ctrlKey||e.altKey) return;
+  const k=e.key;
+  if(k==='ArrowRight'){ e.preventDefault(); if(s.state===0) go(s,1,1.2); touched=true; if(s.hint) s.hint.classList.add('gone'); }
+  else if(k==='ArrowLeft'){ e.preventDefault(); if(s.state===1) go(s,0,-1.2); }
+  else if(k==='ArrowDown'||k==='ArrowUp'){ e.preventDefault();
+    const n=clamp(active+(k==='ArrowDown'?1:-1),0,document.querySelectorAll('.day').length-1);
+    document.querySelectorAll('.day')[n].scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'start'}); }
+});
+
+/* which day is up, reset the ones that leave (unseen), lazy load the rest */
+const all=[...document.querySelectorAll('.day')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  const i=+e.target.dataset.i; const s=S[i]; if(!s) return;
+  if(e.intersectionRatio>=0.6){ active=i; setTheme(s); }
+  if(e.intersectionRatio===0&&(s.p!==0||s.state!==0)){ cancelAnimationFrame(s.raf); s.p=0; s.state=0; s.v=0; s.el.classList.remove('is-co','pop'); paint(s); }
+}),{threshold:[0,0.6]});
+S.forEach(s=>io.observe(s.el));
+const lazy=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting) return;
+  e.target.querySelectorAll('img[data-srcset]').forEach(img=>{
+    img.srcset=img.dataset.srcset; const w=img.dataset.srcset.split(', '); img.src=w[Math.min(1,w.length-1)].split(' ')[0]; img.removeAttribute('data-srcset');
+  });
+  lazy.unobserve(e.target);
+}),{root:feed,rootMargin:'100% 0px 100% 0px'});
+S.forEach(s=>lazy.observe(s.el));
+S.forEach(paint);
+
+/* a tiny first-visit tease so people know the strip moves: the film nudges forward a hair and settles back */
+if(!reduce.matches){
+  setTimeout(()=>{ const s=S[0]; if(touched||s.state||s.id!==null) return;
+    s.v=0.5; let last=performance.now();
+    const step=now=>{ if(touched||s.state) return;
+      const dt=Math.min(0.032,(now-last)/1000); last=now;
+      s.v+=(-300*s.p-14*s.v)*dt; s.p+=s.v*dt;
+      if(Math.abs(s.p)<0.0008&&Math.abs(s.v)<0.02){ s.p=0; s.v=0; paint(s); return; }
+      paint(s); s.raf=requestAnimationFrame(step); };
+    s.raf=requestAnimationFrame(step);
+  },1400);
+}
+})();
+
+</script>
+</body>
+</html>
