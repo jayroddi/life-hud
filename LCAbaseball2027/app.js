@@ -116,15 +116,59 @@
     }
     return out;
   };
-  const cardHTML = (p, i) => `<div class="card" data-r="${p.rarity || 'gold'}" data-slug="${p.slug}" style="--h:${p.hue || 42};--team-primary:${esc((p.colors && p.colors.primary) || '#154734')};--team-accent:${esc((p.colors && p.colors.accent) || '#ffb81c')}">
+  let uid = 0;
+  const frontSVG = id => `<svg class="frame" viewBox="0 0 500 700" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <pattern id="cb${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#121315"/><rect width="2.6" height="6" fill="#2b2d31"/></pattern>
+      <linearGradient id="wr${id}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+      <linearGradient id="wt${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="wb${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#fff" stop-opacity=".92"/><stop offset="1" stop-color="#fff"/></linearGradient>
+      <linearGradient id="np${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9dbdf"/></linearGradient>
+    </defs>
+    <rect x="440" y="12" width="48" height="508" fill="url(#wr${id})"/>
+    <rect x="200" y="12" width="288" height="34" fill="url(#wt${id})"/>
+    <rect x="12" y="620" width="476" height="68" fill="url(#wb${id})"/>
+    <path d="M214 12H286L322 40H250Z" fill="url(#cb${id})"/>
+    <path d="M286 12H338L374 40H322Z" style="fill:var(--c2)"/>
+    <path d="M338 12H356L392 40H374Z" style="fill:var(--c3)"/>
+    <path d="M463 140h3v380h-3z" fill="#0b0c0e" opacity=".75"/>
+    <rect x="466" y="140" width="7" height="380" style="fill:var(--c3)"/>
+    <path d="M12 548L52 520H448L488 548V628H452L432 652H68L48 628H12Z" fill="url(#cb${id})" stroke="#0b0c0e" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M12 548L52 520H448L488 548V628H452L432 652H68L48 628H12Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M12 566L44 514H160L186 552V640H50L12 612Z" style="fill:var(--c1)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M204 540H404L392 580H192Z" fill="url(#np${id})"/>
+    <path d="M192 580H392L390 586H190Z" style="fill:var(--c1)"/>
+    <path d="M414 546H484L474 576H404Z" fill="url(#np${id})"/>
+    <path d="M404 576H474L472 582H402Z" style="fill:var(--c2)"/>
+    <path d="M396 38H474V108L442 140H396Z" fill="#fff" stroke="#0b0c0e" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M396 140H442L474 108V114L446 144H396Z" style="fill:var(--c3)"/>
+    <path d="M404 688L452 652H488V688Z" fill="url(#cb${id})"/>
+    <path d="M370 688L418 652H436L388 688Z" style="fill:var(--c3)"/>
+    <path d="M12 664L36 688H12Z" style="fill:var(--c2)"/>
+  </svg>`;
+  const tabLines = p => String(p.tab != null ? p.tab : (p.label || p.year || '')).split('|').map(s => s.trim()).filter(Boolean);
+  const cardHTML = (p, i) => {
+    const col = p.colors || {};
+    const c1 = col.primary || '#154734', c2 = col.secondary || c1, c3 = col.stripe || c1;
+    const tab = tabLines(p), tabFs = Math.max(...tab.map(s => s.length), 0) > 7 ? 10.5 : 13;
+    const badge = String(p.badge || '').trim().split(/\s+/).filter(Boolean);
+    const logo = p.logo || 'img/emblem.svg';
+    const pb = [jersey(p) ? '#' + jersey(p) : '', p.pos || ''].filter(Boolean).join(' · ');
+    const id = ++uid;
+    return `<div class="card" data-r="${p.rarity || 'gold'}" data-slug="${p.slug}" style="--h:${p.hue || 42};--c1:${esc(c1)};--c2:${esc(c2)};--c3:${esc(c3)};--team-primary:${esc(c1)}">
     <div class="card-in">
-      <div class="side front">
+      <div class="side front tpl">
         <div class="photo${p.photo ? ' has-photo' : ''}">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(fullName(p))}" draggable="false">` : `${fig}<span class="soon">photo soon</span>`}<div class="holo"></div><div class="sheen"></div></div>
-        <span class="setmk">${esc(gradMark(p))}</span>
-        <div class="nameplate">
-          ${jersey(p) ? `<span class="jnum" data-digits="${jersey(p).length}" aria-label="jersey ${esc(jersey(p))}">${esc(jersey(p))}</span>` : ''}
-          <div class="id"><span class="fn">${esc(firstLine(p))}</span><span class="ln">${esc(lastName(p))}</span><span class="pos">${esc(p.pos)}</span></div>
-          <span class="tm"><span class="school">${esc(teamOnCard(p))}</span>${p.serial ? `<span class="serial">${esc(p.serial)}</span>` : ''}</span></div>
+        ${frontSVG(id)}
+        <div class="wm"><b>${esc(C.wordmark || 'showcase')}</b><i>${esc(gradMark(p))}</i></div>
+        <div class="tab" style="--tf:${tabFs}">${tab.map(s => `<span>${esc(s)}</span>`).join('')}</div>
+        ${badge.length ? `<div class="badge">${badge.map(s => `<span>${esc(s)}</span>`).join('')}</div>` : ''}
+        <img class="crest" src="${esc(logo)}" alt="" draggable="false">
+        <div class="nm"><span>${esc(fullName(p))}</span></div>
+        <div class="pb"><span>${esc(pb)}</span></div>
+        <div class="tag"><span>${esc(p.tagline || '')}</span></div>
+        <div class="lock">${esc(teamOnCard(p))}</div>
+        <span class="sr">${jersey(p) ? `jersey ${esc(jersey(p))}` : ''}</span>
       </div>
       <div class="side back">
         <div class="back-top"><h4>${esc(fullName(p))}</h4><span class="cardno">card ${String(i + 1).padStart(2, '0')}</span></div>
@@ -134,6 +178,7 @@
         <div class="cr">sample data · ${esc(p.teamShort || p.team || '')} ${esc(C.set || '')} · ${esc(p.city || C.city || '')} · ${esc(p.label || ((p.year || '') + ' season'))}</div>
       </div>
     </div></div>`;
+  };
   const allCards = P.map(cardHTML).join('');
 
   /* ---------- rip gesture ---------- */
