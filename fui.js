@@ -568,15 +568,18 @@
     });
   }
 
-  /* 11 globe // home base: teal wireframe, gold home-base dot. location lives in
-     data/location.json ({ name, label, lat, lon, tz }) so it can change when traveling.
-     land outlines: data/globe-land.json (simplified natural-earth 110m, a few kb). */
+  /* 11 current location: teal wireframe globe, gold dot from data/location.json
+     ({ name, label, lat, lon, tz }). the label is unused — location is never written
+     on the hud. land: data/globe-land.json; us state borders: data/globe-states.json. */
   const GLOBE_HOME = { name: 'frisco', label: 'frisco, tx', lat: 33.1507, lon: -96.8236, tz: 'America/Chicago' };
   let globeLoc = { name: GLOBE_HOME.name, label: GLOBE_HOME.label, lat: GLOBE_HOME.lat, lon: GLOBE_HOME.lon, tz: GLOBE_HOME.tz };
-  let globeLand = [];
-  const globeC = $('globe'), globeLab = $('globe-lab');
-  const globeCtx = globeC && globeC.getContext ? globeC.getContext('2d') : null;
+  let globeLand = [], globeStates = [];
+  const globeC = $('globe');
+  const globeFullC = $('globe-full');
+  const glb = $('glb');
+  const globeBtn = $('globebtn');
   let globeVisible = true, globeReduced = false, globeYaw = 0, globeLast = 0, globeReady = false;
+  let glbUserYaw = 0, glbUserPitch = 0, glbDrag = null;
 
   function setGlobeLoc(raw) {
     if (!raw || typeof raw !== 'object') return;
@@ -605,12 +608,9 @@
     return out;
   }
 
-  function writeGlobeLab() {
-    const text = globeLoc.label || globeLoc.name || 'home';
-    const el = document.getElementById('globe-lab');
-    if (el && el.textContent !== text) el.textContent = text;
-    const tag = document.getElementById('t11');
-    if (tag && tag.textContent !== globeLoc.name) tag.textContent = globeLoc.name;
+  function isGlbOpen() {
+    const el = document.getElementById('glb');
+    return !!(el && el.classList.contains('on'));
   }
 
   function globeProject(lat, lon, cLon, cLat, R, cx, cy) {
@@ -685,32 +685,33 @@
   const GLOBE_MER = globeMeridians(30);
   const GLOBE_PAR = globeParallels(15);
 
-  function drawGlobe(now) {
-    if (!globeCtx || !document.getElementById('globe')) return;
-    const c = globeC;
-    const size = sizeCanvas(c);
+  function paintGlobe(canvas, now, opt) {
+    if (!canvas || !canvas.getContext) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const size = sizeCanvas(canvas);
     const w = size[0], h = size[1];
-    const ctx = globeCtx;
+    if (w < 2 || h < 2) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    /* fit the full sphere (plus stroke and gold glow) in the canvas, which sits above the label row */
-    const pad = 4, glow = 7;
-    const R = Math.max(8, Math.min(w, h) / 2 - pad - glow);
+    const pad = opt.pad == null ? 4 : opt.pad;
+    const glow = opt.glow == null ? 3.5 : opt.glow;
+    const core = opt.core == null ? 1.35 : opt.core;
+    const zoom = opt.zoom || 0;
+    const base = Math.min(w, h);
+    const R = zoom ? Math.max(8, base * zoom) : Math.max(8, base / 2 - pad - glow);
     const cx = w * 0.5, cy = h * 0.5;
-    const cLon = globeLoc.lon + (globeReduced ? 0 : globeYaw);
-    const cLat = globeLoc.lat * 0.7;
+    const cLon = opt.cLon, cLat = opt.cLat;
     const teal = (COL && COL.teal) || '#1AADB3';
     const gold = (COL && COL.gold) || '#FFD700';
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
 
-    /* sphere outline */
     ctx.globalAlpha = 0.85;
     ctx.strokeStyle = teal;
-    ctx.lineWidth = 1.1;
+    ctx.lineWidth = zoom ? 1.3 : 1.1;
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
 
-    /* backfaces first, faint, then front */
-    ctx.lineWidth = 0.6;
+    ctx.lineWidth = zoom ? 0.7 : 0.6;
     ctx.strokeStyle = teal;
     ctx.globalAlpha = 0.1;
     for (let i = 0; i < GLOBE_MER.length; i++) globeStroke(ctx, GLOBE_MER[i], cLon, cLat, R, cx, cy, false);
@@ -719,35 +720,67 @@
     ctx.lineWidth = 0.8;
     for (let i = 0; i < globeLand.length; i++) globeStroke(ctx, globeLand[i], cLon, cLat, R, cx, cy, false);
 
-    ctx.lineWidth = 0.6;
+    ctx.lineWidth = zoom ? 0.7 : 0.6;
     ctx.globalAlpha = 0.38;
     for (let i = 0; i < GLOBE_MER.length; i++) globeStroke(ctx, GLOBE_MER[i], cLon, cLat, R, cx, cy, true);
     for (let i = 0; i < GLOBE_PAR.length; i++) globeStroke(ctx, GLOBE_PAR[i], cLon, cLat, R, cx, cy, true);
-    ctx.lineWidth = 1.05;
+    ctx.lineWidth = zoom ? 1.15 : 1.05;
     ctx.globalAlpha = 0.95;
     for (let i = 0; i < globeLand.length; i++) globeStroke(ctx, globeLand[i], cLon, cLat, R, cx, cy, true);
 
-    /* gold home-base dot */
+    const states = opt.states;
+    if (states && states.length) {
+      ctx.lineWidth = zoom ? 1.05 : 0.85;
+      ctx.globalAlpha = 0.14;
+      for (let i = 0; i < states.length; i++) globeStroke(ctx, states[i], cLon, cLat, R, cx, cy, false);
+      ctx.globalAlpha = 0.92;
+      for (let i = 0; i < states.length; i++) globeStroke(ctx, states[i], cLon, cLat, R, cx, cy, true);
+    }
+
     const dot = globeProject(globeLoc.lat, globeLoc.lon, cLon, cLat, R, cx, cy);
     if (dot.z > -0.05) {
       const t = now == null ? Date.now() : (typeof now === 'number' ? now : Date.now());
-      const on = globeReduced ? 1 : ((t / 1400) % 1 < 0.6 ? 1 : 0.28);
-      const a = Math.max(0, Math.min(1, (dot.z + 0.05) / 0.6)) * on;
-      ctx.globalAlpha = 0.35 * a;
+      const pulse = globeReduced ? 1 : ((t / 1400) % 1 < 0.6 ? 1 : 0.4);
+      const vis = Math.max(0, Math.min(1, (dot.z + 0.05) / 0.6));
       ctx.fillStyle = gold;
-      ctx.beginPath(); ctx.arc(dot.x, dot.y, 6.5, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = a;
-      ctx.beginPath(); ctx.arc(dot.x, dot.y, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.4 * vis * pulse;
+      ctx.beginPath(); ctx.arc(dot.x, dot.y, glow, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = vis * Math.max(0.85, pulse);
+      ctx.beginPath(); ctx.arc(dot.x, dot.y, core, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
     globeReady = true;
   }
 
+  function drawGlobe(now) {
+    const c = document.getElementById('globe') || globeC;
+    if (!c) return;
+    const cLon = globeLoc.lon + (globeReduced ? 0 : globeYaw);
+    const cLat = globeLoc.lat * 0.7;
+    paintGlobe(c, now, { cLon: cLon, cLat: cLat, pad: 3, glow: 3.2, core: 1.3 });
+  }
+
+  function drawGlobeFull(now) {
+    const c = document.getElementById('globe-full') || globeFullC;
+    if (!c) return;
+    const t = now == null ? Date.now() : (typeof now === 'number' ? now : Date.now());
+    const wobY = globeReduced ? 0 : 8 * Math.sin(t / 9000 * Math.PI * 2);
+    const wobP = globeReduced ? 0 : 2.2 * Math.sin(t / 11000 * Math.PI * 2);
+    let cLat = globeLoc.lat + glbUserPitch + wobP;
+    if (cLat > 70) cLat = 70; else if (cLat < -70) cLat = -70;
+    const cLon = globeLoc.lon + glbUserYaw + wobY;
+    paintGlobe(c, t, { cLon: cLon, cLat: cLat, zoom: 1.85, glow: 10, core: 4.2, states: globeStates });
+  }
+
+  function relayoutGlb() {
+    if (isGlbOpen()) drawGlobeFull(Date.now());
+  }
+
   function stepGlobe(now) {
     const hidden = typeof document.hidden === 'boolean' && document.hidden;
-    const run = !globeReduced && globeVisible && !hidden;
-    if (run) {
-      const t = now == null ? performance.now() : now;
+    const full = isGlbOpen();
+    const t = now == null ? performance.now() : now;
+    if (!globeReduced && globeVisible && !hidden && !full) {
       if (globeLast) {
         const dt = Math.min(0.08, Math.max(0, (t - globeLast) / 1000));
         globeYaw += dt * (360 / 56);
@@ -755,9 +788,65 @@
       }
       globeLast = t;
     } else {
-      globeLast = now == null ? performance.now() : now;
+      globeLast = t;
     }
-    drawGlobe(now == null ? Date.now() : now);
+    if (hidden) return;
+    if (full) drawGlobeFull(now == null ? Date.now() : now);
+    else drawGlobe(now == null ? Date.now() : now);
+  }
+
+  function openGlb() {
+    const el = document.getElementById('glb');
+    if (!el || el.classList.contains('on')) return;
+    glbUserYaw = 0; glbUserPitch = 0; glbDrag = null;
+    el.classList.add('on');
+    el.setAttribute('aria-hidden', 'false');
+    document.documentElement.classList.add('glb-on');
+    ovPush('glb');
+    if (typeof fitOverlays === 'function') fitOverlays();
+    requestAnimationFrame(() => drawGlobeFull(Date.now()));
+  }
+
+  function closeGlb() {
+    const el = document.getElementById('glb');
+    if (!el || !el.classList.contains('on')) return;
+    el.classList.remove('on');
+    el.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('glb-on');
+    glbDrag = null;
+    const c = document.getElementById('globe-full');
+    if (c) c.classList.remove('is-drag');
+    ovDismiss('glb');
+    globeLast = performance.now();
+    drawGlobe(Date.now());
+  }
+
+  function bindGlbDrag(canvas) {
+    if (!canvas) return;
+    canvas.addEventListener('pointerdown', ev => {
+      if (ev.button != null && ev.button !== 0) return;
+      ev.preventDefault();
+      try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
+      glbDrag = { x: ev.clientX, y: ev.clientY, yaw: glbUserYaw, pitch: glbUserPitch };
+      canvas.classList.add('is-drag');
+    });
+    canvas.addEventListener('pointermove', ev => {
+      if (!glbDrag) return;
+      ev.preventDefault();
+      const dx = ev.clientX - glbDrag.x, dy = ev.clientY - glbDrag.y;
+      glbUserYaw = glbDrag.yaw - dx * 0.16;
+      let p = glbDrag.pitch + dy * 0.16;
+      if (p > 40) p = 40; else if (p < -40) p = -40;
+      glbUserPitch = p;
+      drawGlobeFull(Date.now());
+    });
+    const end = () => {
+      if (!glbDrag) return;
+      glbDrag = null;
+      canvas.classList.remove('is-drag');
+    };
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
   }
 
   function initGlobe() {
@@ -765,7 +854,7 @@
     try {
       globeReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const mq = matchMedia('(prefers-reduced-motion: reduce)');
-      const onMq = e => { globeReduced = !!(e && e.matches); drawGlobe(Date.now()); };
+      const onMq = e => { globeReduced = !!(e && e.matches); stepGlobe(performance.now()); };
       if (mq.addEventListener) mq.addEventListener('change', onMq);
       else if (mq.addListener) mq.addListener(onMq);
     } catch (e) {}
@@ -780,17 +869,27 @@
         if (host) io.observe(host);
       } catch (e) {}
     }
-    writeGlobeLab();
+    if (globeBtn && globeBtn.addEventListener) {
+      globeBtn.addEventListener('click', openGlb);
+      globeBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGlb(); } });
+    }
+    const x = document.getElementById('glb-x');
+    if (x) x.addEventListener('click', closeGlb);
+    addEventListener('keydown', e => { if (e.key === 'Escape' && isGlbOpen() && ovStack[ovStack.length - 1] === 'glb') { e.preventDefault(); closeGlb(); } });
+    bindGlbDrag(document.getElementById('globe-full') || globeFullC);
+    ovClosers.glb = closeGlb;
     drawGlobe(Date.now());
     Promise.all([
       fetch('data/location.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null),
-      fetch('data/globe-land.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
-    ]).then(pair => {
-      const loc = pair[0], land = pair[1];
+      fetch('data/globe-land.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch('data/globe-states.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
+    ]).then(triple => {
+      const loc = triple[0], land = triple[1], states = triple[2];
       if (loc) setGlobeLoc(loc);
       if (land) globeLand = decodeGlobeLand(land);
-      writeGlobeLab();
+      if (states) globeStates = decodeGlobeLand(states);
       drawGlobe(Date.now());
+      if (isGlbOpen()) drawGlobeFull(Date.now());
     });
   }
   try { initGlobe(); } catch (e) { console.error('initGlobe', e); }
@@ -1846,15 +1945,15 @@
     const land = innerWidth > innerHeight, a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), dev = land ? b : a;
     const ui = Math.max(1, Math.min(3.2, W / Math.min(dev || W, W)));
     document.documentElement.style.setProperty('--ui', ui.toFixed(3));
-    ['sg', 'mlb', 'lb', 'tlb', 'qlb', 'hlb'].forEach(id => {
+    ['sg', 'mlb', 'lb', 'tlb', 'qlb', 'hlb', 'glb'].forEach(id => {
       const o = document.getElementById(id); if (!o) return;
       if (o.classList.contains('on')) { o.style.inset = 'auto'; o.style.left = L + 'px'; o.style.top = T + 'px'; o.style.width = W + 'px'; o.style.height = H + 'px'; }
       else { o.style.inset = ''; o.style.left = o.style.top = o.style.width = o.style.height = ''; }
     });
   }
-  ['sg', 'mlb', 'lb', 'tlb', 'qlb', 'hlb'].forEach(id => { const o = document.getElementById(id); if (o) new MutationObserver(fitOverlays).observe(o, { attributes: true, attributeFilter: ['class'] }); });
-  addEventListener('resize', () => { fitOverlays(); relayoutGrid(); relayoutMl(); }); addEventListener('orientationchange', () => { fitOverlays(); relayoutGrid(); relayoutMl(); });
-  if (window.visualViewport) { visualViewport.addEventListener('resize', fitOverlays); visualViewport.addEventListener('scroll', fitOverlays); }
+  ['sg', 'mlb', 'lb', 'tlb', 'qlb', 'hlb', 'glb'].forEach(id => { const o = document.getElementById(id); if (o) new MutationObserver(fitOverlays).observe(o, { attributes: true, attributeFilter: ['class'] }); });
+  addEventListener('resize', () => { fitOverlays(); relayoutGrid(); relayoutMl(); relayoutGlb(); }); addEventListener('orientationchange', () => { fitOverlays(); relayoutGrid(); relayoutMl(); relayoutGlb(); });
+  if (window.visualViewport) { visualViewport.addEventListener('resize', () => { fitOverlays(); relayoutGlb(); }); visualViewport.addEventListener('scroll', () => { fitOverlays(); relayoutGlb(); }); }
   fitOverlays();
   lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('#lb-x')) closeLb(); });
   $('sg-x').addEventListener('click', closeGrid);

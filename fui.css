@@ -421,25 +421,16 @@ html.shot .ml-tile.glow::after { animation: none; box-shadow: inset 0 0 0 2px #F
 #mlb.narrow .ml-chips { flex-wrap: nowrap; gap: calc(5px * var(--ui, 1)); padding: 0 8px calc(8px * var(--ui, 1)); }
 #mlb.narrow .ml-chip { padding: 0 calc(8px * var(--ui, 1)); font-size: calc(11px * var(--ui, 1)); gap: .3em; min-height: calc(26px * var(--ui, 1)); }
 
-/* 11 home base: canvas row + reserved label row, fixed module size */
-#globe-box {
-  position: absolute; inset: 0;
-  display: flex; flex-direction: column;
-  min-height: 0; overflow: hidden;
-}
-#globe-box canvas {
-  position: relative; inset: auto;
-  flex: 1 1 auto; min-width: 0; min-height: 0;
-  width: 100%; height: 100%; display: block;
-}
-#globe-lab {
-  flex: 0 0 16px; height: 16px; position: relative;
-  display: flex; align-items: center; justify-content: center;
-  text-align: center;
-  font-family: "JetBrains Mono Italic", var(--mono);
-  font-style: italic; font-weight: 700;
-  font-size: 9px; letter-spacing: .12em;
-  text-transform: lowercase; white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis;
-  color: var(--goldtxt); pointer-events: none;
-}
+/* 11 current location: globe fills the module, label row removed */
+#globebtn { cursor: pointer; height: 100%; }
+#globebtn:focus-visible { outline: none; }
+#w11:hover, #w11:focus-within { box-shadow: inset 0 0 0 1px var(--teal); }
+#globe-box { position: absolute; inset: 0; overflow: hidden; }
+#globe-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+html.glb-on, html.glb-on body { overflow: hidden; }
+#glb { position: fixed; inset: 0; z-index: 45; display: none; flex-direction: column; background: var(--bg); }
+#glb.on { display: flex; }
+#glb .lbh { flex: 0 0 auto; background: var(--bg); z-index: 2; padding-left: max(calc(10px * var(--ui, 1)), env(safe-area-inset-left, 0px)); padding-right: max(calc(10px * var(--ui, 1)), env(safe-area-inset-right, 0px)); padding-top: max(calc(7px * var(--ui, 1)), env(safe-area-inset-top, 0px)); }
+#glb-body { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
+#glb-body canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#glb-body canvas.is-drag { cursor: grabbing; }
