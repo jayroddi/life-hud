@@ -3,6 +3,7 @@ window.PACK = {
   brand: "LCA",
   team: "Legacy Christian Academy",
   teamShort: "LCA",
+  teamLockup: "Legacy Christian Academy (LCA)",
   set: "baseball",
   year: "2027",
   city: "Frisco, TX",
@@ -10,8 +11,8 @@ window.PACK = {
   eagle: "img/lca-eagle.png",
   storageKey: "cardpack-demo:opened:v1",
   players: [
-    { slug: "gabriel", first: "Gabriel", last: "M", num: "15", pos: "1B/OF", posLong: "first base / outfield",
-      bats: "L", throws: "L", grad: "2028", gradYear: "2028", ht: "—", wt: "—", rarity: "gold", serial: "1/1", rookie: true, hue: 42,
+    { slug: "gabriel", first: "Gabriel", last: "M", num: "3", pos: "1B/OF", posLong: "first base / outfield",
+      bats: "L", throws: "L", grad: "2028", gradYear: "2028", ht: "5'10\"", wt: "185", rarity: "gold", serial: "1/1", rookie: true, hue: 42,
       bio: "card #1 in the pack. bio, real stats and highlight reels drop here soon",
       meas: [["60 yd", "—"], ["exit velo", "—"], ["throw velo", "—"], ["pop / home to 1st", "—"]],
       kind: "hit",

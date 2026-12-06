@@ -155,7 +155,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .nameplate .pos{position:absolute;right:calc(var(--cw)*.075);top:calc(var(--cw)*.045);font-weight:900;font-style:italic;font-size:calc(var(--cw)*.075);color:var(--acc)}
 .nameplate .fn{font-size:calc(var(--cw)*.06);letter-spacing:.16em;text-transform:uppercase;font-weight:700;opacity:.8}
 .nameplate .ln{font-size:calc(var(--cw)*.13);font-weight:900;font-style:italic;text-transform:uppercase;line-height:.9;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nameplate .tm{display:flex;justify-content:space-between;margin-top:calc(var(--cw)*.025);font-size:calc(var(--cw)*.042);letter-spacing:.16em;text-transform:uppercase;font-weight:700;opacity:.75}
+.nameplate .tm{display:flex;justify-content:space-between;align-items:baseline;gap:.35em;margin-top:calc(var(--cw)*.02);font-size:calc(var(--cw)*.041);letter-spacing:.015em;font-weight:700;font-style:italic;opacity:.8}
+.nameplate .tm .school{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-transform:none}
+.nameplate .tm .serial,.nameplate .tm .rarity{flex:none;white-space:nowrap;letter-spacing:.08em;text-transform:uppercase}
 .serial{font-style:italic;font-weight:900;color:var(--acc);opacity:1}
 .card .sheen{mix-blend-mode:soft-light}
 .card[data-r=gold] .sheen,.card[data-r=refractor] .sheen{mix-blend-mode:screen}

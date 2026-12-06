@@ -51,7 +51,7 @@
   const face = `<div class="face">${stripes}
     <div class="crimp t"></div>
     <div class="band"><span class="mark">${esc(C.brand)}</span>${C.eagle ? `<img class="eagle" src="${esc(C.eagle)}" alt="LCA Eagles">` : `<span>${esc(C.set)}</span>`}</div>
-    <div class="hero"><span class="year">${esc(C.year)} <small>season</small></span><h1 class="team">${teamLines}</h1><div class="setname">${esc(C.set)}</div><div class="city">${esc(C.city)}</div></div>
+    <div class="hero"><span class="year">${esc(C.year)} <small>season</small></span><h1 class="school">${teamLines}</h1><div class="setname">${esc(C.set)}</div><div class="city">${esc(C.city)}</div></div>
     <div class="ribbon">${P.length} CARDS<small>per pack</small></div>
     <div class="lookfor"><span>look for <b>gold 1/1</b></span><span>refractors · rookie debuts</span></div>
     ${crest}
@@ -64,6 +64,7 @@
   const lastName = p => (p.last && p.last.length === 1) ? (p.first + ' ' + p.last) : (p.last || p.first);
   const firstLine = p => (p.last && p.last.length > 1) ? p.first : '';
   const teamLabel = C.teamShort || C.brand;
+  const teamOnCard = C.teamLockup || (C.teamShort && C.team ? `${C.team} (${C.teamShort})` : (C.team || teamLabel));
   const gradMark = p => {
     const y = String(p.gradYear || p.grad || '');
     const yy = y.length >= 4 ? y.slice(-2) : y.replace(/^['’]/, '');
@@ -84,7 +85,7 @@
         ${p.rookie ? '<span class="rk">RK</span>' : ''}
         <div class="nameplate"><span class="pos">${esc(p.pos)}</span>
           <span class="fn">${esc(firstLine(p))}</span><span class="ln">${esc(lastName(p))}</span>
-          <span class="tm"><span>${esc(teamLabel)}</span>${p.serial ? `<span class="serial">${esc(p.serial)}</span>` : `<span>${esc(p.rarity)}</span>`}</span></div>
+          <span class="tm"><span class="school">${esc(teamOnCard)}</span>${p.serial ? `<span class="serial">${esc(p.serial)}</span>` : `<span class="rarity">${esc(p.rarity)}</span>`}</span></div>
       </div>
       <div class="side back">
         <h4>${esc((p.first + ' ' + (p.last || '')).trim())}</h4>
