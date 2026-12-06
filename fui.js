@@ -1835,7 +1835,8 @@
   const MEDIA_DIR = 'assets/media/';
   const MLC = [['all', 'all', ''], ['movies', 'movies', '🍿'], ['shows', 'shows', '📺'], ['books', 'books', '📚'], ['albums', 'albums', '💿'], ['games', 'games', '🎮']];
   const mlb = $('mlb'), mlogEl = $('mlog');
-  let mlFilter = 'all', mlIO = null;
+  let mlFilter = 'all', mlIO = null, mlQuery = '', mlSearchOpen = false, mlPulling = false, mlBlockFocus = false;
+  const mlInput = $('ml-q'), mlForm = $('ml-search'), mlClear = $('ml-qx'), mlQbtn = $('mlb-q');
   const ML = () => (K && K.media && Array.isArray(K.media.items)) ? K.media.items : [];
   const mlDate = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) ? md(d) : '';
   function mlLine(e) {
@@ -1856,6 +1857,18 @@
     mlogEl.innerHTML = build(take);
   }
   const mlYear = d => { d = String(d || ''); return /^\d{4}-\d{4}$/.test(d) ? d.replace('-', ' - ') : d.slice(0, 4); };
+  function mlFold(v) {
+    return String(v || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
+  }
+  function mlMatch(e, q) {
+    const needle = mlFold(q);
+    if (!needle) return true;
+    const hay = [e.t, e.a, e.d, mlYear(e.d)].map(mlFold).join(' ');
+    const tight = hay.replace(/ /g, '');
+    return needle.split(' ').every(w => w && (hay.includes(w) || tight.includes(w)));
+  }
+  function mlVisible() { return ML().filter(e => (mlFilter === 'all' || e.c === mlFilter) && mlMatch(e, mlQuery)); }
+  function mlSyncClear() { if (mlClear) mlClear.hidden = !String(mlQuery || '').length; }
   function mlTile(e, order, eager) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'ml-tile' + (e.glow === 'gold' ? ' glow' : ''); b.dataset.order = String(order);
@@ -1893,12 +1906,17 @@
     }).join('');
   }
   function buildMl() {
-    const n = snapCols(), gal = $('ml-gallery'), all = ML();
+    const n = snapCols(), gal = $('ml-gallery'), all = ML(), items = mlVisible();
     mlb.classList.toggle('narrow', n < 6);
-    const items = mlFilter === 'all' ? all : all.filter(e => e.c === mlFilter);
+    gal.innerHTML = '';
+    if (!items.length) {
+      const empty = document.createElement('p'); empty.className = 'ml-empty'; empty.textContent = 'no match'; gal.appendChild(empty);
+      $('mlb-n').textContent = `${all.length} LOGS`;
+      if (mlIO) { mlIO.disconnect(); mlIO = null; }
+      return;
+    }
     const groups = []; let cur = null;
     items.forEach(e => { const k = mlYear(e.d); if (!cur || cur.k !== k) { cur = { k, items: [] }; groups.push(cur); } cur.items.push(e); });
-    gal.innerHTML = '';
     let eager = n * 3;
     groups.forEach(g => {
       const sec = document.createElement('section'); sec.className = 'sg-month ml-year';
@@ -1924,9 +1942,52 @@
     mlFilter = (c === mlFilter && c !== 'all') ? 'all' : (MLC.some(([k]) => k === c) ? c : 'all'); /* tapping the selected category returns to all */
     buildMlChips(); buildMl(); $('mlb-body').scrollTop = 0;
   }
+  function mlSearchH() {
+    const ui = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1;
+    return Math.max(40, 36 * ui);
+  }
+  function mlClearPull() {
+    if (!mlForm) return;
+    mlForm.style.height = mlForm.style.marginTop = mlForm.style.opacity = mlForm.style.borderWidth = '';
+  }
+  function mlSetQuery(v, rebuild) {
+    mlQuery = String(v || '');
+    if (mlInput && mlInput.value !== mlQuery) mlInput.value = mlQuery;
+    mlSyncClear();
+    if (rebuild !== false) { buildMl(); $('mlb-body').scrollTop = 0; }
+  }
+  function openMlSearch(focus) {
+    if (!mlForm) return;
+    mlSearchOpen = true;
+    mlForm.classList.remove('is-pulling');
+    mlClearPull();
+    mlForm.classList.add('is-open');
+    if (mlQbtn) mlQbtn.setAttribute('aria-expanded', 'true');
+    if (focus && mlInput) {
+      mlBlockFocus = false;
+      mlInput.readOnly = false;
+      mlInput.focus();
+    }
+  }
+  function closeMlSearch() {
+    if (!mlForm || !mlSearchOpen) return;
+    mlSearchOpen = false;
+    mlForm.classList.remove('is-open', 'is-pulling');
+    mlClearPull();
+    if (mlQuery) mlSetQuery('');
+    if (mlQbtn) mlQbtn.setAttribute('aria-expanded', 'false');
+    if (mlInput && document.activeElement === mlInput) mlInput.blur();
+  }
+  function resetMlSearch() {
+    mlSearchOpen = false; mlPulling = false; mlBlockFocus = false;
+    if (mlForm) { mlForm.classList.remove('is-open', 'is-pulling'); mlClearPull(); }
+    mlSetQuery('', false);
+    if (mlQbtn) mlQbtn.setAttribute('aria-expanded', 'false');
+    if (mlInput && document.activeElement === mlInput) mlInput.blur();
+  }
   function openMl() {
     if (!ML().length || mlb.classList.contains('on')) return;
-    mlFilter = 'all'; buildMlChips(); buildMl();
+    mlFilter = 'all'; resetMlSearch(); buildMlChips(); buildMl();
     mlb.classList.add('on'); mlb.setAttribute('aria-hidden', 'false');
     document.documentElement.classList.add('mlb-on');
     $('mlb-body').scrollTop = 0;
@@ -1934,6 +1995,7 @@
   }
   function closeMl() {
     if (!mlb.classList.contains('on')) return;
+    resetMlSearch();
     mlb.classList.remove('on'); mlb.setAttribute('aria-hidden', 'true');
     document.documentElement.classList.remove('mlb-on');
     ovDismiss('mlb');
@@ -1949,7 +2011,153 @@
   $('mlb-x').addEventListener('click', closeMl);
   $('mlogbtn').addEventListener('click', openMl);
   $('mlogbtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMl(); } });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && mlb.classList.contains('on') && ovStack[ovStack.length - 1] === 'mlb') { e.preventDefault(); closeMl(); } });
+  if (mlForm) mlForm.addEventListener('submit', e => e.preventDefault());
+  if (mlQbtn) mlQbtn.addEventListener('click', () => { if (mlSearchOpen) closeMlSearch(); else openMlSearch(true); });
+  if (mlClear) mlClear.addEventListener('click', e => { e.preventDefault(); mlSetQuery(''); if (mlInput) mlInput.focus(); });
+  if (mlInput) {
+    mlInput.readOnly = true;
+    mlInput.addEventListener('pointerdown', () => { mlBlockFocus = false; mlInput.readOnly = false; });
+    mlInput.addEventListener('focus', () => {
+      if (mlBlockFocus || mlPulling) { mlInput.readOnly = true; mlInput.blur(); return; }
+      mlInput.readOnly = false;
+      if (!mlSearchOpen) openMlSearch(false);
+    });
+    mlInput.addEventListener('input', () => { mlSetQuery(mlInput.value); });
+  }
+  addEventListener('keydown', e => {
+    if (!mlb.classList.contains('on') || ovStack[ovStack.length - 1] !== 'mlb') return;
+    if (e.key === 'Tab') mlBlockFocus = false;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (mlQuery) { mlSetQuery(''); return; }
+      if (mlSearchOpen) { closeMlSearch(); return; }
+      closeMl();
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const typable = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable);
+    if (typable) return;
+    if (e.key === '/') { e.preventDefault(); openMlSearch(true); return; }
+    if (e.key.length === 1 && /[a-zA-Z0-9]/.test(e.key)) {
+      e.preventDefault();
+      openMlSearch(true);
+      mlSetQuery((mlQuery || '') + e.key);
+    }
+  });
+  /* pull-to-search, same feel as the old /log: pull down at the top of the scroller, or scroll-up / wheel at top on desktop */
+  const ML_PULL_SLOP = 10, ML_PULL_OPEN = 56, ML_WHEEL_OPEN = 72;
+  let mlPullTracking = false, mlPullActive = false, mlPullX = 0, mlPullY = 0, mlPullDy = 0, mlWheelAcc = 0, mlWheelTimer = 0;
+  const mlBody = $('mlb-body');
+  function mlPaintPull(dy) {
+    if (!mlForm) return;
+    const full = mlSearchH();
+    const shown = Math.min(full, Math.max(0, dy) * 0.55);
+    const p = full ? shown / full : 0;
+    mlForm.classList.add('is-pulling');
+    mlForm.style.height = shown + 'px';
+    mlForm.style.marginTop = (8 * p) + 'px';
+    mlForm.style.opacity = String(p);
+    mlForm.style.borderWidth = (p > 0.08 ? 1 : 0) + 'px';
+  }
+  function mlReleasePull(dy) {
+    if (!mlForm) return;
+    const open = dy >= ML_PULL_OPEN;
+    mlForm.classList.remove('is-pulling');
+    void mlForm.offsetWidth;
+    if (open) { openMlSearch(false); }
+    else {
+      mlForm.style.height = '0px'; mlForm.style.marginTop = '0px'; mlForm.style.opacity = '0'; mlForm.style.borderWidth = '0px';
+      mlForm.addEventListener('transitionend', () => { if (!mlSearchOpen) mlClearPull(); }, { once: true });
+    }
+  }
+  function mlAtTop() { return !!mlBody && mlBody.scrollTop <= 0; }
+  mlBody.addEventListener('touchstart', ev => {
+    mlPullTracking = false; mlPullActive = false;
+    if (!mlb.classList.contains('on') || mlSearchOpen || mlPulling || ev.touches.length !== 1) return;
+    if (!mlAtTop()) return;
+    const t = ev.target;
+    if (t && t.closest && t.closest('#ml-search, #mlb-q, #mlb-x, input, textarea, select, button')) return;
+    const touch = ev.touches[0];
+    mlPullX = touch.clientX; mlPullY = touch.clientY; mlPullDy = 0; mlPullTracking = true;
+  }, { passive: true });
+  mlBody.addEventListener('touchmove', ev => {
+    if (!mlPullTracking || ev.touches.length !== 1) return;
+    if (!mlAtTop()) {
+      mlPullTracking = false;
+      if (mlPullActive) { mlPullActive = false; mlPulling = false; mlReleasePull(0); }
+      return;
+    }
+    const touch = ev.touches[0];
+    const dy = touch.clientY - mlPullY, dx = touch.clientX - mlPullX;
+    if (!mlPullActive) {
+      if (dy < ML_PULL_SLOP) return;
+      if (Math.abs(dx) > dy) { mlPullTracking = false; return; }
+      mlPullActive = true; mlPulling = true; mlBlockFocus = true;
+    }
+    mlPullDy = dy;
+    if (dy <= 0) { mlPaintPull(0); return; }
+    ev.preventDefault();
+    mlPaintPull(dy);
+  }, { passive: false });
+  function mlEndPull(cancel) {
+    if (!mlPullTracking && !mlPullActive) return;
+    const dy = cancel ? 0 : mlPullDy, was = mlPullActive;
+    mlPullTracking = false; mlPullActive = false; mlPulling = false;
+    if (!was) return;
+    mlBlockFocus = true;
+    mlReleasePull(dy);
+  }
+  mlBody.addEventListener('touchend', () => mlEndPull(false));
+  mlBody.addEventListener('touchcancel', () => mlEndPull(true));
+  mlBody.addEventListener('pointerdown', ev => {
+    if (ev.pointerType === 'touch') return; /* iOS already handled via touch events */
+    if (ev.button !== 0) return;
+    mlPullTracking = false; mlPullActive = false;
+    if (!mlb.classList.contains('on') || mlSearchOpen || mlPulling) return;
+    if (!mlAtTop()) return;
+    const t = ev.target;
+    if (t && t.closest && t.closest('#ml-search, #mlb-q, #mlb-x, input, textarea, select, button')) return;
+    mlPullX = ev.clientX; mlPullY = ev.clientY; mlPullDy = 0; mlPullTracking = true;
+  });
+  mlBody.addEventListener('pointermove', ev => {
+    if (ev.pointerType === 'touch') return;
+    if (!mlPullTracking) return;
+    if (!mlAtTop()) {
+      mlPullTracking = false;
+      if (mlPullActive) { mlPullActive = false; mlPulling = false; mlReleasePull(0); }
+      return;
+    }
+    const dy = ev.clientY - mlPullY, dx = ev.clientX - mlPullX;
+    if (!mlPullActive) {
+      if (dy < ML_PULL_SLOP) return;
+      if (Math.abs(dx) > dy) { mlPullTracking = false; return; }
+      mlPullActive = true; mlPulling = true; mlBlockFocus = true;
+      try { mlBody.setPointerCapture(ev.pointerId); } catch (e) {}
+    }
+    mlPullDy = dy;
+    if (dy <= 0) { mlPaintPull(0); return; }
+    ev.preventDefault();
+    mlPaintPull(dy);
+  });
+  mlBody.addEventListener('pointerup', ev => { if (ev.pointerType !== 'touch') mlEndPull(false); });
+  mlBody.addEventListener('pointercancel', ev => { if (ev.pointerType !== 'touch') mlEndPull(true); });
+  mlBody.addEventListener('wheel', ev => {
+    if (ev.ctrlKey || !mlb.classList.contains('on')) return;
+    if (mlSearchOpen || mlPulling || mlPullActive) { mlWheelAcc = 0; return; }
+    if (!mlAtTop()) { mlWheelAcc = 0; return; }
+    const scale = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? mlBody.clientHeight : 1;
+    const dy = ev.deltaY * scale;
+    if (Math.abs(ev.deltaX * scale) > Math.abs(dy)) return;
+    if (dy >= 0) { mlWheelAcc = 0; return; }
+    mlWheelAcc += -dy;
+    clearTimeout(mlWheelTimer);
+    mlWheelTimer = setTimeout(() => { mlWheelAcc = 0; }, 280);
+    if (mlWheelAcc < ML_WHEEL_OPEN) return;
+    mlWheelAcc = 0;
+    ev.preventDefault();
+    openMlSearch(false);
+  }, { passive: false });
+
   /* fit the overlays to what is actually visible: on phones the page is laid out 1180 wide and zoomed out, and the layout viewport can run under the browser
      toolbars, which pushed the snap caption off screen. size each open overlay to the visual viewport, and publish --ui (how much to enlarge touch targets and
      small text so they stay about as big as they are on a normal screen) */
@@ -2130,7 +2338,7 @@
 
   /* ---------- tests / hooks ---------- */
   window.__fui = {
-    recenter, fitStage, pinchedZoom, get terminalCount() { return TERM.length; }, pollTerminal, pollSnap, pollSpotify, get spotify() { return NP(); }, tlbOpen: () => tlb.classList.contains('on'), qlbOpen: () => qlb.classList.contains('on'), hlbOpen: () => hlb.classList.contains('on'), openQlb, closeQlb, openTlb, closeTlb, openHlb, closeHlb, ovStack: () => ovStack.slice(), quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'), sgOpen: () => sg.classList.contains('on'), mlOpen: () => mlb.classList.contains('on'), openMl, closeMl, setMlFilter, mlFilter: () => mlFilter, mlCount: () => ML().length, openGrid, closeGrid, openLb, closeLb, stepLb, snapCols, snapStamp,
+    recenter, fitStage, pinchedZoom, get terminalCount() { return TERM.length; }, pollTerminal, pollSnap, pollSpotify, get spotify() { return NP(); }, tlbOpen: () => tlb.classList.contains('on'), qlbOpen: () => qlb.classList.contains('on'), hlbOpen: () => hlb.classList.contains('on'), openQlb, closeQlb, openTlb, closeTlb, openHlb, closeHlb, ovStack: () => ovStack.slice(), quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'), sgOpen: () => sg.classList.contains('on'), mlOpen: () => mlb.classList.contains('on'), openMl, closeMl, setMlFilter, mlFilter: () => mlFilter, mlCount: () => ML().length, openMlSearch, closeMlSearch, mlSearchOpen: () => mlSearchOpen, mlQuery: () => mlQuery, setMlQuery: v => { if (!mlSearchOpen) openMlSearch(false); mlSetQuery(v); }, openGrid, closeGrid, openLb, closeLb, stepLb, snapCols, snapStamp,
     get targets() { return targets.map(t => t.label); }, setTarget, get active() { return active; },
     overflow() {
       const bad = [];

@@ -421,6 +421,28 @@ html.shot .ml-tile.glow::after { animation: none; box-shadow: inset 0 0 0 2px #F
 #mlb.narrow .ml-chips { flex-wrap: nowrap; gap: calc(5px * var(--ui, 1)); padding: 0 8px calc(8px * var(--ui, 1)); }
 #mlb.narrow .ml-chip { padding: 0 calc(8px * var(--ui, 1)); font-size: calc(11px * var(--ui, 1)); gap: .3em; min-height: calc(26px * var(--ui, 1)); }
 
+/* pull-to-search: height 0 when closed so the overlay does not jump. sits under the title, above the chips */
+#mlb-q { width: calc(44px * var(--ui, 1)); min-width: calc(44px * var(--ui, 1)); padding: 0; justify-content: center; color: var(--teal); border-color: transparent; letter-spacing: 0; }
+#mlb-q svg { width: calc(14px * var(--ui, 1)); height: calc(14px * var(--ui, 1)); display: block; }
+#mlb-q:hover, #mlb-q:focus-visible { color: var(--teal); border-color: var(--teal); }
+#mlb-q[aria-expanded="true"] { color: var(--gold); border-color: var(--gold); }
+#ml-search { --ml-search-h: max(40px, calc(36px * var(--ui, 1))); box-sizing: border-box; flex: 0 0 auto; display: flex; align-items: center; position: relative; align-self: center; width: calc(100% - 24px); max-width: 640px; height: 0; min-height: 0; margin: 0 auto; padding: 0; overflow: hidden; border: 0 solid var(--teal); border-radius: 999px; background: color-mix(in srgb, var(--teal) 8%, transparent); color: var(--ink); opacity: 0; pointer-events: none; transition: height .26s cubic-bezier(.2, .85, .2, 1), margin .26s cubic-bezier(.2, .85, .2, 1), opacity .18s linear, border-width .26s linear; }
+#ml-search.is-pulling { transition: none; }
+#ml-search.is-open { height: max(40px, calc(36px * var(--ui, 1))); min-height: max(40px, calc(36px * var(--ui, 1))); margin: 8px auto 0; border-width: 1px; opacity: 1; pointer-events: auto; }
+#ml-search.is-open:focus-within { outline: 2px solid var(--teal); outline-offset: 2px; }
+.ml-search-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+#ml-q { flex: 1 1 auto; width: 100%; min-width: 0; height: 100%; margin: 0; padding: 0 calc(36px * var(--ui, 1)) 0 calc(14px * var(--ui, 1)); border: 0; border-radius: 999px; background: transparent; color: var(--ink); caret-color: var(--teal); font-family: inherit; font-size: max(16px, calc(16px * var(--ui, 1))); font-weight: 500; font-style: italic; line-height: 1; letter-spacing: normal; appearance: none; -webkit-appearance: none; }
+#ml-q:focus { outline: none; }
+#ml-q::placeholder { color: var(--ink2); opacity: 1; font-style: italic; }
+#ml-q::-webkit-search-decoration, #ml-q::-webkit-search-cancel-button, #ml-q::-webkit-search-results-button { display: none; appearance: none; }
+.ml-search-x { all: unset; box-sizing: border-box; position: absolute; top: 50%; right: calc(6px * var(--ui, 1)); transform: translateY(-50%); width: calc(28px * var(--ui, 1)); height: calc(28px * var(--ui, 1)); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--ink2); -webkit-tap-highlight-color: transparent; }
+.ml-search-x[hidden] { display: none; }
+.ml-search-x::before, .ml-search-x::after { content: ""; position: absolute; width: calc(12px * var(--ui, 1)); height: 1.5px; background: currentColor; border-radius: 1px; }
+.ml-search-x::before { transform: rotate(45deg); } .ml-search-x::after { transform: rotate(-45deg); }
+.ml-search-x:hover, .ml-search-x:focus-visible { color: var(--ink); }
+.ml-empty { margin: calc(48px * var(--ui, 1)) 16px 0; text-align: center; font-size: calc(13px * var(--ui, 1)); font-style: italic; font-weight: 500; color: var(--ink2); }
+@media (prefers-reduced-motion: reduce) { #ml-search { transition: none; } }
+
 /* 10 current location: profile square (same size/style as the spotify album cover) left of the globe.
    the photo + globe are a centered group, with a modest gap — the globe box stays square at module height so it does not stretch across the row. */
 .loc { display: flex; align-items: center; justify-content: center; gap: clamp(24px, 12%, 40px); height: 100%; min-width: 0; }
