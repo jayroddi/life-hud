@@ -569,10 +569,10 @@
   }
 
   /* 11 globe // home base: teal wireframe, gold home-base dot. location lives in
-     data/location.json ({ name, lat, lon, tz, zone }) so it can change when traveling.
+     data/location.json ({ name, label, lat, lon, tz }) so it can change when traveling.
      land outlines: data/globe-land.json (simplified natural-earth 110m, a few kb). */
-  const GLOBE_HOME = { name: 'dallas', lat: 32.7767, lon: -96.7970, tz: 'America/Chicago', zone: 'ct' };
-  let globeLoc = { name: GLOBE_HOME.name, lat: GLOBE_HOME.lat, lon: GLOBE_HOME.lon, tz: GLOBE_HOME.tz, zone: GLOBE_HOME.zone };
+  const GLOBE_HOME = { name: 'frisco', label: 'frisco, tx', lat: 33.1507, lon: -96.8236, tz: 'America/Chicago' };
+  let globeLoc = { name: GLOBE_HOME.name, label: GLOBE_HOME.label, lat: GLOBE_HOME.lat, lon: GLOBE_HOME.lon, tz: GLOBE_HOME.tz };
   let globeLand = [];
   const globeC = $('globe'), globeLab = $('globe-lab');
   const globeCtx = globeC && globeC.getContext ? globeC.getContext('2d') : null;
@@ -580,15 +580,15 @@
 
   function setGlobeLoc(raw) {
     if (!raw || typeof raw !== 'object') return;
-    const name = lc(String(raw.name || raw.city || '')).replace(/\./g, '').trim();
+    const name = lc(String(raw.name || raw.city || '')).trim();
+    const label = lc(String(raw.label || raw.name || raw.city || '')).trim();
     const lat = Number(raw.lat), lon = Number(raw.lon);
     const tz = String(raw.tz || raw.timezone || '').trim();
-    const zone = lc(String(raw.zone || '')).replace(/\./g, '').trim();
     if (name) globeLoc.name = name;
+    if (label) globeLoc.label = label;
     if (lat >= -90 && lat <= 90) globeLoc.lat = lat;
     if (lon >= -180 && lon <= 180) globeLoc.lon = lon;
     if (tz) globeLoc.tz = tz;
-    if (zone) globeLoc.zone = zone;
   }
 
   function decodeGlobeLand(data) {
@@ -605,25 +605,10 @@
     return out;
   }
 
-  function globeClockText(d) {
-    try {
-      const tp = new Intl.DateTimeFormat('en-US', { timeZone: globeLoc.tz, hour: 'numeric', minute: '2-digit', hour12: true }).formatToParts(d || new Date());
-      const g = k => (tp.find(x => x.type === k) || {}).value || '';
-      const mer = /^p/i.test(g('dayPeriod')) ? 'pm' : 'am';
-      const hour = String(Number(g('hour')) || 0);
-      const minute = (g('minute') || '00').padStart(2, '0');
-      return lc(globeLoc.name) + ' // ' + hour + ':' + minute + ' ' + mer + ' ' + (globeLoc.zone || 'ct');
-    } catch (e) {
-      return lc(globeLoc.name || 'home');
-    }
-  }
-
   function writeGlobeLab() {
+    const text = globeLoc.label || globeLoc.name || 'home';
     const el = document.getElementById('globe-lab');
-    if (el) {
-      const t = globeClockText(new Date());
-      if (el.textContent !== t) el.textContent = t;
-    }
+    if (el && el.textContent !== text) el.textContent = text;
     const tag = document.getElementById('t11');
     if (tag && tag.textContent !== globeLoc.name) tag.textContent = globeLoc.name;
   }
@@ -1995,7 +1980,6 @@
       const hour = (tg('hour') || '0').padStart(2, ' ');
       const tc = `${hour}:${tg('minute') || '00'}:${tg('second') || '00'} ${mer}`;
       if ($('tc').textContent !== tc) $('tc').textContent = tc;
-      writeGlobeLab();
     } catch (e) {}
   }
   if (!REC) { writeClock(); setInterval(writeClock, 250); }

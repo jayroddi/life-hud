@@ -436,7 +436,8 @@ html.shot .ml-tile.glow::after { animation: none; box-shadow: inset 0 0 0 2px #F
 }
 #globe-lab {
   flex: 0 0 16px; height: 16px; position: relative;
-  display: flex; align-items: center;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center;
   font-family: "JetBrains Mono Italic", var(--mono);
   font-style: italic; font-weight: 700;
   font-size: 9px; letter-spacing: .12em;

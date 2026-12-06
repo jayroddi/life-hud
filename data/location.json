@@ -1,7 +1,7 @@
 {
-  "name": "dallas",
-  "lat": 32.7767,
-  "lon": -96.7970,
-  "tz": "America/Chicago",
-  "zone": "ct"
+  "name": "frisco",
+  "label": "frisco, tx",
+  "lat": 33.1507,
+  "lon": -96.8236,
+  "tz": "America/Chicago"
 }
