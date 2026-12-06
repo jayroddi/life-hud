@@ -613,10 +613,19 @@
     return !!(el && el.classList.contains('on'));
   }
 
+  function globeLonDelta(a, b) {
+    let d = b - a;
+    while (d > 180) d -= 360;
+    while (d < -180) d += 360;
+    return d;
+  }
+
   function globeProject(lat, lon, cLon, cLat, R, cx, cy) {
     const φ = lat * Math.PI / 180, λ = lon * Math.PI / 180;
     const λ0 = cLon * Math.PI / 180, φ0 = cLat * Math.PI / 180;
-    const dλ = λ - λ0;
+    let dλ = λ - λ0;
+    while (dλ > Math.PI) dλ -= Math.PI * 2;
+    while (dλ < -Math.PI) dλ += Math.PI * 2;
     const cosφ = Math.cos(φ), sinφ = Math.sin(φ), cosφ0 = Math.cos(φ0), sinφ0 = Math.sin(φ0), cosd = Math.cos(dλ);
     const x = cosφ * Math.sin(dλ);
     const y = cosφ0 * sinφ - sinφ0 * cosφ * cosd;
@@ -625,7 +634,10 @@
   }
 
   function globeLerp(a, b, t) {
-    return { lat: a.lat + (b.lat - a.lat) * t, lon: a.lon + (b.lon - a.lon) * t };
+    let lon = a.lon + globeLonDelta(a.lon, b.lon) * t;
+    if (lon > 180) lon -= 360;
+    if (lon < -180) lon += 360;
+    return { lat: a.lat + (b.lat - a.lat) * t, lon: lon };
   }
 
   function globeStroke(ctx, pts, cLon, cLat, R, cx, cy, front) {
@@ -639,7 +651,8 @@
       const vis = q.z > 0;
       if (last) {
         const lastVis = last.z > 0;
-        if (Math.hypot(q.x - last.x, q.y - last.y) > maxJump) { drawing = false; last = q; lastP = p; continue; }
+        const geo = Math.hypot(globeLonDelta(lastP.lon, p.lon), p.lat - lastP.lat);
+        if (geo > 40 || Math.hypot(q.x - last.x, q.y - last.y) > maxJump) { drawing = false; last = q; lastP = p; continue; }
         if (lastVis !== vis) {
           const a = proj(lastP), b = q;
           const t = a.z === b.z ? 0.5 : a.z / (a.z - b.z);
