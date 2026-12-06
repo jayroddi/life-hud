@@ -568,7 +568,7 @@
     });
   }
 
-  /* 11 current location: teal wireframe globe, gold dot from data/location.json
+  /* 10 current location: teal wireframe globe, gold dot from data/location.json
      ({ name, label, lat, lon, tz }). the label is unused — location is never written
      on the hud. land: data/globe-land.json; us state borders: data/globe-states.json. */
   const GLOBE_HOME = { name: 'frisco', label: 'frisco, tx', lat: 33.1507, lon: -96.8236, tz: 'America/Chicago' };
@@ -878,7 +878,7 @@
           globeVisible = entries.some(e => e.isIntersecting);
           if (globeVisible) { globeLast = performance.now(); stepGlobe(performance.now()); }
         }, { threshold: 0.05 });
-        const host = document.getElementById('w11') || globeC;
+        const host = document.getElementById('w10') || globeC;
         if (host) io.observe(host);
       } catch (e) {}
     }
@@ -964,7 +964,7 @@
   let typeTxt = '', typeFull = '', typeI = 0, termTimer = 0;
   const termEl = $('term');
   function setTerm(T, typeNewest) {
-    if (!document.getElementById('term')) return; /* 10 is MEDIA LOG now; terminal.json still loads and saves, it just has no card */
+    if (!document.getElementById('term')) return; /* 11 is MEDIA LOG now; terminal.json still loads and saves, it just has no card */
     const n = TERM.length;
     typeI = (typeNewest && !SHOT && n) ? 0 : 1e9; typeFull = n ? TERM[n - 1].text : '';
     renderTerm();
@@ -1826,7 +1826,7 @@
   }
   ovClosers.tlb = closeTlb; ovClosers.qlb = closeQlb; ovClosers.hlb = closeHlb; ovClosers.sg = closeGrid; ovClosers.lb = closeLb;
 
-  /* ---------- 10 MEDIA LOG ----------
+  /* ---------- 11 MEDIA LOG ----------
      card: text only, like the old terminal: gold MM.DD + one lowercase line per log, newest at the bottom, as many as fit.
        albums `artist // title`, books `title // author`, movies / shows / games title only.
      full screen: the old jayroddi.dev /log cover wall (category chips with counts, year headings, gold glow favorites, `title // author`
@@ -1846,7 +1846,7 @@
   }
   function renderMlog() {
     const items = ML(), n = items.length;
-    $('t10').textContent = n ? String(n) : '—';
+    $('t11').textContent = n ? String(n) : '—';
     if (!n) { mlogEl.innerHTML = '<div class="pl">awaiting first log</div>'; return; }
     const row = e => `<div class="ln"><span class="ts">${esc(mlDate(e.d))}</span><span class="tx">${esc(mlLine(e))}</span></div>`;
     const build = k => items.slice(0, k).reverse().map(row).join('');

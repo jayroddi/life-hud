@@ -82,8 +82,8 @@ html.shot .live i { animation: none; }
 #term .tx { color: var(--ink); display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #term .caret { display: inline-block; width: 5px; height: 10px; background: var(--teal); vertical-align: -1px; margin-left: 2px; animation: blink 1s steps(1) infinite; }
 html.shot #term .caret { animation: none; }
-/* 10 MEDIA LOG card: same look as the old terminal (gold MM.DD, white italic text, newest at the bottom) */
-#mlogbtn { cursor: pointer; } #mlogbtn:hover, #mlogbtn:focus-visible { outline: none; }
+/* 11 MEDIA LOG card: same look as the old terminal (gold MM.DD, white italic text, newest at the bottom) */
+#mlogbtn { cursor: pointer; } #mlogbtn:hover, #mlogbtn:focus-visible { outline: none; } #w11:hover, #w11:focus-within { box-shadow: inset 0 0 0 1px var(--teal); }
 #mlog { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 2px; font-size: 9.5px; line-height: 1.42; overflow: hidden; color: var(--ink); }
 #mlog .pl { white-space: nowrap; color: var(--ink2); }
 #mlog .ln { min-width: 0; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 6px; }
@@ -178,8 +178,8 @@ html.shot #term .caret { animation: none; }
 
 .sp { display: flex; align-items: stretch; gap: 9px; height: 100%; color: var(--ink); text-decoration: none; cursor: default; min-width: 0; }
 #habitbtn { cursor: pointer; height: 100%; } #habitbtn:focus-visible { outline: none; } #w06:hover, #w06:focus-within { box-shadow: inset 0 0 0 1px var(--teal); } #habitbtn canvas { pointer-events: none; }
-.sp .cv { flex: 0 0 auto; height: min(100%, 78px); aspect-ratio: 1; align-self: center; border: 1px solid var(--line); background: var(--bg2, transparent); display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
-.sp .cv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sp .cv, .loc .cv { flex: 0 0 auto; height: min(100%, 78px); aspect-ratio: 1; align-self: center; border: 1px solid var(--line); background: var(--bg2, transparent); display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+.sp .cv img, .loc .cv img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .sp .nc { color: var(--teal); font-size: 22px; font-weight: 800; text-shadow: var(--glow); }
 .sp .si { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; font-size: 9.5px; line-height: 1.3; }
 .sp .si > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -257,7 +257,7 @@ html.shot .lba i { animation: none; }
 
 /* ---- 06 terminal lightbox ---- */
 #qbtn { cursor: pointer; } #qbtn:focus-visible { outline: none; } #w09:hover { box-shadow: inset 0 0 0 1px var(--teal); }
-#termbtn { cursor: pointer; } #termbtn:hover, #termbtn:focus-visible { outline: none; } #w10:hover { box-shadow: inset 0 0 0 1px var(--teal); }
+#termbtn { cursor: pointer; } #termbtn:hover, #termbtn:focus-visible { outline: none; }
 #tlb, #qlb { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(7,9,12,.82); backdrop-filter: blur(3px); }
 :root[data-theme="light"] #tlb, :root[data-theme="light"] #qlb { background: rgba(250,250,250,.86); }
 #tlb.on, #qlb.on { display: flex; }
@@ -391,7 +391,7 @@ html.shot #hlb.ready .cell.today:not(.sweep) { animation: none; opacity: 1; }
 #hlb.narrow .stats .stat:nth-child(5) { grid-column: 4 / span 2; }
 
 
-/* ---- 10 MEDIA LOG full screen: the old /log cover wall (chips, year headings, gold glow favorites, captions on hover / tap)
+/* ---- 11 MEDIA LOG full screen: the old /log cover wall (chips, year headings, gold glow favorites, captions on hover / tap)
    laid out like the 05 snap masonry (round-robin columns, 6 desktop / 3 phone, 2px gutters). albums square, everything else 2:3 ---- */
 #mlb { position: fixed; inset: 0; z-index: 46; display: none; flex-direction: column; background: var(--bg); }
 #mlb.on { display: flex; }
@@ -421,11 +421,12 @@ html.shot .ml-tile.glow::after { animation: none; box-shadow: inset 0 0 0 2px #F
 #mlb.narrow .ml-chips { flex-wrap: nowrap; gap: calc(5px * var(--ui, 1)); padding: 0 8px calc(8px * var(--ui, 1)); }
 #mlb.narrow .ml-chip { padding: 0 calc(8px * var(--ui, 1)); font-size: calc(11px * var(--ui, 1)); gap: .3em; min-height: calc(26px * var(--ui, 1)); }
 
-/* 11 current location: globe fills the module, label row removed */
+/* 10 current location: profile square (same size/style as the spotify album cover) left of the globe */
+.loc { display: flex; align-items: center; gap: 9px; height: 100%; min-width: 0; }
 #globebtn { cursor: pointer; height: 100%; }
 #globebtn:focus-visible { outline: none; }
-#w11:hover, #w11:focus-within { box-shadow: inset 0 0 0 1px var(--teal); }
-#globe-box { position: absolute; inset: 0; overflow: hidden; }
+#w10:hover, #w10:focus-within { box-shadow: inset 0 0 0 1px var(--teal); }
+#globe-box { flex: 1 1 auto; position: relative; min-width: 0; height: 100%; overflow: hidden; }
 #globe-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 html.glb-on, html.glb-on body { overflow: hidden; }
 #glb { position: fixed; inset: 0; z-index: 45; display: none; flex-direction: column; background: var(--bg); }
