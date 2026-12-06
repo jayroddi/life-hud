@@ -4,7 +4,7 @@
    Card front template (topps-now style, our own marks): per season set
    colors { primary: panel + stripe + highlights, secondary: second sliver, stripe }, all read from that
    uniform, plus badge (big stacked words mid-left, or empty), tagline (caps on the dark band),
-   tab ("2027|season", lines split with |), and logo ("" shows the neutral emblem).
+   tab ("2027|season", lines split with |), and logo (path to the mark in the bottom-left panel; all four use the Eagles logo for now).
    A later real season can be inserted here (newest first) with its own year and team. */
 window.PACK = {
   set: "baseball",
@@ -54,7 +54,7 @@ window.PACK = {
         teamShort: "LCA",
         teamLockup: "Legacy Christian Academy (LCA)",
         city: "Frisco, TX",
-        logo: "img/lca-crest.png",
+        logo: "img/lca-eagle.png",
         eagle: "img/lca-eagle.png",
         colors: { primary: "#ffb81c", secondary: "#154734", stripe: "#ffb81c" },
         badge: "new season",
@@ -77,7 +77,7 @@ window.PACK = {
         teamShort: "LCA",
         teamLockup: "Legacy Christian Academy (LCA)",
         city: "Frisco, TX",
-        logo: "img/lca-crest.png",
+        logo: "img/lca-eagle.png",
         eagle: "img/lca-eagle.png",
         colors: { primary: "#1f6b43", secondary: "#f2b705", stripe: "#f2b705" },
         badge: "throw back",
@@ -99,7 +99,7 @@ window.PACK = {
         teamShort: "LCA",
         teamLockup: "Legacy Christian Academy (LCA)",
         city: "Frisco, TX",
-        logo: "",
+        logo: "img/lca-eagle.png",
         eagle: "img/lca-eagle.png",
         colors: { primary: "#d3202f", secondary: "#15171a", stripe: "#d3202f" },
         badge: "road trip",
@@ -121,7 +121,7 @@ window.PACK = {
         teamShort: "LCA",
         teamLockup: "Legacy Christian Academy (LCA)",
         city: "Frisco, TX",
-        logo: "",
+        logo: "img/lca-eagle.png",
         eagle: "img/lca-eagle.png",
         colors: { primary: "#2a2c31", secondary: "#c9ced6", stripe: "#c9ced6" },
         badge: "black out",

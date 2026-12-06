@@ -61,7 +61,7 @@
     ? `${esc(latest.year)} <small>season</small>`
     : '';
   const packName = [PLAYER.first, PLAYER.last].filter(Boolean).map(esc).join('<br>');
-  const crest = latest.logo ? `<img class="pack-crest" src="${esc(latest.logo)}" alt="">` : '';
+  const crest = `<img class="pack-crest" src="${esc(latest.packCrest || 'img/lca-crest.png')}" alt="">`;
   const eagle = latest.eagle ? `<img class="eagle" src="${esc(latest.eagle)}" alt="">` : '';
   const ribbonN = P.length + ' CARD' + (P.length === 1 ? '' : 'S');
   const lookfor = P.length === 1
@@ -152,7 +152,7 @@
     const c1 = col.primary || '#154734', c2 = col.secondary || c1, c3 = col.stripe || c1;
     const tab = tabLines(p), tabFs = Math.max(...tab.map(s => s.length), 0) > 7 ? 10.5 : 13;
     const badge = String(p.badge || '').trim().split(/\s+/).filter(Boolean);
-    const logo = p.logo || 'img/emblem.svg';
+    const logo = p.logo || 'img/lca-eagle.png';
     const pb = [jersey(p) ? '#' + jersey(p) : '', p.pos || ''].filter(Boolean).join(' · ');
     const id = ++uid;
     return `<div class="card" data-r="${p.rarity || 'gold'}" data-slug="${p.slug}" style="--h:${p.hue || 42};--c1:${esc(c1)};--c2:${esc(c2)};--c3:${esc(c3)};--team-primary:${esc(c1)}">
