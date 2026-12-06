@@ -7,7 +7,7 @@ window.PACK = {
   tier: "HOBBY",
   storageKey: "cardpack-demo:opened:v1",
   players: [
-    { slug: "gabriel", first: "Gabriel", last: "", num: "01", pos: "UTIL", posLong: "utility", bats: "R", throws: "R",
+    { slug: "gabriel", first: "Gabriel", last: "", num: "01", pos: "UTIL", posLong: "utility", bats: "?", throws: "?",
       grad: "20XX", ht: "—", wt: "—", rarity: "gold", serial: "1/1", rookie: true, hue: 42,
       bio: "card #1 in the pack. bio, real stats and highlight reels drop here soon",
       meas: [["60 yd", "—"], ["exit velo", "—"], ["throw velo", "—"], ["pop / home to 1st", "—"]],
