@@ -153,7 +153,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .setmk{position:absolute;right:calc(var(--cw)*.075);top:calc(var(--cw)*.075);font-size:calc(var(--cw)*.045);font-weight:800;letter-spacing:.14em;color:#fff;opacity:.85;z-index:2;text-transform:uppercase;white-space:nowrap}
 .nameplate{position:absolute;left:0;right:0;bottom:0;height:30%;padding:calc(var(--cw)*.045) calc(var(--cw)*.07) calc(var(--cw)*.04);color:var(--fg);display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:calc(var(--cw)*.03)}
 .nameplate .jnum{flex:none;font-weight:900;font-style:italic;font-size:calc(var(--cw)*.26);line-height:.78;letter-spacing:-.05em;color:var(--team-primary,#154734);min-width:calc(var(--cw)*.14);text-align:left}
-.nameplate .jnum[data-digits="2"]{font-size:calc(var(--cw)*.175);letter-spacing:-.04em}
+.nameplate .jnum[data-digits="2"]{font-size:calc(var(--cw)*.15);letter-spacing:-.05em;margin-right:calc(var(--cw)*.01)}
+.nameplate:has(.jnum[data-digits="2"]) .ln{font-size:calc(var(--cw)*.095);letter-spacing:-.035em}
 .nameplate .id{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end}
 .nameplate .pos{position:static;font-weight:900;font-style:italic;font-size:calc(var(--cw)*.055);color:var(--acc);letter-spacing:.04em;margin-top:.05em}
 .nameplate .fn{font-size:calc(var(--cw)*.048);letter-spacing:.14em;text-transform:uppercase;font-weight:700;opacity:.8}

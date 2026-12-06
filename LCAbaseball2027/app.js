@@ -86,6 +86,7 @@
   const baseTitle = document.title;
   const teamLabel = s => s.teamShort || s.team || '';
   const teamOnCard = s => s.teamLockup || (s.teamShort && s.team ? `${s.team} (${s.teamShort})` : (s.team || ''));
+  const jersey = p => (p.num != null && String(p.num).trim() !== '') ? String(p.num) : '';
   const gradMark = p => {
     const y = String(p.gradYear || p.grad || '');
     const yy = y.length >= 4 ? y.slice(-2) : y.replace(/^['’]/, '');
@@ -121,13 +122,13 @@
         <div class="photo${p.photo ? ' has-photo' : ''}">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(fullName(p))}" draggable="false">` : `${fig}<span class="soon">photo soon</span>`}<div class="holo"></div><div class="sheen"></div></div>
         <span class="setmk">${esc(gradMark(p))}</span>
         <div class="nameplate">
-          <span class="jnum" data-digits="${String(p.num || '').length}" aria-label="jersey ${esc(p.num)}">${esc(p.num)}</span>
+          ${jersey(p) ? `<span class="jnum" data-digits="${jersey(p).length}" aria-label="jersey ${esc(jersey(p))}">${esc(jersey(p))}</span>` : ''}
           <div class="id"><span class="fn">${esc(firstLine(p))}</span><span class="ln">${esc(lastName(p))}</span><span class="pos">${esc(p.pos)}</span></div>
           <span class="tm"><span class="school">${esc(teamOnCard(p))}</span>${p.serial ? `<span class="serial">${esc(p.serial)}</span>` : ''}</span></div>
       </div>
       <div class="side back">
         <div class="back-top"><h4>${esc(fullName(p))}</h4><span class="cardno">card ${String(i + 1).padStart(2, '0')}</span></div>
-        <div class="meta">#${esc(p.num)} · ${esc(p.posLong)} · b/t ${esc(p.bats)}/${esc(p.throws)} · ${esc(classOf(p))}<br>ht ${esc(p.ht)} · wt ${esc(p.wt)}<br>${esc(p.team || '')} · ${esc(p.city || C.city || '')}</div>
+        <div class="meta">${jersey(p) ? `#${esc(jersey(p))} · ` : ''}${esc(p.posLong)} · b/t ${esc(p.bats)}/${esc(p.throws)} · ${esc(classOf(p))}<br>ht ${esc(p.ht)} · wt ${esc(p.wt)}<br>${esc(p.team || '')} · ${esc(p.city || C.city || '')}</div>
         <div class="blurb">${esc(p.bio)}</div>
         <table><tr>${head(p).map(h => `<th>${h}</th>`).join('')}</tr>${(p.stats||[]).map(r => `<tr>${r.map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>`).join('')}${totRow(p) ? `<tr class="tot">${totRow(p).map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>` : ''}</table>
         <div class="cr">sample data · ${esc(p.teamShort || p.team || '')} ${esc(C.set || '')} · ${esc(p.city || C.city || '')} · ${esc(p.label || ((p.year || '') + ' season'))}</div>
@@ -326,7 +327,7 @@
       <header class="bar"><button class="ghost" id="ppBack">‹ ${stackLive ? 'pack' : 'roster'}</button><span class="bar-title">#${String(i + 1).padStart(2, '0')} / ${P.length}</span></header>
       <div class="pp-hero">${cardHTML(p, i)}<small>tap card to flip</small></div>
       <h1><span>${esc(firstLine(p))}</span>${esc(lastName(p))}</h1>
-      <div class="sub">${esc(p.posLong)} · #${esc(p.num)} · ${esc(p.team || '')} · ${esc(p.city || C.city || '')} · ${esc(p.label || ((p.year || '') + ' season'))}</div>
+      <div class="sub">${esc(p.posLong)}${jersey(p) ? ` · #${esc(jersey(p))}` : ''} · ${esc(p.team || '')} · ${esc(p.city || C.city || '')} · ${esc(p.label || ((p.year || '') + ' season'))}</div>
       <p class="bio">${esc(p.bio)}</p>
       <h2>vitals</h2>
       <div class="chips">
