@@ -149,13 +149,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .photo .soon{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:calc(var(--cw)*.04);letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .cno{position:absolute;left:calc(var(--cw)*.075);top:calc(var(--cw)*.075);font-size:calc(var(--cw)*.055);font-weight:800;color:#fff;background:rgba(0,0,0,.45);padding:.15em .45em;border-radius:3px;letter-spacing:.06em;z-index:2}
 .setmk{position:absolute;right:calc(var(--cw)*.075);top:calc(var(--cw)*.075);font-size:calc(var(--cw)*.045);font-weight:800;letter-spacing:.14em;color:#fff;opacity:.85;z-index:2;text-transform:uppercase;white-space:nowrap}
-.rk{position:absolute;left:calc(var(--cw)*.075);top:calc(var(--cw)*.86);z-index:2;width:calc(var(--cw)*.15);height:calc(var(--cw)*.15);display:grid;place-items:center;
-  font-size:calc(var(--cw)*.042);font-weight:900;letter-spacing:.04em;color:#fff;background:var(--acc);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .nameplate{position:absolute;left:0;right:0;bottom:0;height:30%;padding:calc(var(--cw)*.045) calc(var(--cw)*.07) calc(var(--cw)*.04);color:var(--fg);display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:calc(var(--cw)*.03)}
-.nameplate .jnum{flex:none;font-weight:900;font-style:italic;font-size:calc(var(--cw)*.26);line-height:.78;letter-spacing:-.05em;color:#154734;min-width:calc(var(--cw)*.14);text-align:left}
+.nameplate .jnum{flex:none;font-weight:900;font-style:italic;font-size:calc(var(--cw)*.26);line-height:.78;letter-spacing:-.05em;color:var(--team-primary,#154734);min-width:calc(var(--cw)*.14);text-align:left}
 .nameplate .jnum[data-digits="2"]{font-size:calc(var(--cw)*.175);letter-spacing:-.04em}
-.card[data-r=gold] .jnum{color:#154734}
-.card[data-r=chrome] .jnum,.card[data-r=refractor] .jnum,.card[data-r=base] .jnum{color:#154734}
 .nameplate .id{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end}
 .nameplate .pos{position:static;font-weight:900;font-style:italic;font-size:calc(var(--cw)*.055);color:var(--acc);letter-spacing:.04em;margin-top:.05em}
 .nameplate .fn{font-size:calc(var(--cw)*.048);letter-spacing:.14em;text-transform:uppercase;font-weight:700;opacity:.8}
@@ -198,7 +194,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #binderStage{justify-content:flex-start;padding-top:calc(var(--sat) + 64px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .binder{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;width:100%;max-width:560px;
   padding:14px;border-radius:14px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
-@media (min-width:700px){.binder{grid-template-columns:repeat(3,1fr)}}
+.binder.one{grid-template-columns:1fr;max-width:220px;margin:0 auto}
+@media (min-width:700px){.binder:not(.one){grid-template-columns:repeat(3,1fr)}}
 .slot{display:block;padding:6px;border-radius:10px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);text-decoration:none;color:inherit}
 .slot .card{width:100%;height:auto;aspect-ratio:5/7}
 .fine{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin:18px 0 0;text-align:center}
