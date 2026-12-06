@@ -578,19 +578,19 @@
   const hanCard = $('w11');
   let hanPlayer = null, hanReady = false, hanWant = false, hanWatchId = 0, hanApi = null;
 
+  /* only writes when a value actually differs: the MutationObserver below watches these same attributes,
+     so an unconditional setAttribute re-fires it forever and locks the main thread (safari + chrome) */
   function hanLockFrame() {
     const iframe = hanCard.querySelector('iframe');
     if (!iframe) return;
-    iframe.removeAttribute('allowfullscreen');
-    iframe.removeAttribute('allowFullScreen');
-    iframe.removeAttribute('mozallowfullscreen');
-    iframe.removeAttribute('webkitallowfullscreen');
-    let allow = (iframe.getAttribute('allow') || '').split(';').map(s => s.trim()).filter(Boolean)
+    ['allowfullscreen', 'mozallowfullscreen', 'webkitallowfullscreen'].forEach(a => { if (iframe.hasAttribute(a)) iframe.removeAttribute(a); });
+    const allow = (iframe.getAttribute('allow') || '').split(';').map(s => s.trim()).filter(Boolean)
       .filter(s => !/fullscreen/i.test(s));
     if (!allow.some(s => /^autoplay$/i.test(s))) allow.push('autoplay');
-    iframe.setAttribute('allow', allow.join('; '));
-    iframe.setAttribute('playsinline', '1');
-    iframe.setAttribute('webkit-playsinline', '1');
+    const next = allow.join('; ');
+    if (iframe.getAttribute('allow') !== next) iframe.setAttribute('allow', next);
+    if (iframe.getAttribute('playsinline') !== '1') iframe.setAttribute('playsinline', '1');
+    if (iframe.getAttribute('webkit-playsinline') !== '1') iframe.setAttribute('webkit-playsinline', '1');
   }
 
   function hanShowPlay(on) {
