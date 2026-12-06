@@ -2,16 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>sample team // series one</title>
+<title>LCA baseball 2027</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="theme-color" content="#07080c">
+<meta name="theme-color" content="#003015">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="styles.css?v=1">
+<link rel="icon" href="img/lca-crest.png">
+<link rel="preload" as="image" href="img/lca-crest.png">
+<link rel="preload" as="image" href="img/g-hero.webp">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 <main id="app">
@@ -29,7 +31,7 @@
         </div>
       </div>
     </div>
-    <p class="hint" id="hint"><span class="arrow">→</span> swipe the dotted line to open</p>
+    <p class="hint" id="hint"><span class="arrow">→</span> swipe to tear open</p>
     <button class="tilt-btn" id="tiltBtn" hidden>✦ tap to enable tilt</button>
   </section>
 
@@ -57,7 +59,15 @@
   <!-- player page -->
   <section id="playerStage" class="view scroll" hidden aria-label="player"></section>
 </main>
-<script src="config.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<div id="lb" hidden>
+  <button type="button" id="lbClose" class="ghost">close</button>
+  <button type="button" id="lbPrev" aria-label="previous photo">‹</button>
+  <img id="lbImg" alt="">
+  <button type="button" id="lbNext" aria-label="next photo">›</button>
+  <p id="lbCap"></p>
+</div>
+
+<script src="config.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

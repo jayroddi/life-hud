@@ -1,17 +1,33 @@
 /* swap the brand, team and set here. everything on the page reads from this */
 window.PACK = {
-  brand: "showcase",          // placeholder brand mark
-  team: "SAMPLE TEAM",
-  set: "series one",
+  brand: "LCA",
+  team: "Legacy Christian Academy",
+  teamShort: "LCA",
+  set: "baseball",
   year: "2027",
+  city: "Frisco, TX",
+  logo: "img/lca-crest.png",
   tier: "HOBBY",
   storageKey: "cardpack-demo:opened:v1",
   players: [
-    { slug: "gabriel", first: "Gabriel", last: "", num: "01", pos: "UTIL", posLong: "utility", bats: "?", throws: "?",
-      grad: "20XX", ht: "—", wt: "—", rarity: "gold", serial: "1/1", rookie: true, hue: 42,
+    { slug: "gabriel", first: "Gabriel", last: "M", num: "15", pos: "1B/OF", posLong: "first base / outfield",
+      bats: "L", throws: "L", grad: "2028", ht: "—", wt: "—", rarity: "gold", serial: "1/1", rookie: true, hue: 42,
       bio: "card #1 in the pack. bio, real stats and highlight reels drop here soon",
       meas: [["60 yd", "—"], ["exit velo", "—"], ["throw velo", "—"], ["pop / home to 1st", "—"]],
       kind: "hit",
+      photo: "img/g-hero.webp",
+      gallery: [
+        "img/g-swing.webp",
+        "img/g-goldhour.webp",
+        "img/g-throw.webp",
+        "img/g-walk.webp",
+        "img/g-back15.webp",
+        "img/g-helmet.webp",
+        "img/g-run.webp",
+        "img/g-stance.webp",
+        "img/g-follow.webp",
+        "img/g-sign.webp"
+      ],
       stats: [["2025", 24, 71, 26, 6, 2, 18, 9], ["2026", 28, 84, 33, 9, 4, 25, 12]] },
     { slug: "chip-changeup", first: "Chip", last: "Changeup", num: "14", pos: "P", posLong: "pitcher", bats: "L", throws: "L",
       grad: "2028", ht: "6'1\"", wt: "175", rarity: "refractor", serial: "07/25", rookie: true, hue: 205,

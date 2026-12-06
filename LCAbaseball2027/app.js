@@ -38,47 +38,49 @@
 
   /* ---------- pack face ---------- */
   const stripes = `<svg class="stripes" viewBox="0 0 100 162" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M-10 128 L110 74 L110 84 L-10 138Z" fill="#e2372b" opacity=".9"/>
-    <path d="M-10 142 L110 88 L110 91 L-10 145Z" fill="#e2372b" opacity=".55"/>
+    <path d="M-10 128 L110 74 L110 84 L-10 138Z" fill="#ffb81c" opacity=".95"/>
+    <path d="M-10 142 L110 88 L110 91 L-10 145Z" fill="#ffb81c" opacity=".55"/>
     <path d="M-10 150 L110 96 L110 97.4 L-10 151.4Z" fill="#fff" opacity=".22"/>
-    <path d="M70 30 C 95 55, 95 95, 70 125" fill="none" stroke="#e2372b" stroke-width=".7" stroke-dasharray="2.2 2.2" opacity=".35"/>
-    <path d="M72 30 C 97 55, 97 95, 72 125" fill="none" stroke="#e2372b" stroke-width=".4" opacity=".25"/></svg>`;
+    <path d="M70 30 C 95 55, 95 95, 70 125" fill="none" stroke="#ffb81c" stroke-width=".7" stroke-dasharray="2.2 2.2" opacity=".4"/>
+    <path d="M72 30 C 97 55, 97 95, 72 125" fill="none" stroke="#ffb81c" stroke-width=".4" opacity=".3"/></svg>`;
   const teamLines = C.team.split(' ').map(esc).join('<br>');
+  const crest = C.logo ? `<img src="${esc(C.logo)}" alt="">` : '';
   const face = `<div class="face">${stripes}
     <div class="crimp t"></div>
-    <div class="band"><span class="mark"><i></i>${esc(C.brand)}</span><span>${esc(C.set)}</span></div>
-    <div class="hero"><span class="year">${esc(C.year)}</span><h1 class="team">${teamLines}</h1><div class="setname">${esc(C.set)}</div></div>
+    <div class="band"><span class="mark">${crest}${esc(C.brand)}</span><span>${esc(C.set)}</span></div>
+    <div class="hero"><span class="year">${esc(C.year)}</span><h1 class="team">${teamLines}</h1><div class="setname">${esc(C.set)}</div><div class="city">${esc(C.city)}</div></div>
     <div class="tier">${esc(C.tier)}</div>
     <div class="ribbon">${P.length} CARDS<small>per pack</small></div>
     <div class="lookfor">look for <b>gold 1/1</b> · refractors · rookie debuts</div>
-    <div class="fine-pack">sample odds · demo pack · not for sale</div>
+    <div class="fine-pack">demo pack · not for sale</div>
     <div class="crimp b"></div>
     <div class="holo"></div><div class="sheen"></div></div>`;
   $('#packTop').innerHTML = face; $('#packBody').innerHTML = face;
 
   /* ---------- cards ---------- */
   const fig = `<svg viewBox="0 0 100 80" aria-hidden="true"><circle cx="50" cy="26" r="15" fill="#000"/><path d="M14 80 C14 54 32 44 50 44 C68 44 86 54 86 80Z" fill="#000"/></svg>`;
-  const lastName = p => p.last || p.first;
-  const firstLine = p => p.last ? p.first : '';
+  const lastName = p => (p.last && p.last.length === 1) ? (p.first + ' ' + p.last) : (p.last || p.first);
+  const firstLine = p => (p.last && p.last.length > 1) ? p.first : '';
+  const teamLabel = C.teamShort || C.brand;
   const hitHead = ['YR', 'G', 'AB', 'H', '2B', 'HR', 'RBI', 'SB'], pitHead = ['YR', 'G', 'IP', 'W', 'ERA', 'K', 'BB'];
   const head = p => p.kind === 'pitch' ? pitHead : hitHead;
   const fmt = (v, i, p) => p.kind === 'pitch' && i === 4 ? Number(v).toFixed(2) : p.kind === 'pitch' && i === 2 ? Number(v).toFixed(1) : v;
   const cardHTML = (p, i) => `<div class="card" data-r="${p.rarity}" data-slug="${p.slug}" style="--h:${p.hue}">
     <div class="card-in">
       <div class="side front">
-        <div class="photo">${fig}<span class="num">${esc(p.num)}</span><span class="soon">photo soon</span><div class="holo"></div><div class="sheen"></div></div>
-        <span class="cno">#${String(i + 1).padStart(2, '0')}</span><span class="setmk">S1 ’${esc(C.year.slice(2))}</span>
+        <div class="photo${p.photo ? ' has-photo' : ''}">${p.photo ? `<img src="${esc(p.photo)}" alt="" draggable="false">` : `${fig}<span class="num">${esc(p.num)}</span><span class="soon">photo soon</span>`}<div class="holo"></div><div class="sheen"></div></div>
+        <span class="cno">#${String(i + 1).padStart(2, '0')}</span><span class="setmk">${esc(C.brand)} ’${esc(C.year.slice(2))}</span>
         ${p.rookie ? '<span class="rk">RK</span>' : ''}
         <div class="nameplate"><span class="pos">${esc(p.pos)}</span>
           <span class="fn">${esc(firstLine(p))}</span><span class="ln">${esc(lastName(p))}</span>
-          <span class="tm"><span>${esc(C.team)}</span>${p.serial ? `<span class="serial">${esc(p.serial)}</span>` : `<span>${esc(p.rarity)}</span>`}</span></div>
+          <span class="tm"><span>${esc(teamLabel)}</span>${p.serial ? `<span class="serial">${esc(p.serial)}</span>` : `<span>${esc(p.rarity)}</span>`}</span></div>
       </div>
       <div class="side back">
-        <h4>${esc(p.first)} ${esc(p.last)}</h4>
-        <div class="meta">${esc(p.posLong)} · b/t ${esc(p.bats)}/${esc(p.throws)} · class ${esc(p.grad)}<br>ht ${esc(p.ht)} · wt ${esc(p.wt)}</div>
+        <h4>${esc((p.first + ' ' + (p.last || '')).trim())}</h4>
+        <div class="meta">${esc(p.posLong)} · b/t ${esc(p.bats)}/${esc(p.throws)} · class ${esc(p.grad)}<br>ht ${esc(p.ht)} · wt ${esc(p.wt)}<br>${esc(C.team)} · ${esc(C.city)}</div>
         <div class="blurb">${esc(p.bio)}</div>
         <table><tr>${head(p).map(h => `<th>${h}</th>`).join('')}</tr>${p.stats.map(r => `<tr>${r.map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>`).join('')}</table>
-        <div class="cr">#${String(i + 1).padStart(2, '0')} · sample data · ${esc(C.brand)} ${esc(C.set)} © ${esc(C.year)} demo</div>
+        <div class="cr">#${String(i + 1).padStart(2, '0')} · sample data · ${esc(C.brand)} ${esc(C.set)} · ${esc(C.city)} · ${esc(C.year)} demo</div>
       </div>
     </div></div>`;
   const allCards = P.map(cardHTML).join('');
@@ -157,7 +159,7 @@
   function startStack() {
     show('stackStage'); stackLive = true; store.set(true);
     if (location.hash !== '#/') history.replaceState(null, '', '#/');
-    $('#stackTitle').textContent = `${C.team} · ${C.set}`;
+    $('#stackTitle').textContent = `${teamLabel} · ${C.set}`;
     stack.innerHTML = allCards; order = P.map((_, i) => i);
     const cards = [...stack.children], mid = (P.length - 1) / 2;
     if (reduce) { layout(); return; }
@@ -200,7 +202,7 @@
 
   /* ---------- binder ---------- */
   function renderBinder() {
-    $('#binderTitle').textContent = `${C.team} · roster`;
+    $('#binderTitle').textContent = `${teamLabel} · roster`;
     $('#binder').innerHTML = P.map((p, i) => `<a class="slot fade-in" style="animation-delay:${i * 40}ms" href="#/${p.slug}" aria-label="${esc(p.first + ' ' + p.last)}">${cardHTML(p, i)}</a>`).join('');
     show('binderStage');
   }
@@ -215,7 +217,7 @@
       <header class="bar"><button class="ghost" id="ppBack">‹ ${stackLive ? 'pack' : 'roster'}</button><span class="bar-title">#${String(i + 1).padStart(2, '0')} / ${P.length}</span></header>
       <div class="pp-hero">${cardHTML(p, i)}<small>tap card to flip</small></div>
       <h1><span>${esc(firstLine(p))}</span>${esc(lastName(p))}</h1>
-      <div class="sub">${esc(p.posLong)} · #${esc(p.num)} · ${esc(C.team)}</div>
+      <div class="sub">${esc(p.posLong)} · #${esc(p.num)} · ${esc(C.team)} · ${esc(C.city)}</div>
       <p class="bio">${esc(p.bio)}</p>
       <h2>vitals</h2>
       <div class="chips">
@@ -232,7 +234,7 @@
       <h2>highlights</h2>
       <div class="media">
         <div class="ph vid"><span>reel coming soon</span></div>
-        <div class="ph">photo</div><div class="ph">photo</div><div class="ph">photo</div><div class="ph">photo</div>
+        ${(p.gallery||[]).map((src, gi) => `<button type="button" class="ph shot" data-i="${gi}" aria-label="photo ${gi+1}"><img src="${esc(src)}" alt=""></button>`).join('')}
       </div>
       <div class="actions"><button id="ppShare">share card</button><button class="alt" id="ppRoster">roster ▦</button></div>
       <p class="fine">demo build · sample players and sample data</p>
@@ -247,8 +249,37 @@
       try { if (navigator.share) { await navigator.share({ title: `${p.first} ${p.last}`.trim(), url }); return; } } catch (e) { return; }
       try { await navigator.clipboard.writeText(url); toast('link copied'); } catch (e) { toast(url); }
     };
+    st.querySelectorAll('.ph.shot').forEach(btn => btn.onclick = () => openLb(p.gallery, +btn.dataset.i));
   }
   function toast(t) { const d = document.createElement('div'); d.className = 'toast fade-in'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
+
+  /* ---------- lightbox ---------- */
+  const lb = $('#lb'), lbImg = $('#lbImg'), lbCap = $('#lbCap');
+  let lbList = [], lbI = 0, lbDrag = null;
+  const showLb = () => {
+    if (!lbList.length) return;
+    lbImg.src = lbList[lbI];
+    lbCap.textContent = (lbI + 1) + ' / ' + lbList.length;
+  };
+  const openLb = (list, i) => { lbList = list || []; lbI = i || 0; lb.hidden = false; showLb(); };
+  const closeLb = () => { lb.hidden = true; lbImg.removeAttribute('src'); };
+  const lbStep = d => { if (!lbList.length) return; lbI = (lbI + d + lbList.length) % lbList.length; showLb(); };
+  $('#lbClose').onclick = closeLb;
+  $('#lbPrev').onclick = () => lbStep(-1);
+  $('#lbNext').onclick = () => lbStep(1);
+  lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+  addEventListener('keydown', e => {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowLeft') lbStep(-1);
+    if (e.key === 'ArrowRight') lbStep(1);
+  });
+  lb.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; lbDrag = { id: e.pointerId, x: e.clientX }; });
+  lb.addEventListener('pointerup', e => {
+    if (!lbDrag || e.pointerId !== lbDrag.id) return;
+    const dx = e.clientX - lbDrag.x; lbDrag = null;
+    if (dx > 40) lbStep(-1); else if (dx < -40) lbStep(1);
+  });
 
   /* ---------- routing ---------- */
   const go = r => { location.hash = '#/' + r; };
