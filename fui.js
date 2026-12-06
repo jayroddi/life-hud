@@ -194,7 +194,7 @@
       ratio: { n: fmt(B.n), c: '4/4', l: 'LOBES LOADED', note: `${fmt(B.m)} links` }, kpi: `vault ${fmt(B.n)} notes` });
     add({ key: 'life', label: 'life-score', crumb: 'LIFE SCORE', hub: [0, 0], zoom: 1.5, tree: 'kronos', treeKey: 'habits', axis: -1, series: 'life', tags: ['sleep - steps - exercise', 'faith - code - index', 'teal - gold - italic'],
       kv: [['SCORE', L.last.toFixed(2)], ['7D AVG', L.a7.toFixed(2)], ['30D AVG', L.a30.toFixed(2)], ['THRU', md(L.through)]], stat: { n: L.last.toFixed(1), l: 'life score', gold: true },
-      sum: `${L.last.toFixed(2)} · 7d ${L.a7.toFixed(1)}`, desc: `ex ${L.weights.exercise}, code ${L.weights.code}, steps ${L.weights.steps}, faith ${L.weights.faith}, sleep ${L.weights.sleep}. 60m x 6d, 6h sleep, 10k steps. through ${md(L.through)}`,
+      sum: `${L.last.toFixed(2)} · 7d ${L.a7.toFixed(1)}`, desc: `faith ${L.weights.faith}, ex ${L.weights.exercise}, code ${L.weights.code}, steps ${L.weights.steps}, sleep ${L.weights.sleep}. 60m x 6d, 6h sleep, 10k steps. through ${md(L.through)}`,
       ratio: { n: `${H.hits.steps}/${H.total.steps}`, c: pct(H.hits.steps, H.total.steps), l: 'DAYS 10K STEPS / 30D' }, kpi: `7d ${L.a7.toFixed(1)} · 30d ${L.a30.toFixed(1)}` });
     add({ key: 'sleep', label: 'sleep-score', crumb: 'HEALTH', hub: pos('sleep'), zoom: 1.75, core: 'sleep', tree: 'kronos', treeKey: 'habits', axis: 0, series: 'sleep', tags: ['sleep - steps - strength', 'health - apple-health - real', 'teal - gold - italic'],
       kv: [['VALUE', core.sleep.value], ['7D AVG', `${R.sleep.avg_h_7}h`], ['SCORE', `${R.sleep.score_7}`], ['LAST', `${R.sleep.last.asleep_min}m / ${R.sleep.last.score}`], ['THRU', md(core.sleep.through)]],
@@ -1104,7 +1104,7 @@
     $('ls-30').textContent = L.a30.toFixed(2);
     $('ls-a').textContent = md(L.through); /* latest COMPLETE scored day, never the partial export day */
     $('t12').textContent = 'INDEX';
-    $('ls-b').textContent = `ex ${L.weights.exercise} · code ${L.weights.code} · stp ${L.weights.steps} · fth ${L.weights.faith} · slp ${L.weights.sleep}`;
+    $('ls-b').textContent = `fth ${L.weights.faith} · ex ${L.weights.exercise} · code ${L.weights.code} · stp ${L.weights.steps} · slp ${L.weights.sleep}`;
     $('w12').title = `targets: ${L.targets.exercise_min}m x ${L.targets.exercise_days_per_week}d a week · ${L.targets.sleep_min / 60}h sleep · ${L.targets.steps / 1000}k steps · through ${md(L.through)}`;
     fitLife();
   }
