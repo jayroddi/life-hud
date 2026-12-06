@@ -49,34 +49,59 @@
     addEventListener('deviceorientation', onTilt);
   }
 
-  /* ---------- pack face ---------- */
-  const stripes = `<svg class="stripes" viewBox="0 0 100 162" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M-10 128 L110 74 L110 84 L-10 138Z" fill="#ffb81c" opacity=".95"/>
-    <path d="M-10 142 L110 88 L110 91 L-10 145Z" fill="#ffb81c" opacity=".55"/>
-    <path d="M-10 150 L110 96 L110 97.4 L-10 151.4Z" fill="#fff" opacity=".22"/>
-    <path d="M70 30 C 95 55, 95 95, 70 125" fill="none" stroke="#ffb81c" stroke-width=".7" stroke-dasharray="2.2 2.2" opacity=".4"/>
-    <path d="M72 30 C 97 55, 97 95, 72 125" fill="none" stroke="#ffb81c" stroke-width=".4" opacity=".3"/></svg>`;
-  const packBrand = latest.teamShort || latest.team || C.set || '';
-  const packYear = (P.length === 1 && latest.year)
-    ? `${esc(latest.year)} <small>season</small>`
-    : '';
-  const packName = [PLAYER.first, PLAYER.last].filter(Boolean).map(esc).join('<br>');
-  const crest = `<img class="pack-crest" src="${esc(latest.packCrest || 'img/lca-crest.png')}" alt="">`;
-  const eagle = latest.eagle ? `<img class="eagle" src="${esc(latest.eagle)}" alt="">` : '';
-  const ribbonN = P.length + ' CARD' + (P.length === 1 ? '' : 'S');
-  const lookfor = P.length === 1
-    ? `<span>${esc(latest.label || ((latest.year || '') + ' season'))}</span><span>${esc(latest.teamLockup || latest.team || '')}</span>`
-    : `<span>${P.map(p => esc(p.label || p.year || '')).filter(Boolean).join(' · ')}</span>`;
-  const face = `<div class="face">${stripes}
-    <div class="crimp t"></div>
-    <div class="band"><span class="mark">${esc(packBrand)}</span>${eagle}</div>
-    <div class="hero">${packYear ? `<span class="year">${packYear}</span>` : ''}<h1 class="team">${packName}</h1><div class="setname">${esc(C.set || '')}</div><div class="city">${esc(latest.city || C.city || '')}</div></div>
-    <div class="ribbon">${ribbonN}<small>per pack</small></div>
-    <div class="lookfor">${lookfor}</div>
-    ${crest}
-    <div class="crimp b"></div>
-    <div class="holo"></div><div class="sheen"></div></div>`;
-  $('#packTop').innerHTML = face; $('#packBody').innerHTML = face;
+  /* ---------- pack face (foil wrapper) ---------- */
+  // base curve of the chevron: y at the edges, apex at the centre
+  const vy = x => 58 + 16 * (1 - Math.abs(x - 50) / 50);
+  const vband = (a, b, fill, extra = '') => `<path d="M0 ${vy(0) + a} L50 ${vy(50) + a} L100 ${vy(100) + a} L100 ${vy(100) + b} L50 ${vy(50) + b} L0 ${vy(0) + b}Z" fill="${fill}" ${extra}/>`;
+  const art = `<svg class="art" viewBox="0 0 100 162" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="pkSil" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#e9edf1"/><stop offset=".35" stop-color="#b7c0ca"/><stop offset=".62" stop-color="#e2e7ec"/><stop offset="1" stop-color="#9aa5b1"/></linearGradient>
+      <linearGradient id="pkGrn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d4a33"/><stop offset=".5" stop-color="#17805a"/><stop offset=".8" stop-color="#11694a"/><stop offset="1" stop-color="#09321f"/></linearGradient>
+      <linearGradient id="pkGold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8820f"/><stop offset=".3" stop-color="#ffd467"/><stop offset=".5" stop-color="#fff0b0"/><stop offset=".7" stop-color="#ffc233"/><stop offset="1" stop-color="#a87206"/></linearGradient>
+    </defs>
+    <rect width="100" height="162" fill="url(#pkGrn)"/>
+    <path d="M0 0H100V${vy(100)}L50 ${vy(50)}L0 ${vy(0)}Z" fill="url(#pkSil)"/>
+    ${vband(0, 2.2, '#fff')}
+    ${vband(2.2, 5.6, '#0a3d29')}
+    ${vband(5.6, 12.4, 'url(#pkGold)')}
+    ${vband(12.4, 14, '#fff', 'opacity=".9"')}
+    ${vband(14, 15.2, '#0a3d29', 'opacity=".55"')}
+  </svg>`;
+  const photoPool = [...P.map(p => p.photo), ...(PLAYER.gallery || [])].filter(Boolean).slice(0, 4);
+  while (photoPool.length < 4 && photoPool.length) photoPool.push(photoPool[photoPool.length % photoPool.length]);
+  const focusOf = (src, i) => { const s = P.find(p => p.photo === src); return (s && s.packFocus) || ['50% 6%', '50% 4%', '50% 6%', '50% 30%'][i] || '50% 20%'; };
+  const panel = (cls, i) => photoPool[i] ? `<div class="pk-pnl ${cls}"><div class="in"><img src="${esc(photoPool[i])}" alt="" draggable="false" decoding="async" style="object-position:${esc(focusOf(photoPool[i], i))}"></div></div>` : '';
+  const season = (latest.year || C.year) ? `${esc(latest.year || C.year)} SEASON` : 'SEASON';
+  const countTxt = P.length + ' CARD' + (P.length === 1 ? '' : 'S');
+  const wmRaw = String(C.wordmark || 'showcase').trim();
+  const wmWords = wmRaw.split(/\s+/);
+  const wmLines = (wmRaw.length > 9 && wmWords.length > 1)
+    ? (() => { let best = [wmRaw, ''], bd = 1e9; for (let k = 1; k < wmWords.length; k++) { const a = wmWords.slice(0, k).join(' '), b = wmWords.slice(k).join(' '), d = Math.abs(a.length - b.length); if (d < bd) { bd = d; best = [a, b]; } } return best; })()
+    : [wmRaw];
+  const wmLen = Math.max(...wmLines.map(l => l.length));
+  const wmSize = Math.min(wmLines.length > 1 ? .115 : .15, .8 / (wmLen * .7)).toFixed(4);
+  const wmHtml = wmLines.map(l => `<i>${esc(l)}</i>`).join('');
+  const subTxt = [C.set, latest.city || C.city].filter(Boolean).join(' · ');
+  const sealImg = latest.logo || latest.eagle || 'img/lca-eagle.png';
+  const faceFx = `<div class="fx-pillow"></div><div class="fx-env"></div><div class="fx-spec"></div><div class="fx-glint"></div><div class="fx-holo"></div><div class="fx-wrink"></div>`;
+  const faceTop = `<div class="face">${art}<div class="weave"></div><div class="crimp t"></div>${faceFx}</div>`;
+  const faceBody = `<div class="face">${art}<div class="weave"></div>
+    ${panel('tl', 0)}${panel('tr', 1)}${panel('bl', 2)}${panel('br', 3)}
+    <div class="fadeb"></div>
+    <div class="pk-lock"><div class="pk-plate"><div class="pk-wm" style="--wf:${wmSize}">${wmHtml}</div>${subTxt ? `<div class="lk-sub">${esc(subTxt)}</div>` : ''}</div></div>
+    <div class="pk-seal"><img src="${esc(sealImg)}" alt=""></div>
+    <div class="t-season">${season}</div>
+    <div class="t-name">${esc([PLAYER.first, PLAYER.last].filter(Boolean).join(" ")).toUpperCase()}</div>
+    <div class="t-meta">${countTxt}</div>
+    <div class="t-fine">${esc(C.packLine || 'packs may contain pure hustle')}</div>
+    <div class="crimp t"></div><div class="crimp b"></div>${faceFx}</div>`;
+  $('#packTop').innerHTML = faceTop; $('#packBody').innerHTML = faceBody;
+  // torn edge: same jagged line on both halves so they fit back together
+  const TEAR = 7, jag = [];
+  for (let k = 0; k <= 40; k++) jag.push([k * 2.5, TEAR + Math.sin(k * 2.7) * .22 + Math.sin(k * 7.1 + 1) * .16 + (k % 2 ? .1 : -.1)]);
+  const pts = jag.map(([x, y]) => `${x}% ${y.toFixed(2)}%`);
+  $('#packBody').style.clipPath = `polygon(${pts.join(',')},100% 100%,0 100%)`;
+  $('#packTop').style.clipPath = `polygon(0 0,100% 0,${pts.slice().reverse().join(',')})`;
 
   /* ---------- cards ---------- */
   const fig = `<svg viewBox="0 0 100 80" aria-hidden="true"><circle cx="50" cy="26" r="15" fill="#000"/><path d="M14 80 C14 54 32 44 50 44 C68 44 86 54 86 80Z" fill="#000"/></svg>`;
@@ -192,7 +217,7 @@
   };
   pack.addEventListener('pointerdown', e => {
     if (ripped) return;
-    const r = pack.getBoundingClientRect(), y = e.clientY - r.top, tearY = r.height * .105;
+    const r = pack.getBoundingClientRect(), y = e.clientY - r.top, tearY = r.height * .07;
     pack.setPointerCapture(e.pointerId);
     rip = { id: e.pointerId, x0: e.clientX, r, tearing: y < tearY + 56 && y > tearY - 56, p: 0, last: 0 };
   });

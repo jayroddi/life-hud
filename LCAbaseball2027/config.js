@@ -9,6 +9,7 @@
 window.PACK = {
   set: "baseball",
   city: "Frisco, TX",
+  packLine: "packs may contain pure hustle", /* small funny line at the bottom of the pack */
   wordmark: "showcase", /* placeholder boxed mark top-left of every card, swap for the real one later */
   storageKey: "cardpack-demo:opened:v2",
   player: {
