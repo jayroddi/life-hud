@@ -47,15 +47,14 @@
     <path d="M70 30 C 95 55, 95 95, 70 125" fill="none" stroke="#ffb81c" stroke-width=".7" stroke-dasharray="2.2 2.2" opacity=".4"/>
     <path d="M72 30 C 97 55, 97 95, 72 125" fill="none" stroke="#ffb81c" stroke-width=".4" opacity=".3"/></svg>`;
   const teamLines = C.team.split(' ').map(esc).join('<br>');
-  const crest = C.logo ? `<img src="${esc(C.logo)}" alt="">` : '';
+  const crest = C.logo ? `<img class="pack-crest" src="${esc(C.logo)}" alt="">` : '';
   const face = `<div class="face">${stripes}
     <div class="crimp t"></div>
-    <div class="band"><span class="mark">${crest}${esc(C.brand)}</span><span>${esc(C.set)}</span></div>
-    <div class="hero"><span class="year">${esc(C.year)}</span><h1 class="team">${teamLines}</h1><div class="setname">${esc(C.set)}</div><div class="city">${esc(C.city)}</div></div>
-    <div class="tier">${esc(C.tier)}</div>
+    <div class="band"><span class="mark">${esc(C.brand)}</span>${C.eagle ? `<img class="eagle" src="${esc(C.eagle)}" alt="LCA Eagles">` : `<span>${esc(C.set)}</span>`}</div>
+    <div class="hero"><span class="year">${esc(C.year)} <small>season</small></span><h1 class="team">${teamLines}</h1><div class="setname">${esc(C.set)}</div><div class="city">${esc(C.city)}</div></div>
     <div class="ribbon">${P.length} CARDS<small>per pack</small></div>
-    <div class="lookfor">look for <b>gold 1/1</b> · refractors · rookie debuts</div>
-    <div class="fine-pack">demo pack · not for sale</div>
+    <div class="lookfor"><span>look for <b>gold 1/1</b></span><span>refractors · rookie debuts</span></div>
+    ${crest}
     <div class="crimp b"></div>
     <div class="holo"></div><div class="sheen"></div></div>`;
   $('#packTop').innerHTML = face; $('#packBody').innerHTML = face;
@@ -65,6 +64,15 @@
   const lastName = p => (p.last && p.last.length === 1) ? (p.first + ' ' + p.last) : (p.last || p.first);
   const firstLine = p => (p.last && p.last.length > 1) ? p.first : '';
   const teamLabel = C.teamShort || C.brand;
+  const gradMark = p => {
+    const y = String(p.gradYear || p.grad || '');
+    const yy = y.length >= 4 ? y.slice(-2) : y.replace(/^['’]/, '');
+    return yy ? ('’' + yy + ' GRAD') : '';
+  };
+  const classOf = p => {
+    const y = String(p.gradYear || p.grad || '');
+    return y ? ('class of ' + y) : '';
+  };
   const hitHead = ['YR', 'G', 'AB', 'H', '2B', 'HR', 'RBI', 'SB'], pitHead = ['YR', 'G', 'IP', 'W', 'ERA', 'K', 'BB'];
   const head = p => p.kind === 'pitch' ? pitHead : hitHead;
   const fmt = (v, i, p) => p.kind === 'pitch' && i === 4 ? Number(v).toFixed(2) : p.kind === 'pitch' && i === 2 ? Number(v).toFixed(1) : v;
@@ -72,7 +80,7 @@
     <div class="card-in">
       <div class="side front">
         <div class="photo${p.photo ? ' has-photo' : ''}">${p.photo ? `<img src="${esc(p.photo)}" alt="" draggable="false">` : `${fig}<span class="num">${esc(p.num)}</span><span class="soon">photo soon</span>`}<div class="holo"></div><div class="sheen"></div></div>
-        <span class="cno">#${String(i + 1).padStart(2, '0')}</span><span class="setmk">${esc(C.brand)} ’${esc(C.year.slice(2))}</span>
+        <span class="cno">#${String(i + 1).padStart(2, '0')}</span><span class="setmk">${esc(gradMark(p))}</span>
         ${p.rookie ? '<span class="rk">RK</span>' : ''}
         <div class="nameplate"><span class="pos">${esc(p.pos)}</span>
           <span class="fn">${esc(firstLine(p))}</span><span class="ln">${esc(lastName(p))}</span>
@@ -80,10 +88,10 @@
       </div>
       <div class="side back">
         <h4>${esc((p.first + ' ' + (p.last || '')).trim())}</h4>
-        <div class="meta">${esc(p.posLong)} · b/t ${esc(p.bats)}/${esc(p.throws)} · class ${esc(p.grad)}<br>ht ${esc(p.ht)} · wt ${esc(p.wt)}<br>${esc(C.team)} · ${esc(C.city)}</div>
+        <div class="meta">${esc(p.posLong)} · b/t ${esc(p.bats)}/${esc(p.throws)} · ${esc(classOf(p))}<br>ht ${esc(p.ht)} · wt ${esc(p.wt)}<br>${esc(C.team)} · ${esc(C.city)}</div>
         <div class="blurb">${esc(p.bio)}</div>
         <table><tr>${head(p).map(h => `<th>${h}</th>`).join('')}</tr>${p.stats.map(r => `<tr>${r.map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>`).join('')}</table>
-        <div class="cr">#${String(i + 1).padStart(2, '0')} · sample data · ${esc(C.brand)} ${esc(C.set)} · ${esc(C.city)} · ${esc(C.year)} demo</div>
+        <div class="cr">#${String(i + 1).padStart(2, '0')} · sample data · ${esc(C.brand)} ${esc(C.set)} · ${esc(C.city)} · ${esc(C.year)} season · demo</div>
       </div>
     </div></div>`;
   const allCards = P.map(cardHTML).join('');
@@ -268,12 +276,12 @@
       <header class="bar"><button class="ghost" id="ppBack">‹ ${stackLive ? 'pack' : 'roster'}</button><span class="bar-title">#${String(i + 1).padStart(2, '0')} / ${P.length}</span></header>
       <div class="pp-hero">${cardHTML(p, i)}<small>tap card to flip</small></div>
       <h1><span>${esc(firstLine(p))}</span>${esc(lastName(p))}</h1>
-      <div class="sub">${esc(p.posLong)} · #${esc(p.num)} · ${esc(C.team)} · ${esc(C.city)}</div>
+      <div class="sub">${esc(p.posLong)} · #${esc(p.num)} · ${esc(C.team)} · ${esc(C.city)} · ${esc(C.year)} season</div>
       <p class="bio">${esc(p.bio)}</p>
       <h2>vitals</h2>
       <div class="chips">
         <div class="chip"><b>${esc(p.bats)}/${esc(p.throws)}</b><span>b / t</span></div>
-        <div class="chip"><b>${esc(p.grad)}</b><span>grad</span></div>
+        <div class="chip"><b>${esc(classOf(p))}</b><span>grad</span></div>
         <div class="chip"><b>${esc(p.ht)}</b><span>height</span></div>
         <div class="chip"><b>${esc(p.wt)}</b><span>weight</span></div>
       </div>
