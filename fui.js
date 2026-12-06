@@ -540,26 +540,31 @@
   const bars = $('bars');
   let barDefs = [];
   function buildBars() {
-    const R = K.raw, L = K.life, H = K.habit30;
+    if (!K || !K.raw || !document.getElementById('bars')) return;
+    const R = K.raw, H = K.habit30 || { hits: {}, total: {} };
+    const sl = R.sleep || {}, st = R.steps || {}, tr = R.training || {}, lf = R.life || {}, hits = H.hits || {}, tot = H.total || {};
     barDefs = [
-      { k: 'sleep', l: 'SLEEP', p: R.sleep.avg_h_7 / 6, v: `${R.sleep.avg_h_7}H / 6H` },
-      { k: 'steps', l: 'STEPS', p: R.steps.avg_7 / 10000, v: `${(R.steps.avg_7 / 1000).toFixed(1)}K / 10K` },
-      { k: 'training', l: 'EXERCISE', p: R.training.avg_7 / 60, v: `${Math.round(R.training.avg_7)}M / 60M` },
-      { k: 'workouts', l: 'RING DAYS', p: R.training.ring_days_7 / 7, v: `${R.training.ring_days_7} / 7` },
-      { k: 'faith', l: 'FAITH', p: H.hits.faith / H.total.faith, v: `${H.hits.faith} / ${H.total.faith}D` },
-      { k: 'log', l: 'MEDIA LOG', p: Math.min(1, R.life.log_7 / ((R.life.log_30 / 30) * 7)), v: `${R.life.log_7}/${(R.life.log_30 / 30 * 7).toFixed(0)} PACE` }
+      { k: 'sleep', l: 'SLEEP', p: (sl.avg_h_7 || 0) / 6, v: `${sl.avg_h_7 || 0}H / 6H` },
+      { k: 'steps', l: 'STEPS', p: (st.avg_7 || 0) / 10000, v: `${((st.avg_7 || 0) / 1000).toFixed(1)}K / 10K` },
+      { k: 'training', l: 'EXERCISE', p: (tr.avg_7 || 0) / 60, v: `${Math.round(tr.avg_7 || 0)}M / 60M` },
+      { k: 'workouts', l: 'RING DAYS', p: (tr.ring_days_7 || 0) / 7, v: `${tr.ring_days_7 || 0} / 7` },
+      { k: 'faith', l: 'FAITH', p: (hits.faith || 0) / (tot.faith || 1), v: `${hits.faith || 0} / ${tot.faith || 0}D` },
+      { k: 'log', l: 'MEDIA LOG', p: Math.min(1, (lf.log_7 || 0) / ((((lf.log_30 || 0) / 30) * 7) || 1)), v: `${lf.log_7 || 0}/${(((lf.log_30 || 0) / 30) * 7).toFixed(0)} PACE` }
     ];
     const top = barDefs.reduce((a, b) => (b.p > a.p ? b : a), barDefs[0]);
     barDefs.forEach(b => { b.top = b === top; });
     bars.innerHTML = barDefs.map(b => `<li data-k="${b.k}"><span class="l">${b.l}</span><span class="t"><i class="f"></i></span><span class="v">${b.v}</span></li>`).join('');
   }
   function updateBars(T) {
+    if (!document.getElementById('bars') || !T) return;
     const keyFor = { sleep: 'sleep', steps: 'steps', training: 'training', faith: 'faith', medialog: 'log', life: null };
     const hot = keyFor[T.key];
     bars.querySelectorAll('li').forEach((li, i) => {
       const b = barDefs[i];
+      if (!b) return;
       li.classList.toggle('on', hot ? b.k === hot : b.top);
-      li.querySelector('.f').style.width = clamp(b.p, 0, 1) * 100 + '%';
+      const f = li.querySelector('.f');
+      if (f) f.style.width = clamp(b.p, 0, 1) * 100 + '%';
     });
   }
 
@@ -714,7 +719,7 @@
       setTimeout(hanLockFrame, 1000);
     }).catch(() => {});
   }
-  initHan();
+  try { initHan(); } catch (e) { console.error('initHan', e); }
 
   /* terminal lightbox: every entry, oldest at the top, NEWEST AT THE BOTTOM, opens scrolled to the newest; scrolling up goes back in time */
   const tlb = $('tlb'), tlist = $('tlist');
@@ -1890,6 +1895,21 @@
 
   /* ---------- loop ---------- */
   let last = NOW();
+  // clock must not depend on data init or font loading: start it immediately so a hung
+  // document.fonts.ready (safari/webkit, and sometimes chrome) cannot freeze the header.
+  function writeClock(now) {
+    try {
+      const d = new Date(REC ? recBase + (now == null ? Date.now() : now) : Date.now());
+      const tp = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }).formatToParts(d);
+      const tg = k => (tp.find(x => x.type === k) || {}).value || '';
+      const mer = /^p/i.test(tg('dayPeriod')) ? 'pm' : 'am';
+      const hour = (tg('hour') || '0').padStart(2, ' ');
+      const tc = `${hour}:${tg('minute') || '00'}:${tg('second') || '00'} ${mer}`;
+      if ($('tc').textContent !== tc) $('tc').textContent = tc;
+    } catch (e) {}
+  }
+  if (!REC) { writeClock(); setInterval(writeClock, 250); }
+
   function frame(now) {
     if (!REC) requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -1897,17 +1917,17 @@
     if (!SHOT && now > pausedUntil && now - lastPan > PAN_MS) setTarget(active + 1);
     const e = 1 - Math.exp(-dt * 2.6);
     cam.x += (camT.x - cam.x) * e; cam.y += (camT.y - cam.y) * e; cam.z += (camT.z - cam.z) * e;
-    drawGraph(now, t); drawPulse(now, t); drawRadar(dt); drawHabit(now);
-    tickCountdown(now);
-    if (!SHOT && (spN = (spN + 1) % 30) === 0) setTags(); else if (!SHOT) tickSp();
-    // clock: 12-hour america/chicago, fixed width (` 7:04:29 pm` / `12:04:29 pm`)
-    const d = new Date(REC ? recBase + now : Date.now());
-    const tp = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }).formatToParts(d);
-    const tg = k => (tp.find(x => x.type === k) || {}).value || '';
-    const mer = /^p/i.test(tg('dayPeriod')) ? 'pm' : 'am';
-    const tc = `${tg('hour').padStart(2, ' ')}:${tg('minute')}:${tg('second')} ${mer}`;
-    if ($('tc').textContent !== tc) $('tc').textContent = tc;
-    if (typeof hlb !== 'undefined' && hlb && hlb.classList.contains('on') && hgrids && hgrids.dataset.today && hgrids.dataset.today !== chicagoToday()) renderHlb();
+    const step = (name, fn) => { try { fn(); } catch (err) { console.error(name, err); } };
+    step('drawGraph', () => drawGraph(now, t));
+    step('drawPulse', () => drawPulse(now, t));
+    step('drawRadar', () => drawRadar(dt));
+    step('drawHabit', () => drawHabit(now));
+    step('tickCountdown', () => tickCountdown(now));
+    step('spotify', () => { if (!SHOT && (spN = (spN + 1) % 30) === 0) setTags(); else if (!SHOT) tickSp(); });
+    writeClock(now);
+    try {
+      if (typeof hlb !== 'undefined' && hlb && hlb.classList.contains('on') && hgrids && hgrids.dataset.today && hgrids.dataset.today !== chicagoToday()) renderHlb();
+    } catch (e) { console.error('habit cursor', e); }
     // terminal typing
     if (!SHOT) termTick(dt);
     if (!SHOT && qCur && qTyped < qCur.text.length + 1) { qTyped += dt * 55; showQuote(Math.min(qCur.text.length, Math.floor(qTyped))); }
@@ -1947,43 +1967,62 @@
   };
 
   async function start() {
+    const safe = (name, fn) => { try { fn(); } catch (e) { console.error(name, e); } };
+    // never let fonts block the hud: safari/webkit (and sometimes chrome) can leave
+    // document.fonts.ready / fonts.load() pending forever, especially with two
+    // @font-face rules pointing at the same italic ttf. 800ms is enough to use the
+    // face when it is already cached; fitLife runs again when fonts eventually load.
     try {
-      await document.fonts.ready;
-      await Promise.all([
+      const loads = document.fonts && document.fonts.load ? Promise.all([
         document.fonts.load('italic 500 10px "JetBrains Mono"'),
         document.fonts.load('italic 800 10px "JetBrains Mono"'),
         document.fonts.load('italic 500 36px "JetBrains Mono"'),
-        document.fonts.load('italic 800 36px "JetBrains Mono"')
+        document.fonts.load('italic 800 36px "JetBrains Mono"'),
+        document.fonts.load('italic 800 13px "JetBrains Mono Italic"')
+      ]) : Promise.resolve();
+      const ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+      await Promise.race([
+        Promise.all([ready, loads]),
+        new Promise(resolve => setTimeout(resolve, 800))
       ]);
     } catch (e) {}
     const [k, b] = await Promise.all([fetch('data/kronos.json', { cache: 'no-cache' }).then(r => r.json()), fetch('data/brain-layout.json', { cache: 'no-cache' }).then(r => r.json())]);
     K = k; B = b;
     try { SNAPS = await loadSnaps(); } catch (e) { console.error('snaps.json failed', e); SNAPS = []; }
     try { SP = await loadSpotify(); } catch (e) { SP = null; }
-    try { TERM = await loadTerminal(); } catch (e) { console.error('terminal.json failed', e); TERM = []; } B.x = Float32Array.from(b.x); B.y = Float32Array.from(b.y);
-    readColors();
-    applySystemTheme();
+    try { TERM = await loadTerminal(); } catch (e) { console.error('terminal.json failed', e); TERM = []; }
+    safe('typed arrays', () => { B.x = Float32Array.from(b.x); B.y = Float32Array.from(b.y); });
+    safe('readColors', readColors);
+    safe('applySystemTheme', applySystemTheme);
     $('gcount').textContent = `GRAPH / ${fmt(B.n)} NODES - ${fmt(B.m)} LINKS`;
-    buildTargets(); buildBars(); resizeGraph(); drawGrid(); measureFeed();
-    const fq = Q.get('focus'); const fi = fq != null && fq !== '' ? clamp(parseInt(fq, 10) || 0, 0, targets.length - 1) : (SHOT ? 2 : 0);
-    setTarget(fi, true); cam.x = camT.x; cam.y = camT.y; cam.z = camT.z;
+    safe('buildTargets', buildTargets);
+    safe('buildBars', buildBars);
+    safe('resizeGraph', resizeGraph);
+    safe('drawGrid', drawGrid);
+    safe('measureFeed', measureFeed);
+    const fq = Q.get('focus'); const fi = fq != null && fq !== '' ? clamp(parseInt(fq, 10) || 0, 0, Math.max(0, targets.length - 1)) : (SHOT ? 2 : 0);
+    safe('setTarget', () => { setTarget(fi, true); cam.x = camT.x; cam.y = camT.y; cam.z = camT.z; });
     if (Q.get('focus') != null) pausedUntil = Infinity;
-    setTimeout(() => { measureFeed(); setFeed(targets[active]); setTooltip(targets[active]); fitQuote(); fitLife(); setTerm(targets[active], true); renderMlog(); }, 50);
-    const relayout = force => { fitStage(); resizeGraph(); drawGrid(); measureFeed(); setFeed(targets[active]); setTooltip(targets[active]); fitQuote(); fitLife(); renderMlog(); recenter(force); };
-    fitStage();
-    fitLife();
+    setTimeout(() => {
+      safe('deferred modules', () => { measureFeed(); if (targets[active]) { setFeed(targets[active]); setTooltip(targets[active]); setTerm(targets[active], true); } fitQuote(); fitLife(); renderMlog(); });
+    }, 50);
+    const relayout = force => { safe('relayout', () => { fitStage(); resizeGraph(); drawGrid(); measureFeed(); if (targets[active]) setFeed(targets[active]); if (targets[active]) setTooltip(targets[active]); fitQuote(); fitLife(); renderMlog(); recenter(force); }); };
+    safe('fitStage', fitStage);
+    safe('fitLife', fitLife);
     addEventListener('resize', () => { if (!pinchedZoom()) relayout(false); });
     addEventListener('orientationchange', () => { relayout(true); setTimeout(() => relayout(true), 120); setTimeout(() => relayout(true), 450); });
     if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!pinchedZoom()) relayout(false); });
     /* the user took over (touch, wheel, keys, pointer): stop auto-recentering on resize so panning and pinch are never fought */
     ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, () => { userPan = true; }, { passive: true, capture: true }));
-    setSnap();
-    renderMlog();
+    safe('setSnap', setSnap);
+    safe('renderMlog', renderMlog);
     if (!SHOT && !REC) { setInterval(pollTerminal, 3000); setInterval(pollSnap, 3000); setInterval(pollSpotify, 30000); }
-    tickCountdown(NOW());
+    safe('tickCountdown', () => tickCountdown(NOW()));
     document.documentElement.classList.add('ready'); window.__ready = true;
     if (REC) { window.__fuiStep = ms => { recT += ms; frame(recT); }; } else requestAnimationFrame(frame);
-    fitStage(); recenter(true); addEventListener('load', () => { fitStage(); fitLife(); recenter(true); }); document.fonts.ready.then(() => fitLife()).catch(() => {});
+    safe('recenter', () => { fitStage(); recenter(true); });
+    addEventListener('load', () => { safe('onload', () => { fitStage(); fitLife(); recenter(true); }); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => safe('fitLife', fitLife)).catch(() => {});
   }
   start().catch(e => { console.error(e); document.body.insertAdjacentHTML('beforeend', '<pre style="position:fixed;left:12px;bottom:12px;color:#FFD700">load failed</pre>'); });
 })();
