@@ -708,8 +708,10 @@
     const ctx = globeCtx;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
+    /* fit the full sphere (plus stroke and gold glow) in the canvas, which sits above the label row */
+    const pad = 4, glow = 7;
+    const R = Math.max(8, Math.min(w, h) / 2 - pad - glow);
     const cx = w * 0.5, cy = h * 0.5;
-    const R = Math.max(8, Math.min(w, h) * 0.46);
     const cLon = globeLoc.lon + (globeReduced ? 0 : globeYaw);
     const cLat = globeLoc.lat * 0.7;
     const teal = (COL && COL.teal) || '#1AADB3';
