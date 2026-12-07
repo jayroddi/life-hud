@@ -4,8 +4,9 @@
    Card front template (our own marks): per season set
    colors { primary: panel + stripe + highlights, secondary: second sliver, stripe }, all read from that
    uniform, plus badge (big stacked words mid-left, or empty), tagline (caps on the dark band),
-   tab ("2027|season", lines split with |), and logo (path to the mark in the bottom-left panel; all four use the Eagles logo for now).
-   A later real season can be inserted here (newest first) with its own year and team. */
+   tab ("2027|season", lines split with |), and logo (path to the mark in the bottom-left panel; all five use the Eagles logo for now).
+   A later real season can be inserted here (newest first) with its own year and team.
+   Photos are placeholders pending a consent check. */
 window.PACK = {
   set: "baseball",
   city: "Frisco, TX",
@@ -159,6 +160,30 @@ window.PACK = {
         hue: 240,
         kind: "hit",
         stats: [["2025", 24, 71, 26, 6, 2, 18, 9], ["2026", 28, 84, 33, 9, 4, 25, 12]]
+      },
+      {
+        /* fielding, 1B — placeholder, consent check still pending like the others.
+           No jersey number is visible in the photo, so num is blank like travel-ball.
+           No stats invented. */
+        id: "fielding",
+        label: "fielding",
+        team: "Legacy Christian Academy",
+        teamShort: "LCA",
+        teamLockup: "Legacy Christian Academy (LCA)",
+        city: "Frisco, TX",
+        logo: "img/lca-eagle.png",
+        eagle: "img/lca-eagle.png",
+        colors: { primary: "#1a1c20", secondary: "#ffb81c", stripe: "#ffb81c" },
+        badge: "first base",
+        tagline: "ball in the glove · dirt on the knees",
+        tab: "fielding",
+        num: "",
+        pos: "1B",
+        posLong: "first base",
+        photo: "img/g-card-fielding.webp",
+        rarity: "gold",
+        hue: 42,
+        kind: "hit"
       }
     ]
   }

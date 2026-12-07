@@ -25,7 +25,7 @@
   });
   let stackLive = false;
 
-  /* ---------- sheen input (tilt + drag) ---------- */
+  /* ---------- sheen (hover / drag-tilt). no device-motion. ---------- */
   let tx = .5, ty = .5, raf = 0;
   const setSheen = (x, y) => {
     tx = Math.max(0, Math.min(1, x)); ty = Math.max(0, Math.min(1, y));
@@ -33,21 +33,13 @@
     document.body.classList.remove('idle');
   };
   if (!reduce) document.body.classList.add('idle');
-  const onTilt = e => { if (e.gamma == null) return; setSheen(.5 + e.gamma / 70, .5 + (e.beta - 45) / 70); };
-  const tiltBtn = $('#tiltBtn');
-  const DOE = window.DeviceOrientationEvent;
-  if (DOE && typeof DOE.requestPermission === 'function' && !reduce) {
-    tiltBtn.hidden = false;           // iOS 13+: needs a tap to ask
-    tiltBtn.addEventListener('click', async () => {
-      try {
-        const r = await DOE.requestPermission();
-        if (r === 'granted') { addEventListener('deviceorientation', onTilt); tiltBtn.textContent = '✦ tilt on'; setTimeout(() => tiltBtn.hidden = true, 900); }
-        else { tiltBtn.textContent = 'drag the pack to shine it'; setTimeout(() => tiltBtn.hidden = true, 2200); }
-      } catch (e) { tiltBtn.hidden = true; }
-    });
-  } else if (DOE && 'ontouchstart' in window && !reduce) {
-    addEventListener('deviceorientation', onTilt);
-  }
+  const TILT_MAX = 20; // deg; never near sideways
+  const setTilt = (rx, ry) => {
+    const clamp = (v, m) => Math.max(-m, Math.min(m, v));
+    root.style.setProperty('--rx', clamp(rx, TILT_MAX).toFixed(2) + 'deg');
+    root.style.setProperty('--ry', clamp(ry, TILT_MAX).toFixed(2) + 'deg');
+  };
+  let restTilt = () => setTilt(0, 0);
 
   /* ---------- pack face (foil wrapper) ---------- */
   // base curve of the chevron: y at the edges, apex at the centre
@@ -73,16 +65,18 @@
   const panel = (cls, i) => photoPool[i] ? `<div class="pk-pnl ${cls}"><div class="in"><img src="${esc(photoPool[i])}" alt="" draggable="false" decoding="async" style="object-position:${esc(focusOf(photoPool[i], i))}"></div></div>` : '';
   const season = (latest.year || C.year) ? `${esc(latest.year || C.year)} SEASON` : 'SEASON';
   const countTxt = P.length + ' CARD' + (P.length === 1 ? '' : 'S');
-  const logoSVG = (kind, cls) => kind === 'mark'
-    ? `<svg class="${cls}" viewBox="0 0 265.29 152.22" role="img" aria-label="today we ball"><use href="#twb-mark"/></svg>`
-    : `<svg class="${cls}" viewBox="0 0 280.77 196.22" role="img" aria-label="today we ball"><use href="#twb-lockup"/></svg>`;
+  const logoSVG = (kind, cls) => {
+    const href = kind === 'letters' ? '#twb-lockup-letters' : '#twb-lockup';
+    return `<svg class="${cls}" viewBox="0 0 462.29 219.33" role="img" aria-label="today we ball"><use href="${href}"/></svg>`;
+  };
   const sealImg = latest.logo || latest.eagle || 'img/lca-eagle.png';
   const faceFx = `<div class="fx-pillow"></div><div class="fx-env"></div><div class="fx-spec"></div><div class="fx-glint"></div><div class="fx-holo"></div><div class="fx-wrink"></div>`;
-  const faceTop = `<div class="face">${art}<div class="weave"></div><div class="crimp t"></div>${faceFx}</div>`;
+  const faceLogo = `<div class="twb-pack">${logoSVG('letters','twb-lockup on-foil')}</div>`;
+  const faceTop = `<div class="face">${art}<div class="weave"></div><div class="crimp t"></div>${faceLogo}${faceFx}</div>`;
   const faceBody = `<div class="face">${art}<div class="weave"></div>
     ${panel('tl', 0)}${panel('tr', 1)}${panel('bl', 2)}${panel('br', 3)}
     <div class="fadeb"></div>
-    <div class="twb-pack">${logoSVG('lockup','twb-lockup')}</div>
+    ${faceLogo}
     <div class="pk-seal"><img src="${esc(sealImg)}" alt=""></div>
     <div class="t-season">${season}</div>
     <div class="t-name">${esc([PLAYER.first, PLAYER.last].filter(Boolean).join(" ")).toUpperCase()}</div>
@@ -90,9 +84,22 @@
     <div class="t-fine">${esc(C.packLine || 'packs may contain pure hustle')}</div>
     <div class="crimp t"></div><div class="crimp b"></div>${faceFx}</div>`;
   $('#packTop').innerHTML = faceTop; $('#packBody').innerHTML = faceBody;
-  // torn edge: same jagged line on both halves so they fit back together
-  const TEAR = 7, jag = [];
-  for (let k = 0; k <= 40; k++) jag.push([k * 2.5, TEAR + Math.sin(k * 2.7) * .22 + Math.sin(k * 7.1 + 1) * .16 + (k % 2 ? .1 : -.1)]);
+  // torn edge: angled like the logo cut (lower left, rising right), same jag on both halves
+  const TEAR_YL = 18.04, TEAR_YR = 10.60;
+  const tearY = xPct => TEAR_YL + (TEAR_YR - TEAR_YL) * (xPct / 100);
+  const tearAngle = Math.atan2((TEAR_YR - TEAR_YL) * 1.62, 100) * 180 / Math.PI;
+  const tearSpan = 94; // % of pack width
+  const tearLen = Math.hypot(tearSpan, tearSpan * (TEAR_YR - TEAR_YL) * 1.62 / 100);
+  root.style.setProperty('--tear-yl', TEAR_YL + '%');
+  root.style.setProperty('--tear-yr', TEAR_YR + '%');
+  root.style.setProperty('--tear-angle', tearAngle.toFixed(2) + 'deg');
+  root.style.setProperty('--tear-len', tearLen.toFixed(2) + '%');
+  const jag = [];
+  for (let k = 0; k <= 40; k++) {
+    const x = k * 2.5;
+    const y = tearY(x) + Math.sin(k * 2.7) * .22 + Math.sin(k * 7.1 + 1) * .16 + (k % 2 ? .1 : -.1);
+    jag.push([x, y]);
+  }
   const pts = jag.map(([x, y]) => `${x}% ${y.toFixed(2)}%`);
   $('#packBody').style.clipPath = `polygon(${pts.join(',')},100% 100%,0 100%)`;
   $('#packTop').style.clipPath = `polygon(0 0,100% 0,${pts.slice().reverse().join(',')})`;
@@ -179,7 +186,7 @@
       <div class="side front tpl">
         <div class="photo${p.photo ? ' has-photo' : ''}">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(fullName(p))}" draggable="false">` : `${fig}<span class="soon">photo soon</span>`}<div class="holo"></div><div class="sheen"></div></div>
         ${frontSVG(id)}
-        <div class="wm">${logoSVG('mark','twb-mark')}<i>${esc(gradMark(p))}</i></div>
+        <div class="wm">${logoSVG('lockup','twb-lockup')}<i>${esc(gradMark(p))}</i></div>
         <div class="tab" style="--tf:${tabFs}">${tab.map(s => `<span>${esc(s)}</span>`).join('')}</div>
         ${badge.length ? `<div class="badge">${badge.map(s => `<span>${esc(s)}</span>`).join('')}</div>` : ''}
         <img class="crest" src="${esc(logo)}" alt="" draggable="false">
@@ -193,16 +200,17 @@
         <div class="back-top"><h4>${esc(fullName(p))}</h4><span class="cardno">card ${String(i + 1).padStart(2, '0')}</span></div>
         <div class="meta">${jersey(p) ? `#${esc(jersey(p))} · ` : ''}${esc(p.posLong)} · b/t ${esc(p.bats)}/${esc(p.throws)} · ${esc(classOf(p))}<br>ht ${esc(p.ht)} · wt ${esc(p.wt)}<br>${esc(p.team || '')} · ${esc(p.city || C.city || '')}</div>
         <div class="blurb">${esc(p.bio)}</div>
-        <div class="stats-block"><div class="stats-label">sample stats</div>
-        <table><tr>${head(p).map(h => `<th>${h}</th>`).join('')}</tr>${(p.stats||[]).map(r => `<tr>${r.map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>`).join('')}${totRow(p) ? `<tr class="tot">${totRow(p).map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>` : ''}</table></div>
+        ${p.stats && p.stats.length ? `<div class="stats-block"><div class="stats-label">sample stats</div>
+        <table><tr>${head(p).map(h => `<th>${h}</th>`).join('')}</tr>${p.stats.map(r => `<tr>${r.map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>`).join('')}${totRow(p) ? `<tr class="tot">${totRow(p).map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>` : ''}</table></div>` : ''}
         <div class="cr">sample data · ${esc(p.teamShort || p.team || '')} ${esc(C.set || '')} · ${esc(p.city || C.city || '')} · ${esc(p.label || ((p.year || '') + ' season'))}</div>
       </div>
     </div></div>`;
   };
   const allCards = P.map(cardHTML).join('');
 
-  /* ---------- rip gesture ---------- */
+  /* ---------- rip + drag-tilt gestures ---------- */
   const pack = $('#pack'), packTop = $('#packTop'), glow = $('#tearGlow'), packWrap = $('#packWrap');
+  restTilt = () => { setTilt(0, 0); packWrap.classList.remove('is-tilting'); pack.classList.remove('tilting'); };
   let rip = null, ripped = false, tearDir = 'ltr';
   const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
   const applyDir = d => {
@@ -216,12 +224,20 @@
     packTop.style.transform = `rotate(${rot}deg) translateY(${-p * 6}px)`;
     packTop.style.setProperty('--rot', rot + 'deg');
   };
+  // Tear zone: the flap and a band along the angled seam. Body drags tilt the pack.
+  const inTearZone = (clientX, clientY, r) => {
+    const x = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+    const y = (clientY - r.top) / r.height;
+    const ly = (TEAR_YL + (TEAR_YR - TEAR_YL) * x) / 100;
+    return y < ly + 0.10;
+  };
   pack.addEventListener('pointerdown', e => {
     if (ripped) return;
-    const r = pack.getBoundingClientRect(), y = e.clientY - r.top;
+    const r = pack.getBoundingClientRect();
     pack.setPointerCapture(e.pointerId);
-    const tearing = y >= 0 && y < r.height * .26;
-    rip = { id: e.pointerId, x0: e.clientX, r, tearing, p: 0, last: 0, dir: null };
+    const tearing = inTearZone(e.clientX, e.clientY, r);
+    rip = { id: e.pointerId, x0: e.clientX, y0: e.clientY, r, tearing, tilting: !tearing && !reduce, p: 0, last: 0, dir: null };
+    if (rip.tilting) { packWrap.classList.add('is-tilting'); pack.classList.add('tilting'); }
   });
   pack.addEventListener('pointermove', e => {
     if (!rip || e.pointerId !== rip.id) {
@@ -241,12 +257,20 @@
       const p = Math.max(0, Math.min(1, raw));
       rip.p = p; setProgress(p);
       if (p - rip.last > .2) { vib(8); rip.last = p; }
-      if (p >= 1) finishRip();
+      if (p >= 1) { finishRip(); return; }
+    } else if (rip.tilting) {
+      const dx = e.clientX - rip.x0, dy = e.clientY - rip.y0;
+      const ry = (dx / (r.width * .5)) * TILT_MAX;
+      const rx = (-dy / (r.height * .5)) * TILT_MAX;
+      setTilt(rx, ry);
+      setSheen(.5 + ry / (TILT_MAX * 2), .5 - rx / (TILT_MAX * 2));
     } else setSheen((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
   });
   const endRip = e => {
     if (!rip || (e && e.pointerId !== rip.id)) return;
-    if (rip.tearing && !ripped) { if (rip.p > .4) finishRip(); else { packTop.style.transition = 'transform .25s'; setProgress(0); setTimeout(() => packTop.style.transition = '', 260); } }
+    const wasTilt = rip.tilting, wasTear = rip.tearing, prog = rip.p;
+    if (wasTear && !ripped) { if (prog > .4) finishRip(); else { packTop.style.transition = 'transform .25s'; setProgress(0); setTimeout(() => packTop.style.transition = '', 260); } }
+    else if (wasTilt && !ripped) restTilt();
     rip = null;
   };
   pack.addEventListener('pointerup', endRip); pack.addEventListener('pointercancel', endRip);
@@ -286,7 +310,7 @@
   function finishRip() {
     if (ripped) return; ripped = true; rip = null; vib([12, 30, 18]);
     setProgress(1); glow.style.width = '100%';
-    pack.classList.add('ripped'); $('#hint').style.opacity = 0; if (openPackBtn) openPackBtn.style.opacity = 0; if (openPackBtn) openPackBtn.disabled = true; tiltBtn.hidden = true;
+    pack.classList.add('ripped'); $('#hint').style.opacity = 0; if (openPackBtn) openPackBtn.style.opacity = 0; if (openPackBtn) openPackBtn.disabled = true; restTilt();
     if (reduce) {
       setTimeout(() => startStack(), 80);
       return;
@@ -306,9 +330,8 @@
     const fly = $('#packCards');
     if (fly) { fly.removeAttribute('style'); packWrap.insertBefore(fly, packWrap.firstChild); }
     fly.innerHTML = P.slice().reverse().map((p, k) => cardHTML(p, P.length - 1 - k)).join('');
-    if (DOE && typeof DOE.requestPermission === 'function' && !reduce && !tiltOn) tiltBtn.hidden = false;
+    restTilt();
   }
-  let tiltOn = false; addEventListener('deviceorientation', () => { tiltOn = true; }, { once: true });
 
   /* ---------- stack ---------- */
   const stack = $('#stack');
@@ -318,13 +341,26 @@
     order.forEach((idx, d) => {
       const c = cards[idx];
       c.style.zIndex = P.length - d;
-      c.style.transform = d < 4 ? `translateY(${d * 10}px) scale(${1 - d * .045})` : `translateY(30px) scale(.86)`;
-      c.style.opacity = d < 4 ? 1 : 0;
+      c.style.transform = d < 5 ? `translateY(${d * 9}px) scale(${1 - d * .038})` : `translateY(36px) scale(.81)`;
+      c.style.opacity = d < 5 ? 1 : 0;
     });
     $('#counter').textContent = `${order[0] + 1} / ${P.length}`;
   };
+
+  function revealStackNow() {
+    const cards = [...stack.children];
+    cards.forEach(c => { c.style.opacity = '1'; c.style.pointerEvents = ''; });
+    const fly = $('#packCards');
+    if (fly) fly.style.opacity = '0';
+    $('#stackStage').classList.add('ready');
+    stack.classList.remove('fan');
+    if (cards.length) layout();
+    show('stackStage');
+    stackAnimating = false;
+  }
+  let stackAnimating = false, stackFlush = null;
   function startStack() {
-    stackLive = true; store.set(true);
+    stackLive = true; store.set(true); stackAnimating = true;
     if (location.hash !== '#/') history.replaceState(null, '', '#/');
     $('#stackTitle').textContent = fullName(PLAYER);
     $('#stackHint').textContent = P.length > 1 ? 'swipe to shuffle · tap to open' : 'tap to open';
@@ -451,10 +487,10 @@
       </div>
       <h2>measurables <em>sample data</em></h2>
       <div class="chips m">${p.meas.map(m => `<div class="chip"><b>${esc(m[1])}</b><span>${esc(m[0])}</span></div>`).join('')}</div>
-      <h2>stats</h2>
+      ${p.stats && p.stats.length ? `<h2>stats</h2>
       <div class="stats-block"><div class="stats-label">sample stats</div>
       <table class="stats"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead>
-        <tbody>${p.stats.map(r => `<tr>${r.map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>`).join('')}${totRow(p) ? `<tr class="tot">${totRow(p).map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>` : ''}</tbody></table></div>
+        <tbody>${p.stats.map(r => `<tr>${r.map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>`).join('')}${totRow(p) ? `<tr class="tot">${totRow(p).map((v, j) => `<td>${fmt(v, j, p)}</td>`).join('')}</tr>` : ''}</tbody></table></div>` : ''}
       <h2>highlights</h2>
       <div class="media">
         <div class="ph vid"><span>reel coming soon</span></div>
@@ -507,6 +543,35 @@
     if (!lbDrag || e.pointerId !== lbDrag.id) return;
     const dx = e.clientX - lbDrag.x; lbDrag = null;
     if (dx > 40) lbStep(-1); else if (dx < -40) lbStep(1);
+  });
+
+
+  /* ---------- revive photos after background / bfcache / tab discard ---------- */
+  // iOS Safari (and sometimes desktop Safari) can restore the page with Gabriel's
+  // images blank: GPU layers evicted, a mid-sequence opacity:0, or a decode that
+  // never finished after the tab was frozen. Re-apply src if the bitmap is gone,
+  // nudge a repaint, and finish a stuck pack-open reveal.
+  function reviveImages(force) {
+    document.querySelectorAll('#pack img, #stack img, .card img, .ph img, .pp img, .pk-seal img').forEach(img => {
+      const src = img.getAttribute('src');
+      if (!src) return;
+      if (force || !img.complete || img.naturalWidth === 0) {
+        img.src = src; // re-decode after eviction / interrupted load
+      } else {
+        void img.offsetWidth; // nudge a blank compositor layer
+      }
+    });
+    if (stackLive) {
+      const hidden = [...document.querySelectorAll('#stack .card')].filter(c => {
+        const o = c.style.opacity;
+        return o === '0';
+      });
+      if (stackAnimating || hidden.length) revealStackNow();
+    }
+  }
+  addEventListener('pageshow', e => { reviveImages(!!e.persisted); });
+  addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') reviveImages();
   });
 
   /* ---------- routing ---------- */
