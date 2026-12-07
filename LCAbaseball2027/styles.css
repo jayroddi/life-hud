@@ -233,12 +233,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .tpl .photo::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 calc(var(--u)*30) calc(var(--u)*10) rgba(255,255,255,.55)}
 .tpl .frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .tpl>*:not(.photo):not(.frame){position:absolute;z-index:4}
-.tpl .wm{left:5.6%;top:4%;display:flex;align-items:center;justify-content:center;position:relative;padding:calc(var(--u)*4.5) calc(var(--u)*6) calc(var(--u)*12) calc(var(--u)*6);background:rgba(8,9,10,.8);border:calc(var(--u)*1.1) solid #fff;box-shadow:inset 0 calc(var(--u)*-2) 0 var(--c3)}
-.tpl .wm svg.twb-lockup{width:calc(var(--u)*104);height:calc(var(--u)*104*219.33/462.29);display:block;flex:none;color:#fff;margin:0 auto}
+.tpl .wm{left:5.6%;top:4%;display:flex;align-items:center;justify-content:center;position:relative;padding:calc(var(--u)*6);background:rgba(8,9,10,.8);border:calc(var(--u)*1.1) solid #fff;box-shadow:inset 0 calc(var(--u)*-2) 0 var(--c3)}
+.tpl .wm svg.twb-lockup{width:calc(var(--u)*104);height:calc(var(--u)*104*219.33/462.29);display:block;flex:none;color:#fff;margin:0;transform:translate(-0.36%,-0.48%)}
 .tpl .wm b{font-size:calc(var(--u)*13);font-weight:800;font-style:italic;letter-spacing:-.02em;text-transform:none;color:#fff;line-height:1.05}
 .tpl .wm b.accent{color:#1AADB3;text-shadow:0 0 0 #fff,0 calc(var(--u)*1) 0 #08090a}
-.tpl .wm i{position:absolute;right:calc(var(--u)*5.6);bottom:calc(var(--u)*3.2);font-size:calc(var(--u)*8);font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#fff;opacity:.88;line-height:1;text-align:right}
-.tpl .tab{left:79.2%;top:5.43%;width:15.6%;height:10%;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;padding:0 calc(var(--u)*9) 0 0;font-size:calc(var(--u)*var(--tf,13));font-weight:900;font-style:italic;letter-spacing:.04em;text-transform:uppercase;line-height:1.12;color:#15171a;white-space:nowrap}
+.tpl .tab{left:84.816%;top:5.43%;width:9.984%;height:6.4%;display:flex;align-items:center;justify-content:center;padding:0 calc(var(--u)*3.5);font-size:calc(var(--u)*8.5);font-weight:900;font-style:italic;letter-spacing:.06em;text-transform:uppercase;line-height:1;color:#15171a;white-space:nowrap}
 .tpl .badge{left:5.6%;top:62%;display:flex;flex-direction:column;font-size:calc(var(--u)*34);font-weight:900;font-style:italic;text-transform:uppercase;line-height:.88;letter-spacing:.01em;color:#fff;text-shadow:0 calc(var(--u)*2) calc(var(--u)*7) rgba(0,0,0,.8),0 0 calc(var(--u)*2) rgba(0,0,0,.9)}
 .tpl .crest{left:8.2%;top:74.8%;width:24%;height:15.6%;object-fit:contain;object-position:center center;pointer-events:none;
   filter:
@@ -376,3 +375,30 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #stackStage.ready .stack.fan ~ .hint,#stackStage.ready .stack.fan ~ .counter{opacity:0}
 
 .pic-credit{margin:10px 0 0;font-size:12px;font-style:italic;letter-spacing:.04em;color:var(--mute);text-align:center}
+
+/* r19: ~2x pack + opened cards on desktop, capped so pack + tear-open + OPEN PACK always fit.
+   Default (mobile) --pw/--cw formulas stay exactly as they were. */
+@media (min-width: 1024px) {
+  #packStage{
+    --pack-chrome:128px;
+    --pw:min(56vw,calc((100dvh - var(--pack-chrome)) / 1.62),660px);
+    perspective:1600px;
+  }
+  #stackStage{
+    --stack-chrome:148px;
+    --cw:min(48vw,calc((100dvh - var(--stack-chrome)) / 1.4),640px);
+  }
+  #playerStage,
+  #playerStage .pp-hero .card{
+    --player-chrome:160px;
+    --cw:min(42vw,calc((100dvh - var(--player-chrome)) / 1.4),600px);
+  }
+}
+@supports not (height:1dvh) {
+  @media (min-width: 1024px) {
+    #packStage{--pw:min(56vw,calc((100vh - var(--pack-chrome)) / 1.62),660px)}
+    #stackStage{--cw:min(48vw,calc((100vh - var(--stack-chrome)) / 1.4),640px)}
+    #playerStage,
+    #playerStage .pp-hero .card{--cw:min(42vw,calc((100vh - var(--player-chrome)) / 1.4),600px)}
+  }
+}

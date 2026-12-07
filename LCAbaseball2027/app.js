@@ -166,8 +166,8 @@
     <path d="M192 580H392L390 586H190Z" style="fill:var(--c1)"/>
     <path d="M414 546H484L474 576H404Z" fill="url(#np${id})"/>
     <path d="M404 576H474L472 582H402Z" style="fill:var(--c2)"/>
-    <path d="M396 38H474V108L442 140H396Z" fill="#fff" stroke="#0b0c0e" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M396 140H442L474 108V114L446 144H396Z" style="fill:var(--c3)"/>
+    <path d="M424.08 38H474V82.8L453.52 103.28H424.08Z" fill="#fff" stroke="#0b0c0e" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M424.08 103.28H453.52L474 82.8V86.64L456.08 105.84H424.08Z" style="fill:var(--c3)"/>
     <path d="M404 688L452 652H488V688Z" fill="url(#cb${id})"/>
     <path d="M370 688L418 652H436L388 688Z" style="fill:var(--c3)"/>
     <path d="M12 664L36 688H12Z" style="fill:var(--c2)"/>
@@ -186,8 +186,8 @@
       <div class="side front tpl">
         <div class="photo${p.photo ? ' has-photo' : ''}">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(fullName(p))}" draggable="false">` : `${fig}<span class="soon">photo soon</span>`}<div class="holo"></div><div class="sheen"></div></div>
         ${frontSVG(id)}
-        <div class="wm">${logoSVG('lockup','twb-lockup')}<i>${esc(gradMark(p))}</i></div>
-        <div class="tab" style="--tf:${tabFs}">${tab.map(s => `<span>${esc(s)}</span>`).join('')}</div>
+        <div class="wm">${logoSVG('lockup','twb-lockup')}</div>
+        <div class="tab">${esc(gradMark(p))}</div>
         ${badge.length ? `<div class="badge">${badge.map(s => `<span>${esc(s)}</span>`).join('')}</div>` : ''}
         <img class="crest" src="${esc(logo)}" alt="" draggable="false">
         <div class="nm"><span>${esc(fullName(p))}</span></div>
