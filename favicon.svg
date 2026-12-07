@@ -1,14 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
-  <title>jayroddi.dev // second brain</title>
-  <desc>v7 streamlined life-radar icon. Outer gray pentagon and innermost gray pentagon at 0.33 (painted above the teal fill so it still reads through the overlap), teal 7D shape. Equal stroke weight 20 on a 1024 canvas. Vertex dots r=16, gold faith dot r=22. Same 7D as v6 / shipped v4-b through 2026-11-30: sleep 91, steps 71, exercise 47, faith 100, code 100. No spokes, no 0.66 ring, no 30D dash. Gold #FFD700, teal #1AADB3, field #07090C.</desc>
+  <title>v8-01b frame + blip, tuned for clear</title>
+  <desc>Brand-teal pentagon frame, brighter teal 7d blip, slightly larger gap so the two shapes still read after iOS luminance mapping.</desc>
   <rect width="1024" height="1024" fill="#07090C"/>
-  <path d="M 512.00 157.00 L 849.63 402.30 L 720.66 799.20 L 303.34 799.20 L 174.37 402.30 Z" stroke="#4A5767" stroke-width="20" stroke-linejoin="round" fill="none"/>
-  <path d="M 512.00 188.95 L 751.71 434.11 L 610.07 646.98 L 303.34 799.20 L 174.37 402.30 Z" fill="rgba(26,173,179,.34)" stroke="#1AADB3" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M 512.00 394.85 L 623.42 475.80 L 580.86 606.78 L 443.14 606.78 L 400.58 475.80 Z" stroke="#4A5767" stroke-width="20" stroke-linejoin="round" fill="none"/>
-  <circle cx="512.00" cy="188.95" r="16" fill="#1AADB3"/>
-  <circle cx="751.71" cy="434.11" r="16" fill="#1AADB3"/>
-  <circle cx="610.07" cy="646.98" r="16" fill="#1AADB3"/>
-  <circle cx="303.34" cy="799.20" r="22" fill="#FFD700"/>
-  <circle cx="174.37" cy="402.30" r="16" fill="#1AADB3"/>
+  <path d="M 512.00 209.00 L 800.17 418.37 L 690.10 757.13 L 333.90 757.13 L 223.83 418.37 Z" stroke="#1AADB3" stroke-width="82" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M 512.00 393.11 L 600.22 483.34 L 548.09 561.68 L 435.21 617.69 L 387.75 471.63 Z" fill="#5FD3D8" stroke="#5FD3D8" stroke-width="36" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>
