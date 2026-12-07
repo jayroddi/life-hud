@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <title>jayroddi.dev // second brain</title>
+  <desc>01 LIFE RADAR as-is, 7D fill from kronos.json through 2026-11-30: sleep 91, steps 71, exercise 47, faith 100, code 100. Sleep at the top, no rotation. Gray 0.33/0.66/1 target rings and spokes, teal 7D fill and vertex dots, gold faith dot. No 30D average line.</desc>
+  <rect width="1024" height="1024" fill="#07090C"/>
+  <path d="M 512.00 394.85 L 623.42 475.80 L 580.86 606.78 L 443.14 606.78 L 400.58 475.80 Z" stroke="#4A5767" stroke-width="24" stroke-linejoin="round" fill="none"/>
+  <path d="M 512.00 277.70 L 734.83 439.60 L 649.72 701.55 L 374.28 701.55 L 289.17 439.60 Z" stroke="#4A5767" stroke-width="24" stroke-linejoin="round" fill="none"/>
+  <path d="M 512.00 157.00 L 849.63 402.30 L 720.66 799.20 L 303.34 799.20 L 174.37 402.30 Z" stroke="#4A5767" stroke-width="24" stroke-linejoin="round" fill="none"/>
+  <path d="M 512.00 512.00 L 512.00 157.00 M 512.00 512.00 L 849.63 402.30 M 512.00 512.00 L 720.66 799.20 M 512.00 512.00 L 303.34 799.20 M 512.00 512.00 L 174.37 402.30" stroke="#4A5767" stroke-width="24" stroke-linecap="round" fill="none"/>
+  <path d="M 512.00 189.70 L 752.09 433.99 L 610.86 648.08 L 303.34 799.20 L 174.37 402.30 Z" fill="rgba(26,173,179,.34)" stroke="#1AADB3" stroke-width="36" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="512.00" cy="189.70" r="26" fill="#1AADB3"/>
+  <circle cx="752.09" cy="433.99" r="26" fill="#1AADB3"/>
+  <circle cx="610.86" cy="648.08" r="26" fill="#1AADB3"/>
+  <circle cx="303.34" cy="799.20" r="36" fill="#FFD700"/>
+  <circle cx="174.37" cy="402.30" r="26" fill="#1AADB3"/>
+</svg>
