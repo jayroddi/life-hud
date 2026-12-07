@@ -127,10 +127,13 @@
     const de = document.documentElement, vv = window.visualViewport;
     let vw = de.clientWidth || innerWidth, vh = de.clientHeight || innerHeight;
     if (LOCK) {
-      /* locked dashboard: the fixed body IS the visible area (iOS standalone reports stale inner sizes after rotate), so fit to it */
-      const bb = document.body.getBoundingClientRect();
-      vw = bb.width || innerWidth; vh = bb.height || innerHeight;
-      if (vv) { vw = Math.min(vw, vv.width); vh = Math.min(vh, vv.height); }
+      /* locked dashboard: use the smallest real viewport reading (iOS standalone can report a stale/too-tall size on first paint or after rotate) */
+      const ws = [innerWidth, de.clientWidth, vv && vv.width].filter(n => n > 0);
+      const hs = [innerHeight, de.clientHeight, vv && vv.height].filter(n => n > 0);
+      vw = Math.min.apply(null, ws); vh = Math.min.apply(null, hs);
+      /* screen.* only as a sanity cap when it matches the orientation (unfolded Duo may report the outer display: ignore if smaller than 600) */
+      const sw = screen.width, sh = screen.height;
+      if (Math.min(sw, sh) >= 600 && (sw >= sh) === (vw >= vh)) { vw = Math.min(vw, sw); vh = Math.min(vh, sh); }
     } else if (vv && vv.scale <= 1.01) { vw = Math.min(vw, vv.width); vh = Math.min(vh, vv.height); }
     const bs = getComputedStyle(document.body);
     const padT = parseFloat(bs.paddingTop) || 0, padR = parseFloat(bs.paddingRight) || 0;
@@ -144,7 +147,14 @@
     if (slot) { slot.style.width = (DESIGN_W * scale) + 'px'; slot.style.height = (DESIGN_H * scale) + 'px'; }
     stage.style.width = DESIGN_W + 'px';
     stage.style.height = DESIGN_H + 'px';
-    document.body.style.minHeight = vh + 'px';
+    if (LOCK) {
+      document.body.style.minHeight = '';
+      /* pin to the top inset, center horizontally inside the side insets */
+      const top = Math.max(padT, 20), side = 4;
+      const left = padL + Math.max(0, (vw - padL - padR - DESIGN_W * scale) / 2);
+      de.style.setProperty('--lock-top', top + 'px');
+      de.style.setProperty('--lock-left', Math.max(left, padL) + 'px');
+    } else document.body.style.minHeight = vh + 'px';
     const f = document.getElementById('stage-frame');
     if (f) { f.style.top = '0'; f.style.left = '0'; f.style.width = DESIGN_W + 'px'; f.style.height = DESIGN_H + 'px'; }
     if (vv && vv.scale) restScale = vv.scale;
@@ -2434,6 +2444,13 @@
     if (REC) { window.__fuiStep = ms => { recT += ms; frame(recT); }; } else requestAnimationFrame(frame);
     safe('recenter', () => { fitStage(); recenter(true); });
     addEventListener('load', () => { safe('onload', () => { fitStage(); fitLife(); recenter(true); }); });
+    if (LOCK) {
+      /* iOS standalone settles its real viewport after first paint: refit on pageshow / visualViewport changes and a few delayed passes */
+      const refit = () => relayout(false);
+      addEventListener('pageshow', refit);
+      if (window.visualViewport) visualViewport.addEventListener('resize', refit);
+      [100, 300, 700, 1500].forEach(ms => setTimeout(refit, ms));
+    }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => safe('fitLife', fitLife)).catch(() => {});
   }
   start().catch(e => { console.error(e); document.body.insertAdjacentHTML('beforeend', '<pre style="position:fixed;left:12px;bottom:12px;color:#FFD700">load failed</pre>'); });
