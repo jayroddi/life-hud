@@ -87,7 +87,9 @@
   /* the 1180x820 stage is contain-fitted into the layout viewport minus safe-area insets and centered with flex.
      it should never need panning; recenter remains a safety net if the document still overflows. */
   let userPan = false;
+  const LOCK = document.documentElement.classList.contains('lock');
   function recenter(force) {
+    if (LOCK) { try { scrollTo(0, 0); } catch (e) {} return; }
     if (!force && userPan) return;
     const de = document.documentElement, mx = Math.max(0, de.scrollWidth - de.clientWidth), my = Math.max(0, de.scrollHeight - de.clientHeight);
     try { scrollTo(Math.round(mx / 2), Math.round(my / 2)); } catch (e) { /* never let positioning break the dashboard */ }
@@ -101,6 +103,7 @@
      rewrites, which would reset zoom. */
   let restScale = 0;
   function pinchedZoom() {
+    if (LOCK) return false;
     const vv = window.visualViewport;
     if (!vv) return false;
     if (vv.scale > 1.01) return true;
@@ -115,7 +118,7 @@
   function fitStage() {
     if (pinchedZoom()) return;
     const meta = document.querySelector('meta[name=viewport]');
-    if (meta) {
+    if (meta && !LOCK) {
       const want = Math.min(screen.width, innerWidth) < 1180
         ? 'width=1180, viewport-fit=cover'
         : 'width=device-width, initial-scale=1, viewport-fit=cover';
@@ -123,7 +126,12 @@
     }
     const de = document.documentElement, vv = window.visualViewport;
     let vw = de.clientWidth || innerWidth, vh = de.clientHeight || innerHeight;
-    if (vv && vv.scale <= 1.01) { vw = Math.min(vw, vv.width); vh = Math.min(vh, vv.height); }
+    if (LOCK) {
+      /* locked dashboard: the fixed body IS the visible area (iOS standalone reports stale inner sizes after rotate), so fit to it */
+      const bb = document.body.getBoundingClientRect();
+      vw = bb.width || innerWidth; vh = bb.height || innerHeight;
+      if (vv) { vw = Math.min(vw, vv.width); vh = Math.min(vh, vv.height); }
+    } else if (vv && vv.scale <= 1.01) { vw = Math.min(vw, vv.width); vh = Math.min(vh, vv.height); }
     const bs = getComputedStyle(document.body);
     const padT = parseFloat(bs.paddingTop) || 0, padR = parseFloat(bs.paddingRight) || 0;
     const padB = parseFloat(bs.paddingBottom) || 0, padL = parseFloat(bs.paddingLeft) || 0;
@@ -2406,7 +2414,15 @@
     safe('fitStage', fitStage);
     safe('fitLife', fitLife);
     addEventListener('resize', () => { if (!pinchedZoom()) relayout(false); });
-    addEventListener('orientationchange', () => { relayout(true); setTimeout(() => relayout(true), 120); setTimeout(() => relayout(true), 450); });
+    addEventListener('orientationchange', () => { relayout(true); setTimeout(() => relayout(true), 120); setTimeout(() => relayout(true), 450); setTimeout(() => relayout(true), 900); });
+    if (LOCK) {
+      /* locked dashboard: no pinch, no pan, no rubber-band. overlays that scroll (lists, media log, habit grids) keep their own scrolling. */
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+      const scrollable = el => { for (let n = el; n && n !== document.body && n !== document.documentElement; n = n.parentElement) { if (n.nodeType !== 1) continue; const oy = getComputedStyle(n).overflowY; if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight + 1) return true; } return false; };
+      document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !scrollable(e.target)) e.preventDefault(); }, { passive: false });
+      addEventListener('scroll', () => { if (scrollX || scrollY) scrollTo(0, 0); }, { passive: true });
+      if (window.visualViewport) visualViewport.addEventListener('scroll', () => { relayout(false); });
+    }
     if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!pinchedZoom()) relayout(false); });
     /* the user took over (touch, wheel, keys, pointer): stop auto-recentering on resize so panning and pinch are never fought */
     ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, () => { userPan = true; }, { passive: true, capture: true }));
