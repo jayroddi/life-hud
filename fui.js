@@ -87,9 +87,24 @@
   /* the 1180x820 stage is contain-fitted into the layout viewport minus safe-area insets and centered with flex.
      it should never need panning; recenter remains a safety net if the document still overflows. */
   let userPan = false;
-  const LOCK = document.documentElement.classList.contains('lock');
+  function isStandaloneApp() { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches; } catch (e) { return false; } }
+  function bigScreen() {
+    const de = document.documentElement, vv = window.visualViewport;
+    return Math.max(Math.min(de.clientWidth || 0, de.clientHeight || 0), Math.min(innerWidth || 0, innerHeight || 0), vv ? Math.min(vv.width, vv.height) : 0, Math.min(screen.width, screen.height)) >= 600;
+  }
+  /* re-evaluated (not a const): if the head script missed standalone, fui.js adds html.lock itself */
+  function ensureLock() {
+    const de = document.documentElement;
+    if (!de.classList.contains('lock') && isStandaloneApp() && bigScreen()) {
+      de.classList.add('lock');
+      const m = document.querySelector('meta[name=viewport]');
+      if (m) m.setAttribute('content', 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+    }
+    return de.classList.contains('lock');
+  }
+  let LOCK = ensureLock();
   function recenter(force) {
-    if (LOCK) { try { scrollTo(0, 0); } catch (e) {} return; }
+    if (ensureLock()) { try { scrollTo(0, 0); } catch (e) {} return; }
     if (!force && userPan) return;
     const de = document.documentElement, mx = Math.max(0, de.scrollWidth - de.clientWidth), my = Math.max(0, de.scrollHeight - de.clientHeight);
     try { scrollTo(Math.round(mx / 2), Math.round(my / 2)); } catch (e) { /* never let positioning break the dashboard */ }
@@ -103,7 +118,7 @@
      rewrites, which would reset zoom. */
   let restScale = 0;
   function pinchedZoom() {
-    if (LOCK) return false;
+    if (ensureLock()) return false;
     const vv = window.visualViewport;
     if (!vv) return false;
     if (vv.scale > 1.01) return true;
@@ -153,8 +168,33 @@
     de.dataset.fit = [Math.round(x), Math.round(y), Math.round(bw), Math.round(bh), k.toFixed(3), r].join(',');
     fitLife();
   }
+  let lockMode = 'off', lockError = '';
+
+  function lockDebug() {
+    if (Q.get('debug') !== '1') return;
+    try {
+      const de = document.documentElement, vv = window.visualViewport, li = lockInsets();
+      let el = document.getElementById('dbg');
+      if (!el) { el = document.createElement('div'); el.id = 'dbg'; document.body.appendChild(el); }
+      const n = v => Math.round((v || 0) * 10) / 10;
+      el.textContent = [
+        'standalone nav=' + navigator.standalone + ' mq=' + (function(){try{return matchMedia('(display-mode: standalone)').matches}catch(e){return '?'}})(),
+        'inner ' + n(innerWidth) + 'x' + n(innerHeight) + '  client ' + n(de.clientWidth) + 'x' + n(de.clientHeight),
+        'vv ' + (vv ? n(vv.width) + 'x' + n(vv.height) + ' s' + n(vv.scale) + ' off ' + n(vv.offsetTop) : 'none') + '  screen ' + screen.width + 'x' + screen.height,
+        'insets t' + n(li.t) + ' r' + n(li.r) + ' b' + n(li.b) + ' l' + n(li.l),
+        'lock=' + de.classList.contains('lock') + ' mode=' + (de.classList.contains('lock') ? lockMode : 'off') + ' fit=' + (de.dataset.fit || '-'),
+        'scroll ' + document.documentElement.scrollHeight + 'x' + document.documentElement.scrollWidth + ' y' + n(scrollY),
+        lockError ? 'err ' + lockError : 'err none'
+      ].join('\n');
+    } catch (e) { /* debug must never break the hud */ }
+  }
   function fitStage() {
-    if (LOCK) { fitLock(); return; }
+    LOCK = ensureLock();
+    if (LOCK) {
+      let ok = false;
+      try { if (Q.get('nofill') === '1') throw new Error('forced'); fitLock(); ok = true; lockMode = 'fill'; } catch (e) { lockError = String(e && e.message || e); }
+      if (ok) { lockDebug(); return; }
+    }
     if (pinchedZoom()) return;
     const meta = document.querySelector('meta[name=viewport]');
     if (meta && !LOCK) {
@@ -175,10 +215,10 @@
       if (Math.min(sw, sh) >= 600 && (sw >= sh) === (vw >= vh)) { vw = Math.min(vw, sw); vh = Math.min(vh, sh); }
     } else if (vv && vv.scale <= 1.01) { vw = Math.min(vw, vv.width); vh = Math.min(vh, vv.height); }
     const bs = getComputedStyle(document.body);
-    const padT = parseFloat(bs.paddingTop) || 0, padR = parseFloat(bs.paddingRight) || 0;
-    const padB = parseFloat(bs.paddingBottom) || 0, padL = parseFloat(bs.paddingLeft) || 0;
+    let padT = parseFloat(bs.paddingTop) || 0, padR = parseFloat(bs.paddingRight) || 0;
+    let padB = parseFloat(bs.paddingBottom) || 0, padL = parseFloat(bs.paddingLeft) || 0;
     const availW = Math.max(1, vw - padL - padR), availH = Math.max(1, vh - padT - padB);
-    const scale = Math.min(availW / DESIGN_W, availH / DESIGN_H, SCALE_CAP);
+    let scale = Math.min(availW / DESIGN_W, availH / DESIGN_H, SCALE_CAP);
     document.documentElement.style.setProperty('--scale', String(scale));
     document.documentElement.style.setProperty('--sw', DESIGN_W + 'px');
     document.documentElement.style.setProperty('--sh', DESIGN_H + 'px');
@@ -187,7 +227,13 @@
     stage.style.width = DESIGN_W + 'px';
     stage.style.height = DESIGN_H + 'px';
     if (LOCK) {
+      lockMode = 'fallback';
       document.body.style.minHeight = '';
+      try { const li = lockInsets(); padT = Math.max(padT, li.t); padR = Math.max(padR, li.r, (availW > availH && li.l < 20) ? STRIP : 0); padB = Math.max(padB, li.b); padL = Math.max(padL, li.l);
+        const aW = Math.max(1, vw - padL - padR), aH = Math.max(1, vh - padT - padB); const sc = Math.min(aW / DESIGN_W, aH / DESIGN_H, SCALE_CAP);
+        de.style.setProperty('--scale', String(sc)); if (slot) { slot.style.width = (DESIGN_W * sc) + 'px'; slot.style.height = (DESIGN_H * sc) + 'px'; }
+        scale = sc;
+      } catch (e) { lockError = lockError || String(e && e.message || e); }
       /* pin to the top inset, center horizontally inside the side insets */
       const top = Math.max(padT, 20), side = 4;
       const left = padL + Math.max(0, (vw - padL - padR - DESIGN_W * scale) / 2);
@@ -197,6 +243,7 @@
     const f = document.getElementById('stage-frame');
     if (f) { f.style.top = '0'; f.style.left = '0'; f.style.width = DESIGN_W + 'px'; f.style.height = DESIGN_H + 'px'; }
     if (vv && vv.scale) restScale = vv.scale;
+    lockDebug();
     fitLife();
   }
   fitStage();
@@ -2464,12 +2511,12 @@
     safe('fitLife', fitLife);
     addEventListener('resize', () => { if (!pinchedZoom()) relayout(false); });
     addEventListener('orientationchange', () => { relayout(true); setTimeout(() => relayout(true), 120); setTimeout(() => relayout(true), 450); setTimeout(() => relayout(true), 900); });
-    if (LOCK) {
+    {
       /* locked dashboard: no pinch, no pan, no rubber-band. overlays that scroll (lists, media log, habit grids) keep their own scrolling. */
-      ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => { if (ensureLock()) e.preventDefault(); }, { passive: false }));
       const scrollable = el => { for (let n = el; n && n !== document.body && n !== document.documentElement; n = n.parentElement) { if (n.nodeType !== 1) continue; const oy = getComputedStyle(n).overflowY; if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight + 1) return true; } return false; };
-      document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !scrollable(e.target)) e.preventDefault(); }, { passive: false });
-      addEventListener('scroll', () => { if (scrollX || scrollY) scrollTo(0, 0); }, { passive: true });
+      document.addEventListener('touchmove', e => { if (ensureLock() && (e.touches.length > 1 || !scrollable(e.target))) e.preventDefault(); }, { passive: false });
+      addEventListener('scroll', () => { if (ensureLock() && (scrollX || scrollY)) scrollTo(0, 0); }, { passive: true });
       if (window.visualViewport) visualViewport.addEventListener('scroll', () => { relayout(false); });
     }
     if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!pinchedZoom()) relayout(false); });
@@ -2483,7 +2530,7 @@
     if (REC) { window.__fuiStep = ms => { recT += ms; frame(recT); }; } else requestAnimationFrame(frame);
     safe('recenter', () => { fitStage(); recenter(true); });
     addEventListener('load', () => { safe('onload', () => { fitStage(); fitLife(); recenter(true); }); });
-    if (LOCK) {
+    {
       /* iOS standalone settles its real viewport after first paint: refit on pageshow / visualViewport changes and a few delayed passes */
       const refit = () => relayout(false);
       addEventListener('pageshow', refit);

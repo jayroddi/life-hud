@@ -473,3 +473,9 @@ html.glb-on, html.glb-on body { overflow: hidden; }
 #glb-body { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
 #glb-body canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 #glb-body canvas.is-drag { cursor: grabbing; }
+
+/* lock fallback in pure CSS: home-screen app on a large screen (both sides >= 600) is fixed even if the head script did not add html.lock */
+@media (display-mode: standalone) and (min-width: 600px) and (min-height: 600px), (display-mode: fullscreen) and (min-width: 600px) and (min-height: 600px) {
+  html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; }
+}
+#dbg { position: fixed; left: 6px; bottom: 6px; z-index: 999; max-width: 70vw; padding: 4px 6px; font: italic 500 9px/1.35 "JetBrains Mono", monospace; color: #0B1A14; background: rgba(255,255,255,.88); border: 1px solid #1AADB3; white-space: pre-wrap; pointer-events: none; }
