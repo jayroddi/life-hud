@@ -135,23 +135,26 @@
      (graph flexes, 4x3 grid stretches) and only a gentle uniform scale k is applied for type / fine detail:
      k = min(boxW/1180, boxH/820) so text is never smaller than the old contain fit and nothing overflows.
      iOS landscape may draw its status-bar column on the right while reporting safe-area-inset-right 0: reserve that strip. */
-  const LOCK_M = 10, STRIP = +(Q.get('strip') || 84);
+  const LOCK_M = 8, STRIP = Math.max(0, +(Q.get('strip') || 0)); /* status column floats over the dash: no reserved strip unless ?strip=N */
   function lockInsets() {
     const p = document.getElementById('sai'), cs = p ? getComputedStyle(p) : null;
     const g = k => cs ? parseFloat(cs[k]) || 0 : 0;
     return { t: g('paddingTop'), r: g('paddingRight'), b: g('paddingBottom'), l: g('paddingLeft') };
   }
+  function lockView() {
+    const de = document.documentElement, vv = window.visualViewport;
+    const ws = [innerWidth, de.clientWidth].filter(n => n > 0);
+    const hs = [innerHeight, de.clientHeight].filter(n => n > 0);
+    if (vv && !(vv.scale > 1.01)) { ws.push(vv.width + (vv.offsetLeft || 0)); hs.push(vv.height + (vv.offsetTop || 0)); }
+    return { w: Math.max.apply(null, ws), h: Math.max.apply(null, hs) };
+  }
   function fitLock() {
     const de = document.documentElement, vv = window.visualViewport;
-    const ws = [innerWidth, de.clientWidth, vv && vv.width].filter(n => n > 0);
-    const hs = [innerHeight, de.clientHeight, vv && vv.height].filter(n => n > 0);
-    const vw = Math.min.apply(null, ws), vh = Math.min.apply(null, hs);
-    const ins = lockInsets(), land = vw > vh;
-    let { t, r, b, l } = ins;
-    if (land) {
-      /* status-bar column: trust a real inset; otherwise reserve the measured strip on the right */
-      if (r < 20 && l < 20) r = STRIP;
-    } else if (t < 20) t = 24; /* portrait status bar on top */
+    /* fill the whole screen: use the largest layout-viewport reading (iOS standalone can report one of them short),
+       ignore safe-area insets (the Duo status column floats over the right edge), equal LOCK_M margin on all four sides */
+    const vw = lockView().w, vh = lockView().h;
+    const land = vw > vh;
+    const l = 0, t = 0, b = 0, r = land ? STRIP : 0;
     const x = l + LOCK_M, y = t + LOCK_M;
     const bw = Math.max(1, vw - l - r - 2 * LOCK_M), bh = Math.max(1, vh - t - b - 2 * LOCK_M);
     const k = Math.min(bw / DESIGN_W, bh / DESIGN_H, SCALE_CAP);
@@ -229,7 +232,7 @@
     if (LOCK) {
       lockMode = 'fallback';
       document.body.style.minHeight = '';
-      try { const li = lockInsets(); padT = Math.max(padT, li.t); padR = Math.max(padR, li.r, (availW > availH && li.l < 20) ? STRIP : 0); padB = Math.max(padB, li.b); padL = Math.max(padL, li.l);
+      try { const li = lockInsets(); padT = Math.max(padT, li.t); padR = Math.max(padR, (availW > availH) ? STRIP : 0); padB = Math.max(padB, li.b); padL = Math.max(padL, li.l);
         const aW = Math.max(1, vw - padL - padR), aH = Math.max(1, vh - padT - padB); const sc = Math.min(aW / DESIGN_W, aH / DESIGN_H, SCALE_CAP);
         de.style.setProperty('--scale', String(sc)); if (slot) { slot.style.width = (DESIGN_W * sc) + 'px'; slot.style.height = (DESIGN_H * sc) + 'px'; }
         scale = sc;
