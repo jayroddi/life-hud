@@ -1928,7 +1928,7 @@
     document.documentElement.classList.remove('sg-on');
     ovDismiss('sg');
   }
-  ovClosers.tlb = closeTlb; ovClosers.qlb = closeQlb; ovClosers.hlb = closeHlb; ovClosers.sg = closeGrid; ovClosers.lb = closeLb;
+  ovClosers.tlb = closeTlb; ovClosers.qlb = closeQlb; ovClosers.twlb = closeTwlb; ovClosers.hlb = closeHlb; ovClosers.sg = closeGrid; ovClosers.lb = closeLb;
 
   /* ---------- 11 MEDIA LOG ----------
      card: text only, like the old terminal: gold MM.DD + one lowercase line per log, newest at the bottom, as many as fit.
@@ -2270,13 +2270,13 @@
     const land = innerWidth > innerHeight, a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), dev = land ? b : a;
     const ui = Math.max(1, Math.min(3.2, W / Math.min(dev || W, W)));
     document.documentElement.style.setProperty('--ui', ui.toFixed(3));
-    ['sg', 'mlb', 'lb', 'tlb', 'qlb', 'hlb', 'glb'].forEach(id => {
+    ['sg', 'mlb', 'lb', 'tlb', 'qlb', 'twlb', 'hlb', 'glb'].forEach(id => {
       const o = document.getElementById(id); if (!o) return;
       if (o.classList.contains('on')) { o.style.inset = 'auto'; o.style.left = L + 'px'; o.style.top = T + 'px'; o.style.width = W + 'px'; o.style.height = H + 'px'; }
       else { o.style.inset = ''; o.style.left = o.style.top = o.style.width = o.style.height = ''; }
     });
   }
-  ['sg', 'mlb', 'lb', 'tlb', 'qlb', 'hlb', 'glb'].forEach(id => { const o = document.getElementById(id); if (o) new MutationObserver(fitOverlays).observe(o, { attributes: true, attributeFilter: ['class'] }); });
+  ['sg', 'mlb', 'lb', 'tlb', 'qlb', 'twlb', 'hlb', 'glb'].forEach(id => { const o = document.getElementById(id); if (o) new MutationObserver(fitOverlays).observe(o, { attributes: true, attributeFilter: ['class'] }); });
   addEventListener('resize', () => { fitOverlays(); relayoutGrid(); relayoutMl(); relayoutGlb(); }); addEventListener('orientationchange', () => { fitOverlays(); relayoutGrid(); relayoutMl(); relayoutGlb(); });
   if (window.visualViewport) { visualViewport.addEventListener('resize', () => { fitOverlays(); relayoutGlb(); }); visualViewport.addEventListener('scroll', () => { fitOverlays(); relayoutGlb(); }); }
   fitOverlays();
@@ -2317,30 +2317,80 @@
     try { const n = await loadSnaps(); const sig = a => a.map(s => `${s.date}|${s.src}|${s.thumb}|${s.v}|${s.caption}|${s.at}|${s.camera}`).join('~'); if (sig(n) === sig(SNAPS)) return; SNAPS = n; setSnap(); } catch (e) { /* keep last */ }
   }
 
-  // live feed
+  // 04 TWEETS: @jayroddi original posts from data/tweets.json (oldest first, newest last), terminal style, newest at the bottom.
+  // replaces the old LIVE FEED; the old setFeed / measureFeed calls stay wired but now render tweets.
   const feedEl = $('feed');
-  let feedBase = 0, navLines = [];
-  function feedRows(T) {
-    const n = 5;
-    const all = K.feed;
-    const kind = { log: 'LOG', quote: 'QUOTE', health: 'HEALTH', sync: 'SYNC' };
-    const rows = [];
-    for (let i = 0; i < n; i++) { const e = all[(feedBase + i) % all.length]; rows.push({ k: kind[e.k] || e.k.toUpperCase(), x: lc(e.t), d: md(e.d), h: false }); }
-    rows.push({ k: 'NAV', x: `focus ${T.label}`, d: 'now', h: true });
-    return rows.slice(-6);
+  let TWEETS = [];
+  const TW_URL = Q.get('tweets') || 'data/tweets.json';
+  async function loadTweets() {
+    const r = await fetch(`${TW_URL}${TW_URL.includes('?') ? '&' : '?'}_=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error('tweets.json ' + r.status);
+    const j = await r.json(); const posts = Array.isArray(j) ? j : (j.posts || []);
+    return posts.slice().sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
   }
-  let feedChars = 40;
-  function setFeed(T) {
-    if (!SHOT) feedBase = (feedBase + 1) % K.feed.length;
-    const rows = feedRows(T);
-    feedEl.innerHTML = rows.map(r => {
-      let x = r.x; if (x.length > feedChars) x = x.slice(0, feedChars - 1) + '…';
-      return `<li><span class="k${r.h ? ' h' : ''}">${esc(r.k)} -&gt;</span><span class="x">${esc(x)}</span><span class="dt">${esc(r.d)}</span></li>`;
-    }).join('');
+  /* CT stamp: `12.07  1:42p` (two spaces between date and time, like the brief) */
+  function twStamp(iso) {
+    const c = ctParts(iso), [H, M] = c.hm.split(':').map(Number);
+    const h = H % 12 || 12;
+    return `${c.md}<span class="tm">${h < 10 ? '\u2007' : ''}${h}:${String(M).padStart(2, '0')}${H < 12 ? 'a' : 'p'}</span>`;
   }
-  function measureFeed() {
-    const w = feedEl.clientWidth; feedChars = Math.max(18, Math.floor((w - 66 - 34 - 12) / 5.5));
+  /* one card line: newlines in a post become spaces; a bare trailing t.co link stays (it's part of the post) */
+  const twLine = t => String(t || '').replace(/\s*\n\s*/g, ' ').trim();
+  const twFullHtml = t => esc(String(t || '').trim()).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  function renderTweets() {
+    if (!feedEl) return;
+    const n = TWEETS.length;
+    /* the list is bottom-anchored (flex-end), so overflowing top rows get clipped: only render as many rows as fully fit */
+    if (!n) { feedEl.innerHTML = '<li><span class="k">&gt;</span><span class="x">awaiting first tweet</span></li>'; return; }
+    const row = e => `<li><span class="k">${twStamp(e.created_at)}</span><span class="p">&gt;</span><span class="x">${esc(twLine(e.text))}</span></li>`;
+    const build = k => TWEETS.slice(n - k).map(row).join('');
+    /* bottom-anchored list: add older rows upward while each new top row is still fully inside the box */
+    const fits = () => { const lis = feedEl.children; if (!lis.length) return true; const f = feedEl.getBoundingClientRect(), l = lis[0].getBoundingClientRect(); return l.top >= f.top - 0.5 && l.bottom <= f.bottom + 0.5; };
+    let take = 1; feedEl.innerHTML = build(1);
+    while (take < n && take < 24) { feedEl.innerHTML = build(take + 1); if (!fits()) { feedEl.innerHTML = build(take); break; } take++; }
   }
+  function setFeed() { renderTweets(); }
+  function measureFeed() { renderTweets(); }
+
+  /* periodic re-check of data/tweets.json (hourly sync writes it): re-render only when the posts changed, no layout work otherwise */
+  async function pollTweets() {
+    try {
+      const next = await loadTweets();
+      const sig = a => a.map(e => e.id + '|' + e.created_at + '|' + e.text).join('~');
+      if (sig(next) === sig(TWEETS)) return;
+      TWEETS = next; renderTweets();
+      if (twlb.classList.contains('on')) { renderTwlb(); twlist.scrollTop = twlist.scrollHeight; }
+    } catch (e) { /* keep last good copy */ }
+  }
+
+  /* tweets full screen: mirrors the 09 DAILY QUOTE lightbox (same frame, list, scroll-to-newest, keys, back-stack) */
+  const twlb = $('twlb'), twlist = $('twlist');
+  function renderTwlb() {
+    const n = TWEETS.length;
+    $('twlb-n').textContent = `${n} ${n === 1 ? 'TWEET' : 'TWEETS'}`;
+    twlist.innerHTML = TWEETS.map(e => `<div class="qe"><span class="qd">${twStamp(e.created_at)}</span><span class="qx">${twFullHtml(e.text)}</span></div>`).join('');
+  }
+  function openTwlb() {
+    renderTwlb();
+    const was = twlb.classList.contains('on');
+    twlb.classList.add('on'); twlb.setAttribute('aria-hidden', 'false'); twlist.scrollTop = twlist.scrollHeight; twlist.focus({ preventScroll: true });
+    if (!was) ovPush('twlb');
+  }
+  function closeTwlb() {
+    if (!twlb.classList.contains('on')) return;
+    twlb.classList.remove('on'); twlb.setAttribute('aria-hidden', 'true');
+    ovDismiss('twlb');
+  }
+  twlb.addEventListener('click', e => { if (e.target === twlb || e.target.closest('#twlb-x')) closeTwlb(); });
+  addEventListener('keydown', e => {
+    if (!twlb.classList.contains('on')) return;
+    if (e.key === 'Escape') closeTwlb();
+    else if (e.key === 'ArrowDown') { e.preventDefault(); twlist.scrollBy({ top: 70 }); } else if (e.key === 'ArrowUp') { e.preventDefault(); twlist.scrollBy({ top: -70 }); }
+    else if (e.key === 'PageDown') { e.preventDefault(); twlist.scrollBy({ top: twlist.clientHeight * .85 }); } else if (e.key === 'PageUp') { e.preventDefault(); twlist.scrollBy({ top: -twlist.clientHeight * .85 }); }
+    else if (e.key === 'Home') { e.preventDefault(); twlist.scrollTop = 0; } else if (e.key === 'End') { e.preventDefault(); twlist.scrollTop = twlist.scrollHeight; }
+  });
+  $('twbtn').addEventListener('click', openTwlb);
+  $('twbtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTwlb(); } });
 
   // quote / now
   let qIdx = 0, qTimer = 0, qTyped = 0, qCur = null;
@@ -2490,6 +2540,7 @@
     try { SNAPS = await loadSnaps(); } catch (e) { console.error('snaps.json failed', e); SNAPS = []; }
     try { SP = await loadSpotify(); } catch (e) { SP = null; }
     try { TERM = await loadTerminal(); } catch (e) { console.error('terminal.json failed', e); TERM = []; }
+    try { TWEETS = await loadTweets(); } catch (e) { console.error('tweets.json failed', e); TWEETS = []; }
     safe('typed arrays', () => { B.x = Float32Array.from(b.x); B.y = Float32Array.from(b.y); });
     safe('readColors', readColors);
     safe('applySystemTheme', applySystemTheme);
@@ -2524,7 +2575,7 @@
     ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, () => { userPan = true; }, { passive: true, capture: true }));
     safe('setSnap', setSnap);
     safe('renderMlog', renderMlog);
-    if (!SHOT && !REC) { setInterval(pollTerminal, 3000); setInterval(pollSnap, 3000); setInterval(pollSpotify, 30000); }
+    if (!SHOT && !REC) { setInterval(pollTerminal, 3000); setInterval(pollSnap, 3000); setInterval(pollSpotify, 30000); setInterval(pollTweets, 60000); }
     safe('tickCountdown', () => tickCountdown(NOW()));
     document.documentElement.classList.add('ready'); window.__ready = true;
     if (REC) { window.__fuiStep = ms => { recT += ms; frame(recT); }; } else requestAnimationFrame(frame);

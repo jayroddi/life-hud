@@ -479,3 +479,23 @@ html.glb-on, html.glb-on body { overflow: hidden; }
   html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; }
 }
 #dbg { position: fixed; left: 6px; bottom: 6px; z-index: 999; max-width: 70vw; padding: 4px 6px; font: italic 500 9px/1.35 "JetBrains Mono", monospace; color: #0B1A14; background: rgba(255,255,255,.88); border: 1px solid #1AADB3; white-space: pre-wrap; pointer-events: none; }
+
+/* ---- 04 TWEETS: @jayroddi original posts, terminal style, newest at the bottom ---- */
+#twbtn { cursor: pointer; } #twbtn:focus-visible { outline: none; } #w04:hover, #w04:focus-within { box-shadow: inset 0 0 0 1px var(--teal); }
+#feed.tw { gap: 2px; font-size: 9px; line-height: 1.25; }
+#feed.tw li { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 6px; white-space: nowrap; }
+#feed.tw .p { color: var(--teal); font-weight: 800; }
+#feed.tw .k { color: var(--teal); font-weight: 800; letter-spacing: .04em; white-space: pre; }
+#feed.tw .x { color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* full-screen tweets: same frame / list as the 09 DAILY QUOTE lightbox */
+#twlb { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(7,9,12,.82); backdrop-filter: blur(3px); }
+:root[data-theme="light"] #twlb { background: rgba(250,250,250,.86); }
+#twlb.on { display: flex; }
+#twlb .lbf { max-width: 100%; max-height: 100%; }
+#twlb .qe .qd { color: var(--teal); white-space: pre; }
+#twlb .qe .qx { white-space: pre-wrap; }
+#twlb .qe .qx a { color: var(--teal); text-decoration: none; border-bottom: 1px solid var(--line2); }
+#w04 > header em { text-transform: none; }
+#feed.tw .k { display: grid; grid-template-columns: auto 6ch; column-gap: 1ch; align-items: baseline; }
+#twlb .qe .qd { display: inline-grid; grid-template-columns: auto 6ch; column-gap: 1ch; align-items: baseline; }
+#feed.tw .k .tm, #twlb .qe .qd .tm { text-align: right; white-space: pre; }
