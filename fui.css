@@ -35,6 +35,10 @@ html.lock #stage-slot, html.lock #stage { touch-action: none; }
    fui.js sets --lock-top / --lock-left from the safe-area insets (floors 20px top, 4px sides). */
 html.lock body { display: block; min-height: 0 !important; }
 html.lock #stage-slot { position: absolute; margin: 0; top: var(--lock-top, max(env(safe-area-inset-top, 0px), 20px)); left: var(--lock-left, 0px); }
+/* safe-area probe: fui.js reads its padding to get env(safe-area-inset-*) in px */
+#sai { position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+/* lock = fill: body padding is handled in JS (insets + equal margin), the slot is sized to the exact safe box */
+html.lock body { padding: 0 !important; }
 /* touch screens in portrait: sit the stage at the top instead of vertically centering it, so a phone / portrait Duo never opens with a tall empty band above the dashboard */
 @media (pointer: coarse) and (orientation: portrait) { #stage-slot { margin-top: 0; margin-bottom: auto; } }
 #stage { position: absolute; left: 0; top: 0; width: 1180px; height: 820px; overflow: hidden; transform: scale(var(--scale)); transform-origin: 0 0; }

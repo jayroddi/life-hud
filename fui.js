@@ -115,7 +115,46 @@
      size from the layout viewport (documentElement.clientWidth/Height) minus env(safe-area-inset-*);
      when not pinch-zoomed, also contain-fit to a smaller visual viewport (browser toolbars).
      scale = min(availW/1180, availH/820, 1920/1180). */
+  /* locked home-screen dashboard (Duo / tablets): fill the safe area exactly instead of contain-scaling a fixed 1180x820 box.
+     box = viewport minus safe-area insets minus an equal margin on every side. the stage is re-laid-out at that box's aspect
+     (graph flexes, 4x3 grid stretches) and only a gentle uniform scale k is applied for type / fine detail:
+     k = min(boxW/1180, boxH/820) so text is never smaller than the old contain fit and nothing overflows.
+     iOS landscape may draw its status-bar column on the right while reporting safe-area-inset-right 0: reserve that strip. */
+  const LOCK_M = 10, STRIP = +(Q.get('strip') || 84);
+  function lockInsets() {
+    const p = document.getElementById('sai'), cs = p ? getComputedStyle(p) : null;
+    const g = k => cs ? parseFloat(cs[k]) || 0 : 0;
+    return { t: g('paddingTop'), r: g('paddingRight'), b: g('paddingBottom'), l: g('paddingLeft') };
+  }
+  function fitLock() {
+    const de = document.documentElement, vv = window.visualViewport;
+    const ws = [innerWidth, de.clientWidth, vv && vv.width].filter(n => n > 0);
+    const hs = [innerHeight, de.clientHeight, vv && vv.height].filter(n => n > 0);
+    const vw = Math.min.apply(null, ws), vh = Math.min.apply(null, hs);
+    const ins = lockInsets(), land = vw > vh;
+    let { t, r, b, l } = ins;
+    if (land) {
+      /* status-bar column: trust a real inset; otherwise reserve the measured strip on the right */
+      if (r < 20 && l < 20) r = STRIP;
+    } else if (t < 20) t = 24; /* portrait status bar on top */
+    const x = l + LOCK_M, y = t + LOCK_M;
+    const bw = Math.max(1, vw - l - r - 2 * LOCK_M), bh = Math.max(1, vh - t - b - 2 * LOCK_M);
+    const k = Math.min(bw / DESIGN_W, bh / DESIGN_H, SCALE_CAP);
+    const sw = bw / k, sh = bh / k;
+    de.style.setProperty('--scale', String(k));
+    de.style.setProperty('--sw', sw + 'px'); de.style.setProperty('--sh', sh + 'px');
+    de.style.setProperty('--lock-top', y + 'px'); de.style.setProperty('--lock-left', x + 'px');
+    const slot = document.getElementById('stage-slot');
+    if (slot) { slot.style.width = bw + 'px'; slot.style.height = bh + 'px'; slot.style.maxWidth = 'none'; slot.style.maxHeight = 'none'; }
+    stage.style.width = sw + 'px'; stage.style.height = sh + 'px';
+    document.body.style.minHeight = '';
+    const f = document.getElementById('stage-frame');
+    if (f) { f.style.top = '0'; f.style.left = '0'; f.style.width = sw + 'px'; f.style.height = sh + 'px'; }
+    de.dataset.fit = [Math.round(x), Math.round(y), Math.round(bw), Math.round(bh), k.toFixed(3), r].join(',');
+    fitLife();
+  }
   function fitStage() {
+    if (LOCK) { fitLock(); return; }
     if (pinchedZoom()) return;
     const meta = document.querySelector('meta[name=viewport]');
     if (meta && !LOCK) {
