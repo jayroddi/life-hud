@@ -178,8 +178,15 @@
     if (!fullMode) fullState = 'disabled';
     else if (land && lvh > h + 4 && lvh <= h * 1.3) { fullState = 'ON ' + Math.round(h) + '>' + Math.round(lvh); h2 = lvh; }
     else fullState = 'idle';
+    /* portrait-only extension: in open-screen portrait a reload leaves the visible height at 869 while lvh is 951
+       (shortfall 82 = top inset). Fit portrait to lvh when lvh is taller by >4px and <=30%. Landscape untouched. */
+    pfullState = 'idle';
+    if (!land && !pfullMode) pfullState = 'disabled';
+    else if (!land && lvh > h + 4 && lvh <= h * 1.3) { pfullState = Math.round(h) + '>' + Math.round(lvh); return { w: uw, h: lvh }; }
     return { w: uw, h: fullState.indexOf('ON') === 0 ? lvh : h };
   }
+  let pfullMode = true, pfullState = 'idle';
+  try { const qp = Q.get('pfull'); if (qp === '0' || qp === '1') localStorage.setItem('hud-pfull', qp); pfullMode = localStorage.getItem('hud-pfull') !== '0'; } catch (e) {}
   let fullMode = false, fullState = 'idle', h2 = 0;   /* default OFF: on the Duo iOS clips at 587 even with the full-height layer */
   try { const qf = Q.get('full'); if (qf === '0' || qf === '1') localStorage.setItem('hud-full', qf); fullMode = localStorage.getItem('hud-full') === '1'; } catch (e) {}
   function orientByViewport(vis) {
@@ -240,7 +247,7 @@
     const f = document.getElementById('stage-frame');
     if (f) { f.style.top = '0'; f.style.left = '0'; f.style.width = sw + 'px'; f.style.height = sh + 'px'; }
     de.dataset.fit = [Math.round(x), Math.round(y), Math.round(bw), Math.round(bh), k.toFixed(3), r].join(',');
-    if (fullState.indexOf('ON') === 0) { de.style.setProperty('--lock-h', vh + 'px'); de.classList.add('lockhfull'); }
+    if (fullState.indexOf('ON') === 0 || pfullState.indexOf('>') > 0) { de.style.setProperty('--lock-h', vh + 'px'); de.classList.add('lockhfull'); }
     else { de.classList.remove('lockhfull'); de.style.removeProperty('--lock-h'); }
     drawDuoFrame(x, y, bw, bh);
     fitLife();
@@ -324,6 +331,7 @@
         'reads ' + (lockReads || '-') + '  refits ' + refitCount,
         'coax ' + (coaxLog.length ? coaxLog.join(' ') : 'none'),
         'full ' + fullState + (fullMode ? '' : ' (tap panel to enable)') + '  hfull=' + de.classList.contains('lockhfull') + '  reload off',
+        'pfull ' + pfullState,
         'lock=' + de.classList.contains('lock') + ' mode=' + (de.classList.contains('lock') ? lockMode : 'off') + ' fit=' + (de.dataset.fit || '-'),
         'scroll ' + document.documentElement.scrollHeight + 'x' + document.documentElement.scrollWidth + ' y' + n(scrollY),
         lockError ? 'err ' + lockError : 'err none'
