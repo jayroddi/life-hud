@@ -1,23 +1,39 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "Lost In Japan - Recorded at Spotify Studios NYC",
-  "artist": "Shawn Mendes",
-  "album": "Spotify Singles",
+  "track": "One in a Million（百万分の一）",
+  "artist": "Japanese City Pop",
+  "album": "Shibuya Special（渋谷スペシャル）",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/7b1WVMX0FShcPWct8ca7ma",
-  "progress_ms": 145672,
-  "duration_ms": 214586,
+  "spotify_url": "https://open.spotify.com/track/2gn9kw1sK7iP7MRrNX6U0V",
+  "progress_ms": 15815,
+  "duration_ms": 117975,
   "played_at": null,
-  "updated_at": "2026-12-08T12:28:04-06:00",
+  "updated_at": "2026-12-08T13:46:31-06:00",
   "recent": [
     {
-      "track": "Love In Letting Go",
-      "artist": "Warren Zeiders, Lanie Gardner",
-      "album": "Relapse, Lies, & Betrayal",
-      "spotify_url": "https://open.spotify.com/track/5CXIuI2IL88KY3L9Vd259d",
-      "duration_ms": 199575,
-      "played_at": "2026-12-08T12:25:38-06:00"
+      "track": "Elevated",
+      "artist": "State Champs",
+      "album": "The Finer Things",
+      "spotify_url": "https://open.spotify.com/track/64iqOy9PillC4uPIumYkqw",
+      "duration_ms": 209021,
+      "played_at": "2026-12-08T13:46:14-06:00"
+    },
+    {
+      "track": "Keep Your Head Up",
+      "artist": "Diplo",
+      "album": "Keep Your Head Up",
+      "spotify_url": "https://open.spotify.com/track/32dAySvc8XNya3KkZKg3TG",
+      "duration_ms": 152343,
+      "played_at": "2026-12-08T13:42:44-06:00"
+    },
+    {
+      "track": "Nevermind",
+      "artist": "Knox",
+      "album": "I'm So Good At Being Alone?",
+      "spotify_url": "https://open.spotify.com/track/1v0zLONP9HQ62FxlwsagNc",
+      "duration_ms": 178285,
+      "played_at": "2026-12-08T13:40:12-06:00"
     },
     {
       "track": "Starting From Zero (feat. Michael McDonald) [From GTAVI: Original Score]",
@@ -25,31 +41,15 @@
       "album": "Starting From Zero (feat. Michael McDonald) [From GTAVI: Original Score]",
       "spotify_url": "https://open.spotify.com/track/1akuT1qSIAoOhpPhUxGpyR",
       "duration_ms": 190538,
-      "played_at": "2026-12-08T12:22:17-06:00"
+      "played_at": "2026-12-08T13:37:13-06:00"
     },
     {
-      "track": "Shivers",
-      "artist": "Ed Sheeran",
-      "album": "=",
-      "spotify_url": "https://open.spotify.com/track/50nfwKoDiSYg8zOCREWAm5",
-      "duration_ms": 207853,
-      "played_at": "2026-12-08T12:16:20-06:00"
-    },
-    {
-      "track": "Shivers",
-      "artist": "Ed Sheeran",
-      "album": "=",
-      "spotify_url": "https://open.spotify.com/track/50nfwKoDiSYg8zOCREWAm5",
-      "duration_ms": 207853,
-      "played_at": "2026-12-08T12:16:17-06:00"
-    },
-    {
-      "track": "Sunburn",
-      "artist": "Tucker Wetmore",
-      "album": "Sunburn",
-      "spotify_url": "https://open.spotify.com/track/14xGdSrAmwpSz0TPTyx3yM",
-      "duration_ms": 185986,
-      "played_at": "2026-12-08T12:13:19-06:00"
+      "track": "Excuse The Mess",
+      "artist": "Ella Langley",
+      "album": "Excuse The Mess",
+      "spotify_url": "https://open.spotify.com/track/5KP3uYT70kYwQYLXUwLlua",
+      "duration_ms": 205066,
+      "played_at": "2026-12-08T13:19:31-06:00"
     }
   ]
 }
