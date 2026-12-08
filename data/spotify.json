@@ -1,55 +1,55 @@
 {
   "is_sample": false,
-  "status": "PLAYING",
-  "track": "One in a Million（百万分の一）",
-  "artist": "Japanese City Pop",
-  "album": "Shibuya Special（渋谷スペシャル）",
+  "status": "RECENT",
+  "track": "Happy Ever After All",
+  "artist": "Knox",
+  "album": "Going, Going, Gone",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/2gn9kw1sK7iP7MRrNX6U0V",
-  "progress_ms": 15815,
-  "duration_ms": 117975,
-  "played_at": null,
-  "updated_at": "2026-12-08T13:46:31-06:00",
+  "spotify_url": "https://open.spotify.com/track/3SNjujKXF23IUQ6ehpR26Q",
+  "progress_ms": null,
+  "duration_ms": 156338,
+  "played_at": "2026-12-08T14:18:16-06:00",
+  "updated_at": "2026-12-08T14:33:54-06:00",
   "recent": [
     {
-      "track": "Elevated",
-      "artist": "State Champs",
-      "album": "The Finer Things",
-      "spotify_url": "https://open.spotify.com/track/64iqOy9PillC4uPIumYkqw",
-      "duration_ms": 209021,
-      "played_at": "2026-12-08T13:46:14-06:00"
-    },
-    {
-      "track": "Keep Your Head Up",
-      "artist": "Diplo",
-      "album": "Keep Your Head Up",
-      "spotify_url": "https://open.spotify.com/track/32dAySvc8XNya3KkZKg3TG",
-      "duration_ms": 152343,
-      "played_at": "2026-12-08T13:42:44-06:00"
-    },
-    {
-      "track": "Nevermind",
+      "track": "Happy Ever After All",
       "artist": "Knox",
-      "album": "I'm So Good At Being Alone?",
-      "spotify_url": "https://open.spotify.com/track/1v0zLONP9HQ62FxlwsagNc",
-      "duration_ms": 178285,
-      "played_at": "2026-12-08T13:40:12-06:00"
+      "album": "Going, Going, Gone",
+      "spotify_url": "https://open.spotify.com/track/3SNjujKXF23IUQ6ehpR26Q",
+      "duration_ms": 156338,
+      "played_at": "2026-12-08T14:18:16-06:00"
     },
     {
-      "track": "Starting From Zero (feat. Michael McDonald) [From GTAVI: Original Score]",
-      "artist": "Justice, Michael McDonald, Grand Theft Auto VI",
-      "album": "Starting From Zero (feat. Michael McDonald) [From GTAVI: Original Score]",
-      "spotify_url": "https://open.spotify.com/track/1akuT1qSIAoOhpPhUxGpyR",
-      "duration_ms": 190538,
-      "played_at": "2026-12-08T13:37:13-06:00"
+      "track": "There It Go (The Whistle Song)",
+      "artist": "Juelz Santana",
+      "album": "What The Game's Been Missing!",
+      "spotify_url": "https://open.spotify.com/track/0f7gbjwkZOs9loj2fr0lGH",
+      "duration_ms": 180493,
+      "played_at": "2026-12-08T14:17:15-06:00"
     },
     {
-      "track": "Excuse The Mess",
-      "artist": "Ella Langley",
-      "album": "Excuse The Mess",
-      "spotify_url": "https://open.spotify.com/track/5KP3uYT70kYwQYLXUwLlua",
-      "duration_ms": 205066,
-      "played_at": "2026-12-08T13:19:31-06:00"
+      "track": "1988 - Original Mix",
+      "artist": "Youandewan",
+      "album": "Anjou",
+      "spotify_url": "https://open.spotify.com/track/69G0KhgpJxnyoMianEe35V",
+      "duration_ms": 632267,
+      "played_at": "2026-12-08T14:14:15-06:00"
+    },
+    {
+      "track": "1988 - Original Mix",
+      "artist": "Youandewan",
+      "album": "Anjou",
+      "spotify_url": "https://open.spotify.com/track/69G0KhgpJxnyoMianEe35V",
+      "duration_ms": 632267,
+      "played_at": "2026-12-08T14:11:48-06:00"
+    },
+    {
+      "track": "1988 - Original Mix",
+      "artist": "Youandewan",
+      "album": "Anjou",
+      "spotify_url": "https://open.spotify.com/track/69G0KhgpJxnyoMianEe35V",
+      "duration_ms": 632267,
+      "played_at": "2026-12-08T14:09:49-06:00"
     }
   ]
 }
