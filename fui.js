@@ -185,8 +185,8 @@
     else if (!land && lvh > h + 4 && lvh <= h * 1.3) { pfullState = Math.round(h) + '>' + Math.round(lvh); return { w: uw, h: lvh }; }
     return { w: uw, h: fullState.indexOf('ON') === 0 ? lvh : h };
   }
-  let pfullMode = true, pfullState = 'idle';
-  try { const qp = Q.get('pfull'); if (qp === '0' || qp === '1') localStorage.setItem('hud-pfull', qp); pfullMode = localStorage.getItem('hud-pfull') !== '0'; } catch (e) {}
+  let pfullMode = false, pfullState = 'idle';   /* default OFF: on the Duo iOS clips open-portrait drawing at 869 too */
+  try { const qp = Q.get('pfull'); if (qp === '0' || qp === '1') localStorage.setItem('hud-pfull', qp); pfullMode = localStorage.getItem('hud-pfull') === '1'; } catch (e) {}
   let fullMode = false, fullState = 'idle', h2 = 0;   /* default OFF: on the Duo iOS clips at 587 even with the full-height layer */
   try { const qf = Q.get('full'); if (qf === '0' || qf === '1') localStorage.setItem('hud-full', qf); fullMode = localStorage.getItem('hud-full') === '1'; } catch (e) {}
   function orientByViewport(vis) {
