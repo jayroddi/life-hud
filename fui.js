@@ -180,8 +180,8 @@
     else fullState = 'idle';
     return { w: uw, h: fullState.indexOf('ON') === 0 ? lvh : h };
   }
-  let fullMode = true, fullState = 'idle', h2 = 0;
-  try { const qf = Q.get('full'); if (qf === '0' || qf === '1') localStorage.setItem('hud-full', qf); fullMode = localStorage.getItem('hud-full') !== '0'; } catch (e) {}
+  let fullMode = false, fullState = 'idle', h2 = 0;   /* default OFF: on the Duo iOS clips at 587 even with the full-height layer */
+  try { const qf = Q.get('full'); if (qf === '0' || qf === '1') localStorage.setItem('hud-full', qf); fullMode = localStorage.getItem('hud-full') === '1'; } catch (e) {}
   function orientByViewport(vis) {
     /* orientation from the viewport itself when it's clearly one or the other; screen.orientation only as tiebreak */
     const v = vis[0];
@@ -189,26 +189,6 @@
     return orientLandscape();
   }
 
-  /* one quiet reload: a fresh landscape load gets the true height. at most once per rotation and never twice within 5s
-     (sessionStorage {t, rot, before}); rotId bumps on every orientationchange. */
-  let reloadNote = 'none';
-  function rotId() { try { return +sessionStorage.getItem('hud-rot') || 0; } catch (e) { return 0; } }
-  function bumpRot() { try { sessionStorage.setItem('hud-rot', String(rotId() + 1)); } catch (e) {} }
-  function reloadState() {
-    try { const r = JSON.parse(sessionStorage.getItem('hud-reload') || 'null'); if (r) reloadNote = 'reload=1 ' + r.before + '>' + Math.round(innerHeight) + ' (' + Math.round((Date.now() - r.t) / 1000) + 's ago)'; } catch (e) {}
-    return reloadNote;
-  }
-  function maybeReload() {
-    try {
-      if (!ensureLock() || !visibleShort()) return;
-      const r = JSON.parse(sessionStorage.getItem('hud-reload') || 'null');
-      const now = Date.now();
-      if (r && (r.rot === rotId() || now - r.t < 5000)) { reloadNote = 'skipped (already tried) ' + r.before + '>' + Math.round(innerHeight); return; }
-      sessionStorage.setItem('hud-reload', JSON.stringify({ t: now, rot: rotId(), before: Math.round(innerHeight) }));
-      reloadNote = 'reloading';
-      location.reload();
-    } catch (e) { reloadNote = 'err'; }
-  }
   /* iOS standalone sometimes leaves the visible viewport short after a rotation (951x587 instead of 951x669).
      After orientationchange, on the settle timers, try known nudges one at a time and log innerHeight before -> after. */
   const coaxLog = [];
@@ -343,7 +323,7 @@
             + '\ndvh ' + n(probeH('vp-dvh')) + ' svh ' + n(probeH('vp-svh')) + ' lvh ' + n(probeH('vp-probe')) + '  orient ' + o; })(),
         'reads ' + (lockReads || '-') + '  refits ' + refitCount,
         'coax ' + (coaxLog.length ? coaxLog.join(' ') : 'none'),
-        'full ' + fullState + (fullMode ? '' : ' (tap panel to enable)') + '  hfull=' + de.classList.contains('lockhfull') + '  reload ' + reloadState(),
+        'full ' + fullState + (fullMode ? '' : ' (tap panel to enable)') + '  hfull=' + de.classList.contains('lockhfull') + '  reload off',
         'lock=' + de.classList.contains('lock') + ' mode=' + (de.classList.contains('lock') ? lockMode : 'off') + ' fit=' + (de.dataset.fit || '-'),
         'scroll ' + document.documentElement.scrollHeight + 'x' + document.documentElement.scrollWidth + ' y' + n(scrollY),
         lockError ? 'err ' + lockError : 'err none'
@@ -2758,9 +2738,8 @@
       };
       const rotationSettle = () => {
         settleTimers.forEach(clearTimeout); settleTimers = [];
-        bumpRot();
         refit(true);
-        [100, 300, 600, 1000, 1600].forEach(ms => settleTimers.push(setTimeout(() => { iosCoax(ms); refit(false); if (ms === 1600) maybeReload(); }, ms)));
+        [100, 300, 600, 1000, 1600].forEach(ms => settleTimers.push(setTimeout(() => { iosCoax(ms); refit(false); }, ms)));
       };
       try { if (window.ResizeObserver) { let roKey = '';
         const ro = new ResizeObserver(() => { const k = sig(); if (k !== roKey) { roKey = k; settledRefit(); } });
@@ -2769,8 +2748,6 @@
       ['resize', 'pageshow'].forEach(ev => addEventListener(ev, settledRefit));
       if (window.visualViewport) { visualViewport.addEventListener('resize', settledRefit); visualViewport.addEventListener('scroll', settledRefit); }
       [100, 300, 700, 1500].forEach(ms => setTimeout(() => refit(false), ms));
-      setTimeout(maybeReload, 1800);
-      reloadState();
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => safe('fitLife', fitLife)).catch(() => {});
   }
