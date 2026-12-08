@@ -316,6 +316,8 @@ html.lockfill #stage-frame { border-color: transparent; }
 /* keep the clock + LIVE row clear of the status pill */
 html.lockfill .hr { padding-right: calc(var(--notch-w) / var(--scale) - 8px / var(--scale)); }
 #vp-probe { position: fixed; left: 0; top: 0; width: 0; height: 100lvh; visibility: hidden; pointer-events: none; }
+#vp-dvh { position: fixed; left: 0; top: 0; width: 0; height: 100vh; height: 100dvh; visibility: hidden; pointer-events: none; }
+#vp-svh { position: fixed; left: 0; top: 0; width: 0; height: 100vh; height: 100svh; visibility: hidden; pointer-events: none; }
 
 
 /* ---- 05 daily snap masonry grid (old /snaps mosaic: 2px gutters, min(1280px, 100% - 32px)) ---- */
@@ -510,3 +512,25 @@ html.glb-on, html.glb-on body { overflow: hidden; }
 #feed.tw .k { display: grid; grid-template-columns: auto 6ch; column-gap: 1ch; align-items: baseline; }
 #twlb .qe .qd { display: inline-grid; grid-template-columns: auto 6ch; column-gap: 1ch; align-items: baseline; }
 #feed.tw .k .tm, #twlb .qe .qd .tm { text-align: right; white-space: pre; }
+
+/* ---- Duo lock: root sized by the browser (inset:0, no JS px heights), stage content inset inside the dashed frame ---- */
+html.lock, html.lock body { height: auto; }
+/* viewport-unit heights on the fixed root: if iOS leaves the layout viewport short after a rotation (svh-sized),
+   100lvh / 100dvh still reach the full screen; height:auto (inset 0) is the fallback where units are unsupported */
+html.lock, html.lock body { height: 100vh; height: 100dvh; height: 100lvh; }
+:root { --lock-pad: 8px; --lock-frame-r: calc(40px / var(--scale)); }
+#lock-root { display: none; }
+html.lock #lock-root { display: block; position: fixed; top: 0; left: 0; right: 0; bottom: 0; height: 100vh; height: 100dvh; height: 100lvh; visibility: hidden; pointer-events: none; }
+html.lockfill #stage-slot { overflow: visible; }
+html.lockfill #stage { overflow: visible; }
+
+html.lockfill #shell { left: calc(var(--lock-pad) / var(--scale)); top: calc(var(--lock-pad) / var(--scale)); right: calc(var(--lock-pad) / var(--scale)); bottom: calc(var(--lock-pad) / var(--scale)); border-top: 1px solid var(--line2); border-left: 1px solid var(--line2); }
+html.lockfill #shell > #top { border-top-left-radius: var(--lock-frame-r); border-top-right-radius: var(--lock-frame-r); }
+html.lockfill #w09 { border-bottom-left-radius: var(--lock-frame-r); }
+html.lockfill #w12 { border-bottom-right-radius: var(--lock-frame-r); }
+#dbg { display: none; }
+#dbg.on { display: block !important; }
+
+#duo-grid { display: none; }
+html.lockfill #duo-grid { display: block; position: fixed; }
+html.lock .h1, .h1 { pointer-events: auto; }

@@ -145,28 +145,33 @@
     try { if (screen.orientation && screen.orientation.type) return screen.orientation.type.indexOf('landscape') === 0; } catch (e) {}
     try { return matchMedia('(orientation: landscape)').matches; } catch (e) { return innerWidth > innerHeight; }
   }
-  function probeLvh() { const p = document.getElementById('vp-probe'); return p ? p.getBoundingClientRect().height : 0; }
+  function probeH(id) { const p = document.getElementById(id); return p ? p.getBoundingClientRect().height : 0; }
   let lockReads = '', refitCount = 0;
-  /* fresh readings every call (nothing cached). a reading is only accepted if its orientation (w > h) agrees with the
-     device orientation, so a stale portrait-era size can't be used after rotating back to landscape. */
+  /* Lock size = the #lock-root box: position:fixed; inset:0, so the browser sizes it to the visible web view itself.
+     Extra readings (viewport, dvh/svh/lvh, screen) only help when the root is short: the larger value is taken if its shape
+     matches the root's shape (same orientation), so a stale portrait-era value can't win after rotating back. */
   function lockView() {
     const de = document.documentElement, vv = window.visualViewport;
-    const land = orientLandscape();
-    const cands = [
-      ['inner', innerWidth, innerHeight],
-      ['client', de.clientWidth, de.clientHeight],
-    ];
+    const root = document.getElementById('lock-root');
+    const rr = root ? root.getBoundingClientRect() : null;
+    const cands = [];
+    if (rr && rr.width > 0 && rr.height > 0) cands.push(['root', rr.width, rr.height]);
+    cands.push(['inner', innerWidth, innerHeight], ['client', de.clientWidth, de.clientHeight]);
     if (vv && !(vv.scale > 1.01)) cands.push(['vv', vv.width + (vv.offsetLeft || 0), vv.height + (vv.offsetTop || 0)]);
-    const lvh = probeLvh();
-    if (lvh > 0) {
-      /* 100lvh is the viewport height; pair it with the width of an agreeing reading */
-      const wAgree = cands.filter(c => (c[1] > c[2]) === land).map(c => c[1]);
-      if (wAgree.length) cands.push(['lvh', Math.max.apply(null, wAgree), lvh]);
+    const base = cands[0];
+    const land = base[1] > base[2];
+    const wAgree = cands.filter(c => (c[1] > c[2]) === land).map(c => c[1]);
+    const w = Math.max.apply(null, wAgree);
+    for (const id of ['vp-dvh', 'vp-svh', 'vp-probe']) { const h = probeH(id); if (h > 0) cands.push([id.slice(3), w, h]); }
+    try { const sw = screen.width, sh = screen.height;
+      if (Math.min(sw, sh) >= 600) cands.push(['scr', (sw > sh) === land ? sw : sh, (sw > sh) === land ? sh : sw]); } catch (e) {}
+    let use = base;
+    for (const c of cands) {
+      if ((c[1] > c[2]) !== land) continue;
+      if (c[2] > use[2] && c[2] <= base[2] * 1.25) use = c;   /* within 25%: recover a short root, ignore nonsense */
     }
-    const ok = cands.filter(c => c[1] > 0 && c[2] > 0 && (c[1] > c[2]) === land);
-    const use = ok.length ? ok : cands.filter(c => c[1] > 0 && c[2] > 0);
-    lockReads = cands.map(c => c[0][0] + Math.round(c[1]) + 'x' + Math.round(c[2]) + (ok.indexOf(c) < 0 ? '!' : '')).join(' ') + (land ? ' L' : ' P');
-    return { w: Math.max.apply(null, use.map(c => c[1])), h: Math.max.apply(null, use.map(c => c[2])) };
+    lockReads = cands.map(c => c[0].slice(0, 3) + Math.round(c[1]) + 'x' + Math.round(c[2]) + ((c[1] > c[2]) !== land ? '!' : '') + (c === use ? '*' : '')).join(' ') + (land ? ' L' : ' P');
+    return { w: use[1], h: use[2] };
   }
   function fitLock() {
     const de = document.documentElement, vv = window.visualViewport;
@@ -199,7 +204,7 @@
   /* rounded frame + pill notch, in screen px. landscape only; portrait keeps plain rounded corners */
   function drawDuoFrame(x, y, w, h) {
     const de = document.documentElement, p = document.getElementById('duo-frame-p');
-    if (!p) return;
+    if (!p || !Object.keys(COL).length) return;
     const cs = getComputedStyle(de), px = n => parseFloat(cs.getPropertyValue(n)) || 0;
     const R = Math.max(0, px('--duo-radius') - LOCK_M), x2 = x + w, y2 = y + h;
     let nw = px('--notch-w') - LOCK_M, nh = px('--notch-h') - LOCK_M, nr = px('--notch-r');
@@ -214,21 +219,63 @@
     d += ' V' + (y2 - R) + a(R, x2 - R, y2, 1) + ' H' + (x + R) + a(R, x, y2 - R, 1) + ' V' + (y + R) + a(R, x + R, y, 1) + ' Z';
     p.setAttribute('d', d);
     de.classList.add('lockfill');
+    let cv = document.getElementById('duo-grid');
+    if (!cv) { cv = document.createElement('canvas'); cv.id = 'duo-grid'; cv.setAttribute('aria-hidden', 'true'); p.ownerSVGElement.parentNode.insertBefore(cv, p.ownerSVGElement); }
+    drawDuoGrid(x, y, w, h);
+  }
+  /* background grid + crosses over the full frame box (the stage's own #grid canvas can't paint outside its box on iOS) */
+  function drawDuoGrid(x, y, w, h) {
+    const cv = document.getElementById('duo-grid'); if (!cv) return;
+    const d = window.devicePixelRatio || 1;
+    cv.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;pointer-events:none';
+    cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+    const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h);
+    const step = 40, major = 120;
+    c.lineWidth = 1; c.strokeStyle = COL.line; c.beginPath();
+    for (let gx = 0; gx <= w; gx += step) { c.moveTo(gx + .5, 0); c.lineTo(gx + .5, h); }
+    for (let gy = 0; gy <= h; gy += step) { c.moveTo(0, gy + .5); c.lineTo(w, gy + .5); }
+    c.stroke();
+    c.strokeStyle = COL.light ? '#9AA1AD' : '#4a5767'; c.beginPath();
+    for (let gx = 0; gx <= w; gx += major) for (let gy = 0; gy <= h; gy += major) {
+      c.moveTo(gx - 4 + .5, gy + .5); c.lineTo(gx + 5 + .5, gy + .5); c.moveTo(gx + .5, gy - 4 + .5); c.lineTo(gx + .5, gy + 5 + .5);
+    }
+    c.stroke();
   }
   let lockMode = 'off', lockError = '';
 
+  /* hidden debug: triple-tap the "jayroddi.dev // second brain" title toggles the readout (remembered in localStorage) */
+  {
+    let taps = [];
+    const h1 = document.querySelector('#hdr .h1');
+    if (h1) h1.addEventListener('pointerup', () => {
+      const now = Date.now(); taps = taps.filter(t => now - t < 900); taps.push(now);
+      if (taps.length >= 3) {
+        taps = []; dbgOn = !dbgOn;
+        try { localStorage.setItem('hud-debug', dbgOn ? '1' : '0'); } catch (e) {}
+        const el = document.getElementById('dbg'); if (el && !dbgOn) el.classList.remove('on');
+        if (dbgOn) lockDebug();
+      }
+    }, { passive: true });
+  }
+  let dbgOn = false;
+  try { dbgOn = localStorage.getItem('hud-debug') === '1'; } catch (e) {}
   function lockDebug() {
-    if (Q.get('debug') !== '1') return;
+    if (Q.get('debug') !== '1' && !dbgOn) return;
     try {
       const de = document.documentElement, vv = window.visualViewport, li = lockInsets();
       let el = document.getElementById('dbg');
       if (!el) { el = document.createElement('div'); el.id = 'dbg'; document.body.appendChild(el); }
+      el.classList.toggle('on', dbgOn || Q.get('debug') === '1');
       const n = v => Math.round((v || 0) * 10) / 10;
       el.textContent = [
         'standalone nav=' + navigator.standalone + ' mq=' + (function(){try{return matchMedia('(display-mode: standalone)').matches}catch(e){return '?'}})(),
         'inner ' + n(innerWidth) + 'x' + n(innerHeight) + '  client ' + n(de.clientWidth) + 'x' + n(de.clientHeight),
         'vv ' + (vv ? n(vv.width) + 'x' + n(vv.height) + ' s' + n(vv.scale) + ' off ' + n(vv.offsetTop) : 'none') + '  screen ' + screen.width + 'x' + screen.height,
         'insets t' + n(li.t) + ' r' + n(li.r) + ' b' + n(li.b) + ' l' + n(li.l),
+        (function(){ const r=document.getElementById('lock-root'), b=r?r.getBoundingClientRect():null, d=de.getBoundingClientRect(), bd=document.body.getBoundingClientRect();
+          let o='?'; try { o = screen.orientation ? screen.orientation.type : (matchMedia('(orientation: landscape)').matches ? 'landscape(mq)' : 'portrait(mq)'); } catch (e) {}
+          return 'root ' + (b ? n(b.width) + 'x' + n(b.height) : '-') + '  html rect ' + n(d.width) + 'x' + n(d.height) + '  body rect ' + n(bd.width) + 'x' + n(bd.height)
+            + '\ndvh ' + n(probeH('vp-dvh')) + ' svh ' + n(probeH('vp-svh')) + ' lvh ' + n(probeH('vp-probe')) + '  orient ' + o; })(),
         'reads ' + (lockReads || '-') + '  refits ' + refitCount,
         'lock=' + de.classList.contains('lock') + ' mode=' + (de.classList.contains('lock') ? lockMode : 'off') + ' fit=' + (de.dataset.fit || '-'),
         'scroll ' + document.documentElement.scrollHeight + 'x' + document.documentElement.scrollWidth + ' y' + n(scrollY),
@@ -2641,6 +2688,8 @@
         requestAnimationFrame(() => requestAnimationFrame(refit));
         [100, 300, 600, 1000].forEach(ms => settleTimers.push(setTimeout(refit, ms)));
       };
+      try { if (window.ResizeObserver) { let roKey = '';
+        const ro = new ResizeObserver(() => { const lr = document.getElementById('lock-root'); const b = lr ? lr.getBoundingClientRect() : null; const key = b ? Math.round(b.width) + 'x' + Math.round(b.height) : ''; if (key !== roKey) { roKey = key; settledRefit(); } }); const lr = document.getElementById('lock-root'); if (lr) ro.observe(lr); ro.observe(document.documentElement); } } catch (e) {}
       ['orientationchange', 'resize', 'pageshow'].forEach(ev => addEventListener(ev, settledRefit));
       if (window.visualViewport) { visualViewport.addEventListener('resize', settledRefit); visualViewport.addEventListener('scroll', settledRefit); }
       if (window.visualViewport) visualViewport.addEventListener('resize', refit);
