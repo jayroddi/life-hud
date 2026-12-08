@@ -2140,7 +2140,7 @@
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'ml-tile' + (e.glow === 'gold' ? ' glow' : ''); b.dataset.order = String(order);
     b.style.setProperty('--r', e.c === 'albums' ? '1' : '2 / 3');
-    const cap = e.a ? `${e.t} // ${e.a}` : String(e.t || '');
+    const cap = e.c === 'albums' ? mlLine(e) : (e.a ? `${e.t} // ${e.a}` : String(e.t || ''));
     b.setAttribute('aria-label', cap);
     if (e.img) {
       const im = document.createElement('img'); im.alt = ''; im.decoding = 'async'; im.draggable = false;
