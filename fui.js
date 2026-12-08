@@ -90,7 +90,7 @@
   function isStandaloneApp() { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches; } catch (e) { return false; } }
   function bigScreen() {
     const de = document.documentElement, vv = window.visualViewport;
-    return Math.max(Math.min(de.clientWidth || 0, de.clientHeight || 0), Math.min(innerWidth || 0, innerHeight || 0), vv ? Math.min(vv.width, vv.height) : 0, Math.min(screen.width, screen.height)) >= 600;
+    return Math.max(Math.min(de.clientWidth || 0, de.clientHeight || 0), Math.min(innerWidth || 0, innerHeight || 0), vv ? Math.min(vv.width, vv.height) : 0, Math.min(screen.width, screen.height)) >= 540;
   }
   /* re-evaluated (not a const): if the head script missed standalone, fui.js adds html.lock itself */
   function ensureLock() {
@@ -172,8 +172,16 @@
     const chosen = use.find(c => c[2] === h);
     lockReads = vis.concat(info).map(c => c[0].slice(0, 3) + Math.round(c[1]) + 'x' + Math.round(c[2]) + (ok.indexOf(c) < 0 && vis.indexOf(c) >= 0 ? '!' : '') + (c === chosen ? '*' : '')).join(' ') + (land ? ' L' : ' P')
       + (h - hmin > 2 ? ' split' + Math.round(hmin) + '/' + Math.round(h) : '');
-    return { w: uw, h: h };
+    /* full-height layer: iOS can leave the layout viewport short (587) while the painted surface is the full screen (669, = 100lvh).
+       when allowed, fit to lvh so content draws into the painted band. switch: ?full=0|1 or a tap on the debug panel (stored in localStorage). */
+    fullState = 'off';
+    if (!fullMode) fullState = 'disabled';
+    else if (land && lvh > h + 4 && lvh <= h * 1.3) { fullState = 'ON ' + Math.round(h) + '>' + Math.round(lvh); h2 = lvh; }
+    else fullState = 'idle';
+    return { w: uw, h: fullState.indexOf('ON') === 0 ? lvh : h };
   }
+  let fullMode = true, fullState = 'idle', h2 = 0;
+  try { const qf = Q.get('full'); if (qf === '0' || qf === '1') localStorage.setItem('hud-full', qf); fullMode = localStorage.getItem('hud-full') !== '0'; } catch (e) {}
   function orientByViewport(vis) {
     /* orientation from the viewport itself when it's clearly one or the other; screen.orientation only as tiebreak */
     const v = vis[0];
@@ -181,6 +189,26 @@
     return orientLandscape();
   }
 
+  /* one quiet reload: a fresh landscape load gets the true height. at most once per rotation and never twice within 5s
+     (sessionStorage {t, rot, before}); rotId bumps on every orientationchange. */
+  let reloadNote = 'none';
+  function rotId() { try { return +sessionStorage.getItem('hud-rot') || 0; } catch (e) { return 0; } }
+  function bumpRot() { try { sessionStorage.setItem('hud-rot', String(rotId() + 1)); } catch (e) {} }
+  function reloadState() {
+    try { const r = JSON.parse(sessionStorage.getItem('hud-reload') || 'null'); if (r) reloadNote = 'reload=1 ' + r.before + '>' + Math.round(innerHeight) + ' (' + Math.round((Date.now() - r.t) / 1000) + 's ago)'; } catch (e) {}
+    return reloadNote;
+  }
+  function maybeReload() {
+    try {
+      if (!ensureLock() || !visibleShort()) return;
+      const r = JSON.parse(sessionStorage.getItem('hud-reload') || 'null');
+      const now = Date.now();
+      if (r && (r.rot === rotId() || now - r.t < 5000)) { reloadNote = 'skipped (already tried) ' + r.before + '>' + Math.round(innerHeight); return; }
+      sessionStorage.setItem('hud-reload', JSON.stringify({ t: now, rot: rotId(), before: Math.round(innerHeight) }));
+      reloadNote = 'reloading';
+      location.reload();
+    } catch (e) { reloadNote = 'err'; }
+  }
   /* iOS standalone sometimes leaves the visible viewport short after a rotation (951x587 instead of 951x669).
      After orientationchange, on the settle timers, try known nudges one at a time and log innerHeight before -> after. */
   const coaxLog = [];
@@ -232,6 +260,8 @@
     const f = document.getElementById('stage-frame');
     if (f) { f.style.top = '0'; f.style.left = '0'; f.style.width = sw + 'px'; f.style.height = sh + 'px'; }
     de.dataset.fit = [Math.round(x), Math.round(y), Math.round(bw), Math.round(bh), k.toFixed(3), r].join(',');
+    if (fullState.indexOf('ON') === 0) { de.style.setProperty('--lock-h', vh + 'px'); de.classList.add('lockhfull'); }
+    else { de.classList.remove('lockhfull'); de.style.removeProperty('--lock-h'); }
     drawDuoFrame(x, y, bw, bh);
     fitLife();
   }
@@ -300,6 +330,7 @@
       let el = document.getElementById('dbg');
       if (!el) { el = document.createElement('div'); el.id = 'dbg'; document.body.appendChild(el); }
       el.classList.toggle('on', dbgOn || Q.get('debug') === '1');
+      if (!el._tap) { el._tap = 1; el.addEventListener('pointerup', () => { fullMode = !fullMode; try { localStorage.setItem('hud-full', fullMode ? '1' : '0'); } catch (e) {} fitStage(); lockDebug(); }, { passive: true }); }
       const n = v => Math.round((v || 0) * 10) / 10;
       el.textContent = [
         'standalone nav=' + navigator.standalone + ' mq=' + (function(){try{return matchMedia('(display-mode: standalone)').matches}catch(e){return '?'}})(),
@@ -312,6 +343,7 @@
             + '\ndvh ' + n(probeH('vp-dvh')) + ' svh ' + n(probeH('vp-svh')) + ' lvh ' + n(probeH('vp-probe')) + '  orient ' + o; })(),
         'reads ' + (lockReads || '-') + '  refits ' + refitCount,
         'coax ' + (coaxLog.length ? coaxLog.join(' ') : 'none'),
+        'full ' + fullState + (fullMode ? '' : ' (tap panel to enable)') + '  hfull=' + de.classList.contains('lockhfull') + '  reload ' + reloadState(),
         'lock=' + de.classList.contains('lock') + ' mode=' + (de.classList.contains('lock') ? lockMode : 'off') + ' fit=' + (de.dataset.fit || '-'),
         'scroll ' + document.documentElement.scrollHeight + 'x' + document.documentElement.scrollWidth + ' y' + n(scrollY),
         lockError ? 'err ' + lockError : 'err none'
@@ -2726,8 +2758,9 @@
       };
       const rotationSettle = () => {
         settleTimers.forEach(clearTimeout); settleTimers = [];
+        bumpRot();
         refit(true);
-        [100, 300, 600, 1000, 1600].forEach(ms => settleTimers.push(setTimeout(() => { iosCoax(ms); refit(false); }, ms)));
+        [100, 300, 600, 1000, 1600].forEach(ms => settleTimers.push(setTimeout(() => { iosCoax(ms); refit(false); if (ms === 1600) maybeReload(); }, ms)));
       };
       try { if (window.ResizeObserver) { let roKey = '';
         const ro = new ResizeObserver(() => { const k = sig(); if (k !== roKey) { roKey = k; settledRefit(); } });
@@ -2736,6 +2769,8 @@
       ['resize', 'pageshow'].forEach(ev => addEventListener(ev, settledRefit));
       if (window.visualViewport) { visualViewport.addEventListener('resize', settledRefit); visualViewport.addEventListener('scroll', settledRefit); }
       [100, 300, 700, 1500].forEach(ms => setTimeout(() => refit(false), ms));
+      setTimeout(maybeReload, 1800);
+      reloadState();
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => safe('fitLife', fitLife)).catch(() => {});
   }

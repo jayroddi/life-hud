@@ -308,9 +308,9 @@ html.shot .lba i { animation: none; }
 /* Duo lock: the dashed frame is an SVG path in screen px that follows the rounded screen corners (--duo-radius minus the
    8px inset) and bends around the top-right status pill (--notch-*: distance from the right / top screen edge, incl. clearance).
    measured from Jay's photo + screenshot 2026-12-07: screen corner radius ~55px (circle fit), pill x 876-931 / y 20-105 on 951x669 (+5px clearance). */
-:root { --frame-radius: 0px; --duo-radius: 56px; --notch-w: 81px; --notch-h: 110px; --notch-r: 16px; }
+:root { --frame-radius: 0px; --duo-radius: 56px; --notch-w: 84px; --notch-h: 124px; --notch-r: 16px; }
 #duo-frame { display: none; }
-html.lockfill #duo-frame { display: block; position: fixed; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; overflow: visible; }
+html.lockfill #duo-frame { display: block; position: fixed; left: 0; top: 0; width: 100%; height: 100%; bottom: auto; pointer-events: none; z-index: 60; overflow: visible; }
 html.lockfill #duo-frame path { fill: none; stroke: var(--teal); stroke-width: 1; stroke-dasharray: 3 3; }
 html.lockfill #stage-frame { border-color: transparent; }
 /* keep the clock + LIVE row clear of the status pill */
@@ -488,7 +488,7 @@ html.glb-on, html.glb-on body { overflow: hidden; }
 #glb-body canvas.is-drag { cursor: grabbing; }
 
 /* lock fallback in pure CSS: home-screen app on a large screen (both sides >= 600) is fixed even if the head script did not add html.lock */
-@media (display-mode: standalone) and (min-width: 600px) and (min-height: 600px), (display-mode: fullscreen) and (min-width: 600px) and (min-height: 600px) {
+@media (display-mode: standalone) and (min-width: 540px) and (min-height: 540px), (display-mode: fullscreen) and (min-width: 540px) and (min-height: 540px) {
   html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; }
 }
 #dbg { position: fixed; left: 6px; bottom: 6px; z-index: 999; max-width: 70vw; padding: 4px 6px; font: italic 500 9px/1.35 "JetBrains Mono", monospace; color: #0B1A14; background: rgba(255,255,255,.88); border: 1px solid #1AADB3; white-space: pre-wrap; pointer-events: none; }
@@ -534,3 +534,8 @@ html.lockfill #w12 { border-bottom-right-radius: var(--lock-frame-r); }
 #duo-grid { display: none; }
 html.lockfill #duo-grid { display: block; position: fixed; }
 html.lock .h1, .h1 { pointer-events: auto; }
+
+/* full-height layer (Duo lock only): layout viewport is short but the painted surface is full height, so html/body/frame get the lvh height */
+html.lockhfull body { bottom: auto; height: var(--lock-h); overflow: hidden; }
+html.lockhfull #duo-frame { height: var(--lock-h); }
+html.lock #dbg { pointer-events: auto; }
