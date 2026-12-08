@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "Work",
-  "artist": "Gang Starr",
-  "album": "Full Clip: A Decade Of Gang Starr",
+  "track": "Sunburn",
+  "artist": "Tucker Wetmore",
+  "album": "Sunburn",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/0FzxHygj55RdtuNhmSyGe5",
-  "progress_ms": 175231,
-  "duration_ms": 176266,
+  "spotify_url": "https://open.spotify.com/track/14xGdSrAmwpSz0TPTyx3yM",
+  "progress_ms": 165028,
+  "duration_ms": 185986,
   "played_at": null,
-  "updated_at": "2026-12-05T13:00:01-06:00",
+  "updated_at": "2026-12-08T12:12:58-06:00",
   "recent": [
     {
-      "track": "Love in the Middle of a Firefight (feat. Brendon Urie)",
-      "artist": "Dillon Francis, Brendon Urie",
-      "album": "Money Sucks, Friends Rule",
-      "spotify_url": "https://open.spotify.com/track/21AHQlJa5Q0s1Jx2PeulUD",
-      "duration_ms": 199188,
-      "played_at": "2026-12-05T12:57:06-06:00"
+      "track": "Heartbreak Warfare",
+      "artist": "John Mayer",
+      "album": "Battle Studies",
+      "spotify_url": "https://open.spotify.com/track/4gs07VlJST4bdxGbBsXVue",
+      "duration_ms": 269720,
+      "played_at": "2026-12-08T12:10:12-06:00"
     },
     {
-      "track": "III. Telegraph Ave. (\"Oakland\" by Lloyd)",
-      "artist": "Childish Gambino",
-      "album": "Because the Internet",
-      "spotify_url": "https://open.spotify.com/track/0fgosF2PWrYbyy9e7BclKz",
-      "duration_ms": 210673,
-      "played_at": "2026-12-05T12:53:46-06:00"
+      "track": "Kick Myself",
+      "artist": "Morgan Wallen",
+      "album": "I’m The Problem",
+      "spotify_url": "https://open.spotify.com/track/50kjUO9iWqTamrb3va05hu",
+      "duration_ms": 159297,
+      "played_at": "2026-12-08T12:05:42-06:00"
     },
     {
-      "track": "Don't Let Me Go",
-      "artist": "Amidy",
-      "album": "Don't Let Me Go",
-      "spotify_url": "https://open.spotify.com/track/3yu9uLWQbwpQuoc52VRgv9",
-      "duration_ms": 307000,
-      "played_at": "2026-12-05T12:50:14-06:00"
+      "track": "Westside",
+      "artist": "This Wild Life",
+      "album": "Petaluma",
+      "spotify_url": "https://open.spotify.com/track/14ygKxGNL7iuGn3cxnLdAe",
+      "duration_ms": 209026,
+      "played_at": "2026-12-08T12:03:02-06:00"
     },
     {
-      "track": "Cold Hard Bitch",
-      "artist": "Jet",
-      "album": "Get Born (Deluxe Edition)",
-      "spotify_url": "https://open.spotify.com/track/0wESZs7gN7TvfDbVP0w3Aw",
-      "duration_ms": 243200,
-      "played_at": "2026-12-05T12:45:07-06:00"
+      "track": "Addicted",
+      "artist": "Loveless",
+      "album": "Addicted",
+      "spotify_url": "https://open.spotify.com/track/1wME3ehspI78cgK8JVm5cb",
+      "duration_ms": 175836,
+      "played_at": "2026-12-08T11:59:33-06:00"
     },
     {
-      "track": "Ain't It Fun",
-      "artist": "Paramore",
-      "album": "Paramore",
-      "spotify_url": "https://open.spotify.com/track/1j8z4TTjJ1YOdoFEDwJTQa",
-      "duration_ms": 296520,
-      "played_at": "2026-12-05T12:41:04-06:00"
+      "track": "I'm Just a Kid",
+      "artist": "Simple Plan",
+      "album": "No Pads, No Helmets...Just Balls (15th Anniversary Tour Edition)",
+      "spotify_url": "https://open.spotify.com/track/6otiaV2fagE3s8IvP6WkwG",
+      "duration_ms": 198333,
+      "played_at": "2026-12-08T11:56:37-06:00"
     }
   ]
 }
