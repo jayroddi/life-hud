@@ -141,15 +141,39 @@
     const g = k => cs ? parseFloat(cs[k]) || 0 : 0;
     return { t: g('paddingTop'), r: g('paddingRight'), b: g('paddingBottom'), l: g('paddingLeft') };
   }
+  function orientLandscape() {
+    try { if (screen.orientation && screen.orientation.type) return screen.orientation.type.indexOf('landscape') === 0; } catch (e) {}
+    try { return matchMedia('(orientation: landscape)').matches; } catch (e) { return innerWidth > innerHeight; }
+  }
+  function probeLvh() { const p = document.getElementById('vp-probe'); return p ? p.getBoundingClientRect().height : 0; }
+  let lockReads = '', refitCount = 0;
+  /* fresh readings every call (nothing cached). a reading is only accepted if its orientation (w > h) agrees with the
+     device orientation, so a stale portrait-era size can't be used after rotating back to landscape. */
   function lockView() {
     const de = document.documentElement, vv = window.visualViewport;
-    const ws = [innerWidth, de.clientWidth].filter(n => n > 0);
-    const hs = [innerHeight, de.clientHeight].filter(n => n > 0);
-    if (vv && !(vv.scale > 1.01)) { ws.push(vv.width + (vv.offsetLeft || 0)); hs.push(vv.height + (vv.offsetTop || 0)); }
-    return { w: Math.max.apply(null, ws), h: Math.max.apply(null, hs) };
+    const land = orientLandscape();
+    const cands = [
+      ['inner', innerWidth, innerHeight],
+      ['client', de.clientWidth, de.clientHeight],
+    ];
+    if (vv && !(vv.scale > 1.01)) cands.push(['vv', vv.width + (vv.offsetLeft || 0), vv.height + (vv.offsetTop || 0)]);
+    const lvh = probeLvh();
+    if (lvh > 0) {
+      /* 100lvh is the viewport height; pair it with the width of an agreeing reading */
+      const wAgree = cands.filter(c => (c[1] > c[2]) === land).map(c => c[1]);
+      if (wAgree.length) cands.push(['lvh', Math.max.apply(null, wAgree), lvh]);
+    }
+    const ok = cands.filter(c => c[1] > 0 && c[2] > 0 && (c[1] > c[2]) === land);
+    const use = ok.length ? ok : cands.filter(c => c[1] > 0 && c[2] > 0);
+    lockReads = cands.map(c => c[0][0] + Math.round(c[1]) + 'x' + Math.round(c[2]) + (ok.indexOf(c) < 0 ? '!' : '')).join(' ') + (land ? ' L' : ' P');
+    return { w: Math.max.apply(null, use.map(c => c[1])), h: Math.max.apply(null, use.map(c => c[2])) };
   }
   function fitLock() {
     const de = document.documentElement, vv = window.visualViewport;
+    /* drop anything set by an earlier (portrait) fit before measuring again */
+    const slot0 = document.getElementById('stage-slot');
+    if (slot0) { slot0.style.width = slot0.style.height = ''; }
+    stage.style.width = stage.style.height = stage.style.transform = '';
     /* fill the whole screen: use the largest layout-viewport reading (iOS standalone can report one of them short),
        ignore safe-area insets (the Duo status column floats over the right edge), equal LOCK_M margin on all four sides */
     const vw = lockView().w, vh = lockView().h;
@@ -169,7 +193,27 @@
     const f = document.getElementById('stage-frame');
     if (f) { f.style.top = '0'; f.style.left = '0'; f.style.width = sw + 'px'; f.style.height = sh + 'px'; }
     de.dataset.fit = [Math.round(x), Math.round(y), Math.round(bw), Math.round(bh), k.toFixed(3), r].join(',');
+    drawDuoFrame(x, y, bw, bh);
     fitLife();
+  }
+  /* rounded frame + pill notch, in screen px. landscape only; portrait keeps plain rounded corners */
+  function drawDuoFrame(x, y, w, h) {
+    const de = document.documentElement, p = document.getElementById('duo-frame-p');
+    if (!p) return;
+    const cs = getComputedStyle(de), px = n => parseFloat(cs.getPropertyValue(n)) || 0;
+    const R = Math.max(0, px('--duo-radius') - LOCK_M), x2 = x + w, y2 = y + h;
+    let nw = px('--notch-w') - LOCK_M, nh = px('--notch-h') - LOCK_M, nr = px('--notch-r');
+    const notch = w > h && nw > 0 && nh > 0;
+    nr = Math.min(nr, nw / 2, nh / 2);
+    const nx = x2 - nw, ny = y + nh;
+    const a = (rx, ex, ey, sw) => ' A' + rx + ' ' + rx + ' 0 0 ' + sw + ' ' + ex + ' ' + ey;
+    let d = 'M' + (x + R) + ' ' + y;
+    if (notch) {
+      d += ' H' + (nx - nr) + a(nr, nx, y + nr, 1) + ' V' + (ny - nr) + a(nr, nx + nr, ny, 0) + ' H' + (x2 - nr) + a(nr, x2, ny + nr, 1);
+    } else d += ' H' + (x2 - R) + a(R, x2, y + R, 1);
+    d += ' V' + (y2 - R) + a(R, x2 - R, y2, 1) + ' H' + (x + R) + a(R, x, y2 - R, 1) + ' V' + (y + R) + a(R, x + R, y, 1) + ' Z';
+    p.setAttribute('d', d);
+    de.classList.add('lockfill');
   }
   let lockMode = 'off', lockError = '';
 
@@ -185,6 +229,7 @@
         'inner ' + n(innerWidth) + 'x' + n(innerHeight) + '  client ' + n(de.clientWidth) + 'x' + n(de.clientHeight),
         'vv ' + (vv ? n(vv.width) + 'x' + n(vv.height) + ' s' + n(vv.scale) + ' off ' + n(vv.offsetTop) : 'none') + '  screen ' + screen.width + 'x' + screen.height,
         'insets t' + n(li.t) + ' r' + n(li.r) + ' b' + n(li.b) + ' l' + n(li.l),
+        'reads ' + (lockReads || '-') + '  refits ' + refitCount,
         'lock=' + de.classList.contains('lock') + ' mode=' + (de.classList.contains('lock') ? lockMode : 'off') + ' fit=' + (de.dataset.fit || '-'),
         'scroll ' + document.documentElement.scrollHeight + 'x' + document.documentElement.scrollWidth + ' y' + n(scrollY),
         lockError ? 'err ' + lockError : 'err none'
@@ -229,6 +274,7 @@
     if (slot) { slot.style.width = (DESIGN_W * scale) + 'px'; slot.style.height = (DESIGN_H * scale) + 'px'; }
     stage.style.width = DESIGN_W + 'px';
     stage.style.height = DESIGN_H + 'px';
+    document.documentElement.classList.remove('lockfill');
     if (LOCK) {
       lockMode = 'fallback';
       document.body.style.minHeight = '';
@@ -2586,8 +2632,17 @@
     addEventListener('load', () => { safe('onload', () => { fitStage(); fitLife(); recenter(true); }); });
     {
       /* iOS standalone settles its real viewport after first paint: refit on pageshow / visualViewport changes and a few delayed passes */
-      const refit = () => relayout(false);
-      addEventListener('pageshow', refit);
+      const refit = () => { refitCount++; relayout(false); };
+      /* after a rotation the Duo can report stale / short viewport sizes mid-turn: refit now, next frames, then at 100/300/600/1000ms */
+      let settleTimers = [];
+      const settledRefit = () => {
+        settleTimers.forEach(clearTimeout); settleTimers = [];
+        refit();
+        requestAnimationFrame(() => requestAnimationFrame(refit));
+        [100, 300, 600, 1000].forEach(ms => settleTimers.push(setTimeout(refit, ms)));
+      };
+      ['orientationchange', 'resize', 'pageshow'].forEach(ev => addEventListener(ev, settledRefit));
+      if (window.visualViewport) { visualViewport.addEventListener('resize', settledRefit); visualViewport.addEventListener('scroll', settledRefit); }
       if (window.visualViewport) visualViewport.addEventListener('resize', refit);
       [100, 300, 700, 1500].forEach(ms => setTimeout(refit, ms));
     }
