@@ -517,10 +517,10 @@ html.glb-on, html.glb-on body { overflow: hidden; }
 html.lock, html.lock body { height: auto; }
 /* viewport-unit heights on the fixed root: if iOS leaves the layout viewport short after a rotation (svh-sized),
    100lvh / 100dvh still reach the full screen; height:auto (inset 0) is the fallback where units are unsupported */
-html.lock, html.lock body { height: 100vh; height: 100dvh; height: 100lvh; }
+/* (dropped the forced 100lvh on html/body: on the Duo after rotation it made root/html 669 while iOS only showed 587) */
 :root { --lock-pad: 8px; --lock-frame-r: calc(40px / var(--scale)); }
 #lock-root { display: none; }
-html.lock #lock-root { display: block; position: fixed; top: 0; left: 0; right: 0; bottom: 0; height: 100vh; height: 100dvh; height: 100lvh; visibility: hidden; pointer-events: none; }
+html.lock #lock-root { display: block; position: fixed; top: 0; left: 0; right: 0; bottom: 0; visibility: hidden; pointer-events: none; }
 html.lockfill #stage-slot { overflow: visible; }
 html.lockfill #stage { overflow: visible; }
 

@@ -147,32 +147,66 @@
   }
   function probeH(id) { const p = document.getElementById(id); return p ? p.getBoundingClientRect().height : 0; }
   let lockReads = '', refitCount = 0;
-  /* Lock size = the #lock-root box: position:fixed; inset:0, so the browser sizes it to the visible web view itself.
-     Extra readings (viewport, dvh/svh/lvh, screen) only help when the root is short: the larger value is taken if its shape
-     matches the root's shape (same orientation), so a stale portrait-era value can't win after rotating back. */
+  let visLog = '';   /* iOS coax log: which trick ran, innerHeight before -> after */
+  /* The VISIBLE area is what iOS actually shows. After a rotation on the Duo every real viewport reading
+     (inner / client / visualViewport / dvh / svh) can be short (587 of 669) while lvh and a forced-lvh root still say 669.
+     So: take the visible readings; use the largest only among those that agree. lvh/root are logged but never used to grow past the visible area. */
   function lockView() {
     const de = document.documentElement, vv = window.visualViewport;
-    const root = document.getElementById('lock-root');
-    const rr = root ? root.getBoundingClientRect() : null;
-    const cands = [];
-    if (rr && rr.width > 0 && rr.height > 0) cands.push(['root', rr.width, rr.height]);
-    cands.push(['inner', innerWidth, innerHeight], ['client', de.clientWidth, de.clientHeight]);
-    if (vv && !(vv.scale > 1.01)) cands.push(['vv', vv.width + (vv.offsetLeft || 0), vv.height + (vv.offsetTop || 0)]);
-    const base = cands[0];
-    const land = base[1] > base[2];
-    const wAgree = cands.filter(c => (c[1] > c[2]) === land).map(c => c[1]);
-    const w = Math.max.apply(null, wAgree);
-    for (const id of ['vp-dvh', 'vp-svh', 'vp-probe']) { const h = probeH(id); if (h > 0) cands.push([id.slice(3), w, h]); }
-    try { const sw = screen.width, sh = screen.height;
-      if (Math.min(sw, sh) >= 600) cands.push(['scr', (sw > sh) === land ? sw : sh, (sw > sh) === land ? sh : sw]); } catch (e) {}
-    let use = base;
-    for (const c of cands) {
-      if ((c[1] > c[2]) !== land) continue;
-      if (c[2] > use[2] && c[2] <= base[2] * 1.25) use = c;   /* within 25%: recover a short root, ignore nonsense */
-    }
-    lockReads = cands.map(c => c[0].slice(0, 3) + Math.round(c[1]) + 'x' + Math.round(c[2]) + ((c[1] > c[2]) !== land ? '!' : '') + (c === use ? '*' : '')).join(' ') + (land ? ' L' : ' P');
-    return { w: use[1], h: use[2] };
+    const vis = [['inner', innerWidth, innerHeight], ['client', de.clientWidth, de.clientHeight]];
+    if (vv && !(vv.scale > 1.01)) vis.push(['vv', vv.width + (vv.offsetLeft || 0), vv.height + (vv.offsetTop || 0)]);
+    const root = document.getElementById('lock-root'); const rr = root ? root.getBoundingClientRect() : null;
+    const land = orientByViewport(vis);
+    const wAg = vis.filter(c => (c[1] > c[2]) === land).map(c => c[1]);
+    const w = wAg.length ? Math.max.apply(null, wAg) : Math.max(innerWidth, 1);
+    for (const id of ['vp-dvh', 'vp-svh']) { const h = probeH(id); if (h > 0) vis.push([id.slice(3), w, h]); }
+    const info = [];
+    if (rr && rr.width > 0) info.push(['root', rr.width, rr.height]);
+    const lvh = probeH('vp-probe'); if (lvh > 0) info.push(['lvh', w, lvh]);
+    const ok = vis.filter(c => c[1] > 0 && c[2] > 0 && (c[1] > c[2]) === land);
+    const use = ok.length ? ok : vis.filter(c => c[1] > 0 && c[2] > 0);
+    /* visible height = the largest visible reading (iOS can report one of them short on first paint), but never an lvh/root value */
+    const h = Math.max.apply(null, use.map(c => c[2]));
+    const uw = Math.max.apply(null, use.map(c => c[1]));
+    const hs = use.map(c => c[2]); const hmin = Math.min.apply(null, hs);
+    const chosen = use.find(c => c[2] === h);
+    lockReads = vis.concat(info).map(c => c[0].slice(0, 3) + Math.round(c[1]) + 'x' + Math.round(c[2]) + (ok.indexOf(c) < 0 && vis.indexOf(c) >= 0 ? '!' : '') + (c === chosen ? '*' : '')).join(' ') + (land ? ' L' : ' P')
+      + (h - hmin > 2 ? ' split' + Math.round(hmin) + '/' + Math.round(h) : '');
+    return { w: uw, h: h };
   }
+  function orientByViewport(vis) {
+    /* orientation from the viewport itself when it's clearly one or the other; screen.orientation only as tiebreak */
+    const v = vis[0];
+    if (Math.abs(v[1] - v[2]) > 40) return v[1] > v[2];
+    return orientLandscape();
+  }
+
+  /* iOS standalone sometimes leaves the visible viewport short after a rotation (951x587 instead of 951x669).
+     After orientationchange, on the settle timers, try known nudges one at a time and log innerHeight before -> after. */
+  const coaxLog = [];
+  let coaxStep = 0;
+  function visibleShort() {
+    const lvh = probeH('vp-probe');
+    return innerWidth > innerHeight && lvh > 0 && innerHeight < lvh - 4;
+  }
+  function iosCoax(ms) {
+    try {
+      if (!ensureLock() || !visibleShort()) { coaxStep = 0; return; }
+      const before = innerHeight;
+      const tricks = [
+        ['a-meta', () => { const m = document.querySelector('meta[name=viewport]'); if (!m) return; const c = m.getAttribute('content'); m.setAttribute('content', c + ', height=device-height'); void document.documentElement.offsetHeight; m.setAttribute('content', c); }],
+        ['b-scroll', () => { const de = document.documentElement; scrollTo(0, 0); if (document.scrollingElement) document.scrollingElement.scrollTop = 0; de.style.overflow = 'visible'; void de.offsetHeight; de.style.overflow = ''; }],
+        ['c-htmlh', () => { const de = document.documentElement; const lvh = probeH('vp-probe'); de.style.height = lvh + 'px'; void de.offsetHeight; de.style.height = ''; }],
+        ['d-root', () => { const r = document.getElementById('lock-root'); if (!r) return; r.style.display = 'none'; void r.offsetHeight; r.style.display = ''; }],
+      ];
+      const t = tricks[coaxStep % tricks.length]; coaxStep++;
+      t[1]();
+      const after = innerHeight;
+      coaxLog.push(t[0] + '@' + ms + ':' + Math.round(before) + '>' + Math.round(after));
+      if (coaxLog.length > 6) coaxLog.shift();
+    } catch (e) { coaxLog.push('coax err'); }
+  }
+
   function fitLock() {
     const de = document.documentElement, vv = window.visualViewport;
     /* drop anything set by an earlier (portrait) fit before measuring again */
@@ -277,6 +311,7 @@
           return 'root ' + (b ? n(b.width) + 'x' + n(b.height) : '-') + '  html rect ' + n(d.width) + 'x' + n(d.height) + '  body rect ' + n(bd.width) + 'x' + n(bd.height)
             + '\ndvh ' + n(probeH('vp-dvh')) + ' svh ' + n(probeH('vp-svh')) + ' lvh ' + n(probeH('vp-probe')) + '  orient ' + o; })(),
         'reads ' + (lockReads || '-') + '  refits ' + refitCount,
+        'coax ' + (coaxLog.length ? coaxLog.join(' ') : 'none'),
         'lock=' + de.classList.contains('lock') + ' mode=' + (de.classList.contains('lock') ? lockMode : 'off') + ' fit=' + (de.dataset.fit || '-'),
         'scroll ' + document.documentElement.scrollHeight + 'x' + document.documentElement.scrollWidth + ' y' + n(scrollY),
         lockError ? 'err ' + lockError : 'err none'
@@ -2657,7 +2692,7 @@
     safe('fitStage', fitStage);
     safe('fitLife', fitLife);
     addEventListener('resize', () => { if (!pinchedZoom()) relayout(false); });
-    addEventListener('orientationchange', () => { relayout(true); setTimeout(() => relayout(true), 120); setTimeout(() => relayout(true), 450); setTimeout(() => relayout(true), 900); });
+    addEventListener('orientationchange', () => { relayout(true); });
     {
       /* locked dashboard: no pinch, no pan, no rubber-band. overlays that scroll (lists, media log, habit grids) keep their own scrolling. */
       ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => { if (ensureLock()) e.preventDefault(); }, { passive: false }));
@@ -2679,21 +2714,28 @@
     addEventListener('load', () => { safe('onload', () => { fitStage(); fitLife(); recenter(true); }); });
     {
       /* iOS standalone settles its real viewport after first paint: refit on pageshow / visualViewport changes and a few delayed passes */
-      const refit = () => { refitCount++; relayout(false); };
-      /* after a rotation the Duo can report stale / short viewport sizes mid-turn: refit now, next frames, then at 100/300/600/1000ms */
-      let settleTimers = [];
+      /* Refit only when something really changed: compare a signature of all viewport readings + chosen fit.
+         Events are debounced (one rAF), rotation gets settle retries; this stops the refit storm (Jay saw refits 64). */
+      const sig = () => { const vv = window.visualViewport; return [innerWidth, innerHeight, document.documentElement.clientWidth, document.documentElement.clientHeight,
+          vv ? Math.round(vv.width) : 0, vv ? Math.round(vv.height) : 0, Math.round(probeH('vp-dvh')), Math.round(probeH('vp-probe'))].join(','); };
+      let lastSig = '';
+      const refit = force => { const k = sig(); if (!force && k === lastSig) return; lastSig = k; refitCount++; relayout(false); lastSig = sig(); };
+      let rafPending = false, settleTimers = [];
       const settledRefit = () => {
+        if (!rafPending) { rafPending = true; requestAnimationFrame(() => { rafPending = false; refit(false); }); }
+      };
+      const rotationSettle = () => {
         settleTimers.forEach(clearTimeout); settleTimers = [];
-        refit();
-        requestAnimationFrame(() => requestAnimationFrame(refit));
-        [100, 300, 600, 1000].forEach(ms => settleTimers.push(setTimeout(refit, ms)));
+        refit(true);
+        [100, 300, 600, 1000, 1600].forEach(ms => settleTimers.push(setTimeout(() => { iosCoax(ms); refit(false); }, ms)));
       };
       try { if (window.ResizeObserver) { let roKey = '';
-        const ro = new ResizeObserver(() => { const lr = document.getElementById('lock-root'); const b = lr ? lr.getBoundingClientRect() : null; const key = b ? Math.round(b.width) + 'x' + Math.round(b.height) : ''; if (key !== roKey) { roKey = key; settledRefit(); } }); const lr = document.getElementById('lock-root'); if (lr) ro.observe(lr); ro.observe(document.documentElement); } } catch (e) {}
-      ['orientationchange', 'resize', 'pageshow'].forEach(ev => addEventListener(ev, settledRefit));
+        const ro = new ResizeObserver(() => { const k = sig(); if (k !== roKey) { roKey = k; settledRefit(); } });
+        ro.observe(document.documentElement); } } catch (e) {}
+      addEventListener('orientationchange', rotationSettle);
+      ['resize', 'pageshow'].forEach(ev => addEventListener(ev, settledRefit));
       if (window.visualViewport) { visualViewport.addEventListener('resize', settledRefit); visualViewport.addEventListener('scroll', settledRefit); }
-      if (window.visualViewport) visualViewport.addEventListener('resize', refit);
-      [100, 300, 700, 1500].forEach(ms => setTimeout(refit, ms));
+      [100, 300, 700, 1500].forEach(ms => setTimeout(() => refit(false), ms));
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => safe('fitLife', fitLife)).catch(() => {});
   }
