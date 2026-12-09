@@ -1,55 +1,55 @@
 {
   "is_sample": false,
-  "status": "RECENT",
-  "track": "Lighter",
-  "artist": "Galantis, David Guetta, 5 Seconds of Summer",
-  "album": "Rx",
+  "status": "PLAYING",
+  "track": "She's so High",
+  "artist": "Tal Bachman",
+  "album": "Tal Bachman",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/1uXcsl79LVRf13rGxvaqpk",
-  "progress_ms": null,
-  "duration_ms": 172268,
-  "played_at": "2026-12-08T19:31:38-06:00",
-  "updated_at": "2026-12-08T19:56:07-06:00",
+  "spotify_url": "https://open.spotify.com/track/7mnGQesk1TzQLzQ9bYWZPR",
+  "progress_ms": 155820,
+  "duration_ms": 224693,
+  "played_at": null,
+  "updated_at": "2026-12-09T00:03:47-06:00",
   "recent": [
     {
-      "track": "Lighter",
-      "artist": "Galantis, David Guetta, 5 Seconds of Summer",
-      "album": "Rx",
-      "spotify_url": "https://open.spotify.com/track/1uXcsl79LVRf13rGxvaqpk",
-      "duration_ms": 172268,
-      "played_at": "2026-12-08T19:31:38-06:00"
+      "track": "You Broke Me Too (feat. Avril Lavigne)",
+      "artist": "Yellowcard, Avril Lavigne",
+      "album": "Better Days",
+      "spotify_url": "https://open.spotify.com/track/38Yy5HJGINUVDgWHli3Yfp",
+      "duration_ms": 187249,
+      "played_at": "2026-12-09T00:01:10-06:00"
     },
     {
-      "track": "Lighter",
-      "artist": "Galantis, David Guetta, 5 Seconds of Summer",
-      "album": "Rx",
-      "spotify_url": "https://open.spotify.com/track/1uXcsl79LVRf13rGxvaqpk",
-      "duration_ms": 172268,
-      "played_at": "2026-12-08T19:30:57-06:00"
+      "track": "World on Fire",
+      "artist": "Nate Smith",
+      "album": "NATE SMITH (DELUXE)",
+      "spotify_url": "https://open.spotify.com/track/5ya0TmUQw2wHMkq36rPsnd",
+      "duration_ms": 189986,
+      "played_at": "2026-12-08T23:58:02-06:00"
     },
     {
-      "track": "stay",
-      "artist": "all things break",
-      "album": "stay",
-      "spotify_url": "https://open.spotify.com/track/1QLJZ0k0nRDlbKoTGtyKJQ",
-      "duration_ms": 191428,
-      "played_at": "2026-12-08T19:30:43-06:00"
+      "track": "Here to Mars",
+      "artist": "Coheed and Cambria",
+      "album": "The Color Before The Sun",
+      "spotify_url": "https://open.spotify.com/track/0Ap3aOVU7LItcHIFiRF8lY",
+      "duration_ms": 241080,
+      "played_at": "2026-12-08T23:54:52-06:00"
     },
     {
-      "track": "stay",
-      "artist": "all things break",
-      "album": "stay",
-      "spotify_url": "https://open.spotify.com/track/1QLJZ0k0nRDlbKoTGtyKJQ",
-      "duration_ms": 191428,
-      "played_at": "2026-12-08T19:30:14-06:00"
+      "track": "My Own Soul’s Warning",
+      "artist": "The Killers",
+      "album": "Imploding The Mirage",
+      "spotify_url": "https://open.spotify.com/track/5NnQpVPJKpFdGFkIdY1Gds",
+      "duration_ms": 274453,
+      "played_at": "2026-12-08T23:50:50-06:00"
     },
     {
-      "track": "stay",
-      "artist": "all things break",
-      "album": "stay",
-      "spotify_url": "https://open.spotify.com/track/1QLJZ0k0nRDlbKoTGtyKJQ",
-      "duration_ms": 191428,
-      "played_at": "2026-12-08T19:29:45-06:00"
+      "track": "Ever the Same",
+      "artist": "Rob Thomas",
+      "album": "Something to Be",
+      "spotify_url": "https://open.spotify.com/track/02acUMylPHMjJ9miDc9b38",
+      "duration_ms": 256600,
+      "played_at": "2026-12-08T23:46:15-06:00"
     }
   ]
 }
