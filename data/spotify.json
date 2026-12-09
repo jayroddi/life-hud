@@ -1,16 +1,32 @@
 {
   "is_sample": false,
-  "status": "RECENT",
-  "track": "Bound 2",
-  "artist": "Justice Der",
-  "album": "Misc. Covers 2018/2019",
+  "status": "PLAYING",
+  "track": "All I Wanted",
+  "artist": "Paramore",
+  "album": "Brand New Eyes",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/7lohc3SH96mrcsgJFlIKMM",
-  "progress_ms": null,
-  "duration_ms": 386851,
-  "played_at": "2026-12-09T09:11:29-06:00",
-  "updated_at": "2026-12-09T09:34:45-06:00",
+  "spotify_url": "https://open.spotify.com/track/1Bv3h7Vc4AaYA2BcSM3rVd",
+  "progress_ms": 47223,
+  "duration_ms": 225786,
+  "played_at": null,
+  "updated_at": "2026-12-09T10:14:47-06:00",
   "recent": [
+    {
+      "track": "Starting From Zero (feat. Michael McDonald) [From GTAVI: Original Score]",
+      "artist": "Justice, Michael McDonald, Grand Theft Auto VI",
+      "album": "Starting From Zero (feat. Michael McDonald) [From GTAVI: Original Score]",
+      "spotify_url": "https://open.spotify.com/track/1akuT1qSIAoOhpPhUxGpyR",
+      "duration_ms": 190538,
+      "played_at": "2026-12-09T10:06:19-06:00"
+    },
+    {
+      "track": "Vaporwave Skyline",
+      "artist": "Arcade Pulse",
+      "album": "Neon Arcade Nights – 80s Synthwave & Cyberpunk Beats",
+      "spotify_url": "https://open.spotify.com/track/0Z0sLGs31Vr1hpZByl2sNe",
+      "duration_ms": 428399,
+      "played_at": "2026-12-09T10:01:19-06:00"
+    },
     {
       "track": "Bound 2",
       "artist": "Justice Der",
@@ -34,22 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/4HZfKutXWcjfqU9x1Qk8un",
       "duration_ms": 170357,
       "played_at": "2026-12-09T09:03:04-06:00"
-    },
-    {
-      "track": "Behind The Moon Shadow",
-      "artist": "Lamp",
-      "album": "For Lovers",
-      "spotify_url": "https://open.spotify.com/track/77zsHdb523rUQnOYUSG3qb",
-      "duration_ms": 309720,
-      "played_at": "2026-12-09T09:00:13-06:00"
-    },
-    {
-      "track": "Astrothunder",
-      "artist": "Justice Der",
-      "album": "Favorites 3",
-      "spotify_url": "https://open.spotify.com/track/2KTyoXHzbmkkRwgPKpSdul",
-      "duration_ms": 220055,
-      "played_at": "2026-12-09T08:44:31-06:00"
     }
   ]
 }
