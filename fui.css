@@ -305,10 +305,10 @@ html.shot .lba i { animation: none; }
 /* outer dashed teal frame around the whole stage (a real box, not ::after: WebKit keeps a stale ::after height after rotate / --sh change).
    sized to the stage's current box in fui.js fitStage, so it always wraps all 12 modules. */
 #stage-frame { position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border: 1px dashed var(--teal); pointer-events: none; z-index: 6; border-radius: var(--frame-radius, 0px); }
-/* Duo lock: the dashed frame is an SVG path in screen px that follows the rounded screen corners (--duo-radius minus the
-   8px inset) and bends around the top-right status pill (--notch-*: distance from the right / top screen edge, incl. clearance).
+/* Duo lock: the dashed frame is an SVG path in screen px, a rounded rectangle on every corner (--duo-radius minus the
+   8px inset), including across the top-right status pill. --notch-w only keeps the header clock + LIVE row clear of that pill.
    measured from Jay's photo + screenshot 2026-12-07: screen corner radius ~55px (circle fit), pill x 876-931 / y 20-105 on 951x669 (+5px clearance). */
-:root { --frame-radius: 0px; --duo-radius: 56px; --notch-w: 84px; --notch-h: 124px; --notch-r: 16px; }
+:root { --frame-radius: 0px; --duo-radius: 56px; --notch-w: 84px; }
 #duo-frame { display: none; }
 html.lockfill #duo-frame { display: block; position: fixed; left: 0; top: 0; width: 100%; height: 100%; bottom: auto; pointer-events: none; z-index: 60; overflow: visible; }
 html.lockfill #duo-frame path { fill: none; stroke: var(--teal); stroke-width: 1; stroke-dasharray: 3 3; }
@@ -511,7 +511,7 @@ html.glb-on, html.glb-on body { overflow: hidden; }
 #w04 > header em { text-transform: none; }
 #feed.tw .k { display: grid; grid-template-columns: auto 6ch; column-gap: 1ch; align-items: baseline; }
 #twlb .qe .qd { display: inline-grid; grid-template-columns: auto 6ch; column-gap: 1ch; align-items: baseline; }
-#feed.tw .k .tm, #twlb .qe .qd .tm { text-align: right; white-space: pre; }
+#feed.tw .k .tm, #twlb .qe .qd .tm { color: var(--goldtxt); text-align: right; white-space: pre; }
 
 /* ---- Duo lock: root sized by the browser (inset:0, no JS px heights), stage content inset inside the dashed frame ---- */
 html.lock, html.lock body { height: auto; }
