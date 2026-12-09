@@ -1,16 +1,48 @@
 {
   "is_sample": false,
   "status": "RECENT",
-  "track": "Astrothunder",
+  "track": "Bound 2",
   "artist": "Justice Der",
-  "album": "Favorites 3",
+  "album": "Misc. Covers 2018/2019",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/2KTyoXHzbmkkRwgPKpSdul",
+  "spotify_url": "https://open.spotify.com/track/7lohc3SH96mrcsgJFlIKMM",
   "progress_ms": null,
-  "duration_ms": 220055,
-  "played_at": "2026-12-09T08:44:31-06:00",
-  "updated_at": "2026-12-09T08:48:49-06:00",
+  "duration_ms": 386851,
+  "played_at": "2026-12-09T09:11:29-06:00",
+  "updated_at": "2026-12-09T09:34:45-06:00",
   "recent": [
+    {
+      "track": "Bound 2",
+      "artist": "Justice Der",
+      "album": "Misc. Covers 2018/2019",
+      "spotify_url": "https://open.spotify.com/track/7lohc3SH96mrcsgJFlIKMM",
+      "duration_ms": 386851,
+      "played_at": "2026-12-09T09:11:29-06:00"
+    },
+    {
+      "track": "rumination",
+      "artist": "BAANDIT!",
+      "album": "rumination",
+      "spotify_url": "https://open.spotify.com/track/7o7u11M4pEcryrm8UhuHwi",
+      "duration_ms": 116636,
+      "played_at": "2026-12-09T09:05:01-06:00"
+    },
+    {
+      "track": "Sign",
+      "artist": "Liana Flores",
+      "album": "Sign",
+      "spotify_url": "https://open.spotify.com/track/4HZfKutXWcjfqU9x1Qk8un",
+      "duration_ms": 170357,
+      "played_at": "2026-12-09T09:03:04-06:00"
+    },
+    {
+      "track": "Behind The Moon Shadow",
+      "artist": "Lamp",
+      "album": "For Lovers",
+      "spotify_url": "https://open.spotify.com/track/77zsHdb523rUQnOYUSG3qb",
+      "duration_ms": 309720,
+      "played_at": "2026-12-09T09:00:13-06:00"
+    },
     {
       "track": "Astrothunder",
       "artist": "Justice Der",
@@ -18,38 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/2KTyoXHzbmkkRwgPKpSdul",
       "duration_ms": 220055,
       "played_at": "2026-12-09T08:44:31-06:00"
-    },
-    {
-      "track": "Rosyln",
-      "artist": "Bon Iver, St. Vincent",
-      "album": "The Twilight Saga: New Moon (Original Motion Picture Soundtrack)",
-      "spotify_url": "https://open.spotify.com/track/4k7x3QKrc3h3U0Viqk0uop",
-      "duration_ms": 289560,
-      "played_at": "2026-12-09T08:40:51-06:00"
-    },
-    {
-      "track": "Natascha - Main Theme",
-      "artist": "Peter Thomas Sound Orchester",
-      "album": "Van De Velde: Die Vollkommene Ehe & Das Leben Zu Zweit",
-      "spotify_url": "https://open.spotify.com/track/0sM3FGiPa5al0XFARQFKx7",
-      "duration_ms": 122320,
-      "played_at": "2026-12-09T08:36:01-06:00"
-    },
-    {
-      "track": "In Between Breaths",
-      "artist": "SYML",
-      "album": "You Knew It Was Me",
-      "spotify_url": "https://open.spotify.com/track/5R7hEGK5lppKriOzmQZd6v",
-      "duration_ms": 203526,
-      "played_at": "2026-12-09T08:33:58-06:00"
-    },
-    {
-      "track": "Crossing Paths",
-      "artist": "Lake Isabel",
-      "album": "Crossing Paths",
-      "spotify_url": "https://open.spotify.com/track/6JmgdhklkWQBWZBhh8Too2",
-      "duration_ms": 178958,
-      "played_at": "2026-12-09T08:30:34-06:00"
     }
   ]
 }
