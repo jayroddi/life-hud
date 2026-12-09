@@ -1,16 +1,32 @@
 {
   "is_sample": false,
-  "status": "PLAYING",
-  "track": "She's so High",
-  "artist": "Tal Bachman",
-  "album": "Tal Bachman",
+  "status": "RECENT",
+  "track": "happier than ever",
+  "artist": "Loveless",
+  "album": "happier than ever",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/7mnGQesk1TzQLzQ9bYWZPR",
-  "progress_ms": 155820,
-  "duration_ms": 224693,
-  "played_at": null,
-  "updated_at": "2026-12-09T00:03:47-06:00",
+  "spotify_url": "https://open.spotify.com/track/4Mojr5CSSZnupTOaPHkal4",
+  "progress_ms": null,
+  "duration_ms": 147456,
+  "played_at": "2026-12-09T00:08:00-06:00",
+  "updated_at": "2026-12-09T00:30:00-06:00",
   "recent": [
+    {
+      "track": "happier than ever",
+      "artist": "Loveless",
+      "album": "happier than ever",
+      "spotify_url": "https://open.spotify.com/track/4Mojr5CSSZnupTOaPHkal4",
+      "duration_ms": 147456,
+      "played_at": "2026-12-09T00:08:00-06:00"
+    },
+    {
+      "track": "She's so High",
+      "artist": "Tal Bachman",
+      "album": "Tal Bachman",
+      "spotify_url": "https://open.spotify.com/track/7mnGQesk1TzQLzQ9bYWZPR",
+      "duration_ms": 224693,
+      "played_at": "2026-12-09T00:05:32-06:00"
+    },
     {
       "track": "You Broke Me Too (feat. Avril Lavigne)",
       "artist": "Yellowcard, Avril Lavigne",
@@ -34,22 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/0Ap3aOVU7LItcHIFiRF8lY",
       "duration_ms": 241080,
       "played_at": "2026-12-08T23:54:52-06:00"
-    },
-    {
-      "track": "My Own Soul’s Warning",
-      "artist": "The Killers",
-      "album": "Imploding The Mirage",
-      "spotify_url": "https://open.spotify.com/track/5NnQpVPJKpFdGFkIdY1Gds",
-      "duration_ms": 274453,
-      "played_at": "2026-12-08T23:50:50-06:00"
-    },
-    {
-      "track": "Ever the Same",
-      "artist": "Rob Thomas",
-      "album": "Something to Be",
-      "spotify_url": "https://open.spotify.com/track/02acUMylPHMjJ9miDc9b38",
-      "duration_ms": 256600,
-      "played_at": "2026-12-08T23:46:15-06:00"
     }
   ]
 }
