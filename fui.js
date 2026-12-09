@@ -252,22 +252,17 @@
     drawDuoFrame(x, y, bw, bh);
     fitLife();
   }
-  /* rounded frame + pill notch, in screen px. landscape only; portrait keeps plain rounded corners */
+  /* rounded rectangle in screen px, same radius on every corner. the status pill floats over the top-right;
+     the border continues around it (no inward cutout). --notch-w still only pads the header clock clear of the pill. */
   function drawDuoFrame(x, y, w, h) {
     const de = document.documentElement, p = document.getElementById('duo-frame-p');
     if (!p || !Object.keys(COL).length) return;
     const cs = getComputedStyle(de), px = n => parseFloat(cs.getPropertyValue(n)) || 0;
     const R = Math.max(0, px('--duo-radius') - LOCK_M), x2 = x + w, y2 = y + h;
-    let nw = px('--notch-w') - LOCK_M, nh = px('--notch-h') - LOCK_M, nr = px('--notch-r');
-    const notch = w > h && nw > 0 && nh > 0;
-    nr = Math.min(nr, nw / 2, nh / 2);
-    const nx = x2 - nw, ny = y + nh;
     const a = (rx, ex, ey, sw) => ' A' + rx + ' ' + rx + ' 0 0 ' + sw + ' ' + ex + ' ' + ey;
-    let d = 'M' + (x + R) + ' ' + y;
-    if (notch) {
-      d += ' H' + (nx - nr) + a(nr, nx, y + nr, 1) + ' V' + (ny - nr) + a(nr, nx + nr, ny, 0) + ' H' + (x2 - nr) + a(nr, x2, ny + nr, 1);
-    } else d += ' H' + (x2 - R) + a(R, x2, y + R, 1);
-    d += ' V' + (y2 - R) + a(R, x2 - R, y2, 1) + ' H' + (x + R) + a(R, x, y2 - R, 1) + ' V' + (y + R) + a(R, x + R, y, 1) + ' Z';
+    const d = 'M' + (x + R) + ' ' + y
+      + ' H' + (x2 - R) + a(R, x2, y + R, 1)
+      + ' V' + (y2 - R) + a(R, x2 - R, y2, 1) + ' H' + (x + R) + a(R, x, y2 - R, 1) + ' V' + (y + R) + a(R, x + R, y, 1) + ' Z';
     p.setAttribute('d', d);
     de.classList.add('lockfill');
     let cv = document.getElementById('duo-grid');
