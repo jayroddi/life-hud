@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "RECENT",
-  "track": "Who I Am Hates Who I've Been - Acoustic",
-  "artist": "Relient K",
-  "album": "Mmhmm10",
+  "track": "Astrothunder",
+  "artist": "Justice Der",
+  "album": "Favorites 3",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/2JXoEQlVCmO6DhPrnk00xJ",
+  "spotify_url": "https://open.spotify.com/track/2KTyoXHzbmkkRwgPKpSdul",
   "progress_ms": null,
-  "duration_ms": 200853,
-  "played_at": "2026-12-09T06:33:54-06:00",
-  "updated_at": "2026-12-09T07:45:01-06:00",
+  "duration_ms": 220055,
+  "played_at": "2026-12-09T08:44:31-06:00",
+  "updated_at": "2026-12-09T08:48:49-06:00",
   "recent": [
     {
-      "track": "Who I Am Hates Who I've Been - Acoustic",
-      "artist": "Relient K",
-      "album": "Mmhmm10",
-      "spotify_url": "https://open.spotify.com/track/2JXoEQlVCmO6DhPrnk00xJ",
-      "duration_ms": 200853,
-      "played_at": "2026-12-09T06:33:54-06:00"
+      "track": "Astrothunder",
+      "artist": "Justice Der",
+      "album": "Favorites 3",
+      "spotify_url": "https://open.spotify.com/track/2KTyoXHzbmkkRwgPKpSdul",
+      "duration_ms": 220055,
+      "played_at": "2026-12-09T08:44:31-06:00"
     },
     {
-      "track": "happier than ever",
-      "artist": "Loveless",
-      "album": "happier than ever",
-      "spotify_url": "https://open.spotify.com/track/4Mojr5CSSZnupTOaPHkal4",
-      "duration_ms": 147456,
-      "played_at": "2026-12-09T00:08:00-06:00"
+      "track": "Rosyln",
+      "artist": "Bon Iver, St. Vincent",
+      "album": "The Twilight Saga: New Moon (Original Motion Picture Soundtrack)",
+      "spotify_url": "https://open.spotify.com/track/4k7x3QKrc3h3U0Viqk0uop",
+      "duration_ms": 289560,
+      "played_at": "2026-12-09T08:40:51-06:00"
     },
     {
-      "track": "She's so High",
-      "artist": "Tal Bachman",
-      "album": "Tal Bachman",
-      "spotify_url": "https://open.spotify.com/track/7mnGQesk1TzQLzQ9bYWZPR",
-      "duration_ms": 224693,
-      "played_at": "2026-12-09T00:05:32-06:00"
+      "track": "Natascha - Main Theme",
+      "artist": "Peter Thomas Sound Orchester",
+      "album": "Van De Velde: Die Vollkommene Ehe & Das Leben Zu Zweit",
+      "spotify_url": "https://open.spotify.com/track/0sM3FGiPa5al0XFARQFKx7",
+      "duration_ms": 122320,
+      "played_at": "2026-12-09T08:36:01-06:00"
     },
     {
-      "track": "You Broke Me Too (feat. Avril Lavigne)",
-      "artist": "Yellowcard, Avril Lavigne",
-      "album": "Better Days",
-      "spotify_url": "https://open.spotify.com/track/38Yy5HJGINUVDgWHli3Yfp",
-      "duration_ms": 187249,
-      "played_at": "2026-12-09T00:01:10-06:00"
+      "track": "In Between Breaths",
+      "artist": "SYML",
+      "album": "You Knew It Was Me",
+      "spotify_url": "https://open.spotify.com/track/5R7hEGK5lppKriOzmQZd6v",
+      "duration_ms": 203526,
+      "played_at": "2026-12-09T08:33:58-06:00"
     },
     {
-      "track": "World on Fire",
-      "artist": "Nate Smith",
-      "album": "NATE SMITH (DELUXE)",
-      "spotify_url": "https://open.spotify.com/track/5ya0TmUQw2wHMkq36rPsnd",
-      "duration_ms": 189986,
-      "played_at": "2026-12-08T23:58:02-06:00"
+      "track": "Crossing Paths",
+      "artist": "Lake Isabel",
+      "album": "Crossing Paths",
+      "spotify_url": "https://open.spotify.com/track/6JmgdhklkWQBWZBhh8Too2",
+      "duration_ms": 178958,
+      "played_at": "2026-12-09T08:30:34-06:00"
     }
   ]
 }
