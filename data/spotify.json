@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "RECENT",
-  "track": "Sabaii",
-  "artist": "Deep Chills, Five Corners, Natty Rico",
-  "album": "Sabaii",
+  "track": "Lighter",
+  "artist": "Galantis, David Guetta, 5 Seconds of Summer",
+  "album": "Rx",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/4m4IFDTc5XVx7XY356pAFI",
+  "spotify_url": "https://open.spotify.com/track/1uXcsl79LVRf13rGxvaqpk",
   "progress_ms": null,
-  "duration_ms": 143225,
-  "played_at": "2026-12-08T15:23:19-06:00",
-  "updated_at": "2026-12-08T15:34:37-06:00",
+  "duration_ms": 172268,
+  "played_at": "2026-12-08T19:31:38-06:00",
+  "updated_at": "2026-12-08T19:56:07-06:00",
   "recent": [
     {
-      "track": "Sabaii",
-      "artist": "Deep Chills, Five Corners, Natty Rico",
-      "album": "Sabaii",
-      "spotify_url": "https://open.spotify.com/track/4m4IFDTc5XVx7XY356pAFI",
-      "duration_ms": 143225,
-      "played_at": "2026-12-08T15:23:19-06:00"
+      "track": "Lighter",
+      "artist": "Galantis, David Guetta, 5 Seconds of Summer",
+      "album": "Rx",
+      "spotify_url": "https://open.spotify.com/track/1uXcsl79LVRf13rGxvaqpk",
+      "duration_ms": 172268,
+      "played_at": "2026-12-08T19:31:38-06:00"
     },
     {
-      "track": "Sabaii",
-      "artist": "Deep Chills, Five Corners, Natty Rico",
-      "album": "Sabaii",
-      "spotify_url": "https://open.spotify.com/track/4m4IFDTc5XVx7XY356pAFI",
-      "duration_ms": 143225,
-      "played_at": "2026-12-08T15:22:07-06:00"
+      "track": "Lighter",
+      "artist": "Galantis, David Guetta, 5 Seconds of Summer",
+      "album": "Rx",
+      "spotify_url": "https://open.spotify.com/track/1uXcsl79LVRf13rGxvaqpk",
+      "duration_ms": 172268,
+      "played_at": "2026-12-08T19:30:57-06:00"
     },
     {
-      "track": "Bitter Sweet Symphony",
-      "artist": "The Verve",
-      "album": "Cruel Intentions",
-      "spotify_url": "https://open.spotify.com/track/0jLnevC3Vn34qVWrAa4X6x",
-      "duration_ms": 358333,
-      "played_at": "2026-12-08T15:21:47-06:00"
+      "track": "stay",
+      "artist": "all things break",
+      "album": "stay",
+      "spotify_url": "https://open.spotify.com/track/1QLJZ0k0nRDlbKoTGtyKJQ",
+      "duration_ms": 191428,
+      "played_at": "2026-12-08T19:30:43-06:00"
     },
     {
-      "track": "Bitter Sweet Symphony",
-      "artist": "The Verve",
-      "album": "Cruel Intentions",
-      "spotify_url": "https://open.spotify.com/track/0jLnevC3Vn34qVWrAa4X6x",
-      "duration_ms": 358333,
-      "played_at": "2026-12-08T15:19:08-06:00"
+      "track": "stay",
+      "artist": "all things break",
+      "album": "stay",
+      "spotify_url": "https://open.spotify.com/track/1QLJZ0k0nRDlbKoTGtyKJQ",
+      "duration_ms": 191428,
+      "played_at": "2026-12-08T19:30:14-06:00"
     },
     {
-      "track": "Bitter Sweet Symphony",
-      "artist": "The Verve",
-      "album": "Cruel Intentions",
-      "spotify_url": "https://open.spotify.com/track/0jLnevC3Vn34qVWrAa4X6x",
-      "duration_ms": 358333,
-      "played_at": "2026-12-08T14:57:10-06:00"
+      "track": "stay",
+      "artist": "all things break",
+      "album": "stay",
+      "spotify_url": "https://open.spotify.com/track/1QLJZ0k0nRDlbKoTGtyKJQ",
+      "duration_ms": 191428,
+      "played_at": "2026-12-08T19:29:45-06:00"
     }
   ]
 }
