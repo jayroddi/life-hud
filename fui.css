@@ -233,7 +233,7 @@ i.c1, i.c2, i.c3, i.c4 { position: absolute; width: 7px; height: 7px; border: 0 
 i.c1 { left: 2px; top: 2px; border-top-width: 1.5px; border-left-width: 1.5px; } i.c2 { right: 2px; top: 2px; border-top-width: 1.5px; border-right-width: 1.5px; }
 i.c3 { left: 2px; bottom: 2px; border-bottom-width: 1.5px; border-left-width: 1.5px; } i.c4 { right: 2px; bottom: 2px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
 .snap-btn { all: unset; box-sizing: border-box; position: absolute; inset: 0; cursor: zoom-in; border: 1px solid var(--line2); background: var(--bg); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.snap-btn:hover, .snap-btn:focus-visible { border-color: var(--teal); box-shadow: var(--glow); }
+.snap-btn:hover, .snap-btn:focus-visible { outline: none; } #w05:hover, #w05:focus-within { box-shadow: inset 0 0 0 1px var(--teal); }
 .snap-btn img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; }
 #lb { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(7,9,12,.82); backdrop-filter: blur(3px); }
 :root[data-theme="light"] #lb { background: rgba(250,250,250,.86); }
