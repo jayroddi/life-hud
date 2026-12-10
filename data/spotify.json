@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "Welcome to My Life",
-  "artist": "Simple Plan",
-  "album": "Still Not Getting Any...",
+  "track": "Body Language",
+  "artist": "Anberlin",
+  "album": "Silverline",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/714Lw0m2SmCEhKSPw0Dn8J",
-  "progress_ms": 183768,
-  "duration_ms": 206773,
+  "spotify_url": "https://open.spotify.com/track/7oorr24HZgpwAnQ8NWVRkH",
+  "progress_ms": 145442,
+  "duration_ms": 323693,
   "played_at": null,
-  "updated_at": "2026-12-10T10:10:39-06:00",
+  "updated_at": "2026-12-10T10:25:40-06:00",
   "recent": [
     {
-      "track": "Grow Old with Grace",
-      "artist": "The Script",
-      "album": "The User's Guide to Being Human",
-      "spotify_url": "https://open.spotify.com/track/2e6nSuU0q9e8XWE2qJ059R",
-      "duration_ms": 245066,
-      "played_at": "2026-12-10T10:07:34-06:00"
+      "track": "A Bar Song (Tipsy)",
+      "artist": "Shaboozey",
+      "album": "A Bar Song (Tipsy)",
+      "spotify_url": "https://open.spotify.com/track/2FQrifJ1N335Ljm3TjTVVf",
+      "duration_ms": 171291,
+      "played_at": "2026-12-10T10:23:14-06:00"
     },
     {
-      "track": "スキャンダルの香り (Scent of Scandal)",
-      "artist": "Retro City Pop",
-      "album": "Groove Memoirs",
-      "spotify_url": "https://open.spotify.com/track/3ko8LEgbIEv4KC8WBFd3Vg",
-      "duration_ms": 162759,
-      "played_at": "2026-12-10T10:03:29-06:00"
+      "track": "Healing",
+      "artist": "Kaylee Rose",
+      "album": "Healing",
+      "spotify_url": "https://open.spotify.com/track/3HyJHE2iWulPCvcvnP0NSN",
+      "duration_ms": 183379,
+      "played_at": "2026-12-10T10:20:22-06:00"
     },
     {
-      "track": "Cooped Up / Return Of The Mack",
-      "artist": "Post Malone, Mark Morrison, Sickick",
-      "album": "Cooped Up / Return Of The Mack",
-      "spotify_url": "https://open.spotify.com/track/6Ole34qqbgkZ60IyrcVm7e",
-      "duration_ms": 127253,
-      "played_at": "2026-12-10T10:00:45-06:00"
+      "track": "Hate My Guts",
+      "artist": "Knox",
+      "album": "How To Lose A Girl in 7 Songs",
+      "spotify_url": "https://open.spotify.com/track/14OzKjfg9NvpnJzPzr5GFE",
+      "duration_ms": 148877,
+      "played_at": "2026-12-10T10:17:18-06:00"
     },
     {
-      "track": "There for You",
-      "artist": "Martin Garrix, Troye Sivan",
-      "album": "There for You",
-      "spotify_url": "https://open.spotify.com/track/6jA8HL9i4QGzsj6fjoxp8Y",
-      "duration_ms": 221904,
-      "played_at": "2026-12-10T09:58:38-06:00"
+      "track": "places to be",
+      "artist": "Fred again.., Anderson .Paak, CHIKA",
+      "album": "ten days",
+      "spotify_url": "https://open.spotify.com/track/1qfJ6OvxrspQTmcvdIEoX6",
+      "duration_ms": 226677,
+      "played_at": "2026-12-10T10:14:49-06:00"
     },
     {
-      "track": "Dear Maria, Count Me In",
-      "artist": "All Time Low",
-      "album": "So Wrong, It's Right",
-      "spotify_url": "https://open.spotify.com/track/0JJP0IS4w0fJx01EcrfkDe",
-      "duration_ms": 182826,
-      "played_at": "2026-12-10T09:54:55-06:00"
+      "track": "Welcome to My Life",
+      "artist": "Simple Plan",
+      "album": "Still Not Getting Any...",
+      "spotify_url": "https://open.spotify.com/track/714Lw0m2SmCEhKSPw0Dn8J",
+      "duration_ms": 206773,
+      "played_at": "2026-12-10T10:11:02-06:00"
     }
   ]
 }
