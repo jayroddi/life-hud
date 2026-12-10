@@ -1,16 +1,48 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "100 Years",
-  "artist": "Five For Fighting",
-  "album": "The Battle for Everything",
+  "track": "Don't Go Breaking My Heart",
+  "artist": "Elton John, Kiki Dee",
+  "album": "Rock Of The Westies",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/2lFlveK1y13WWp3vnQtrr3",
-  "progress_ms": 22954,
-  "duration_ms": 244600,
+  "spotify_url": "https://open.spotify.com/track/7HW5WIw7ZgZORCzUxv5gW5",
+  "progress_ms": 124320,
+  "duration_ms": 275440,
   "played_at": null,
-  "updated_at": "2026-12-10T13:22:50-06:00",
+  "updated_at": "2026-12-10T13:37:51-06:00",
   "recent": [
+    {
+      "track": "Our Love",
+      "artist": "Coheed and Cambria",
+      "album": "Vaxis II: A Window of the Waking Mind",
+      "spotify_url": "https://open.spotify.com/track/3exyaid28kmnxKMJNMfYSE",
+      "duration_ms": 148657,
+      "played_at": "2026-12-10T13:35:46-06:00"
+    },
+    {
+      "track": "Fall For You",
+      "artist": "Secondhand Serenade",
+      "album": "A Twist In My Story",
+      "spotify_url": "https://open.spotify.com/track/0bJ7Fs6uqdILGFy8O7Stz7",
+      "duration_ms": 183586,
+      "played_at": "2026-12-10T13:33:17-06:00"
+    },
+    {
+      "track": "The Promise",
+      "artist": "When In Rome",
+      "album": "When In Rome",
+      "spotify_url": "https://open.spotify.com/track/48p5E25cFPanxuwCTmTpuL",
+      "duration_ms": 220960,
+      "played_at": "2026-12-10T13:30:12-06:00"
+    },
+    {
+      "track": "100 Years",
+      "artist": "Five For Fighting",
+      "album": "The Battle for Everything",
+      "spotify_url": "https://open.spotify.com/track/2lFlveK1y13WWp3vnQtrr3",
+      "duration_ms": 244600,
+      "played_at": "2026-12-10T13:26:31-06:00"
+    },
     {
       "track": "Sorry for Now",
       "artist": "Linkin Park",
@@ -18,38 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/34isqXjbTstbYwl2MfdzDq",
       "duration_ms": 203653,
       "played_at": "2026-12-10T13:22:26-06:00"
-    },
-    {
-      "track": "Yellow",
-      "artist": "Coldplay",
-      "album": "Parachutes",
-      "spotify_url": "https://open.spotify.com/track/3AJwUDP919kvQ9QcozQPxg",
-      "duration_ms": 266773,
-      "played_at": "2026-12-10T13:19:02-06:00"
-    },
-    {
-      "track": "ANABOLIC SPUDSMAN",
-      "artist": "Bilmuri, Spencer Stewart",
-      "album": "GOBLIN HOURS",
-      "spotify_url": "https://open.spotify.com/track/2ZNnF1YqMZiZjJYUKa2Be9",
-      "duration_ms": 200181,
-      "played_at": "2026-12-10T13:14:34-06:00"
-    },
-    {
-      "track": "Yellow",
-      "artist": "Coldplay",
-      "album": "Parachutes",
-      "spotify_url": "https://open.spotify.com/track/3AJwUDP919kvQ9QcozQPxg",
-      "duration_ms": 266773,
-      "played_at": "2026-12-10T13:10:29-06:00"
-    },
-    {
-      "track": "ANABOLIC SPUDSMAN",
-      "artist": "Bilmuri, Spencer Stewart",
-      "album": "GOBLIN HOURS",
-      "spotify_url": "https://open.spotify.com/track/2ZNnF1YqMZiZjJYUKa2Be9",
-      "duration_ms": 200181,
-      "played_at": "2026-12-10T13:07:48-06:00"
     }
   ]
 }
