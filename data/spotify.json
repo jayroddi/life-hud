@@ -1,16 +1,48 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "My Old Ways",
-  "artist": "Tame Impala",
-  "album": "Deadbeat",
+  "track": "Cameras",
+  "artist": "Wiz Khalifa",
+  "album": "Rolling Papers",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/4whkhyXTrTgHKZzkUvdwoq",
-  "progress_ms": 264792,
-  "duration_ms": 298783,
+  "spotify_url": "https://open.spotify.com/track/0Swx0M6iLt0Lr5nN33YCEB",
+  "progress_ms": 197808,
+  "duration_ms": 269280,
   "played_at": null,
-  "updated_at": "2026-12-10T12:18:16-06:00",
+  "updated_at": "2026-12-10T12:33:17-06:00",
   "recent": [
+    {
+      "track": "The Anthem",
+      "artist": "Good Charlotte",
+      "album": "The Young and The Hopeless",
+      "spotify_url": "https://open.spotify.com/track/0BRHnOFm6sjxN1i9LJrUDu",
+      "duration_ms": 175093,
+      "played_at": "2026-12-10T12:29:58-06:00"
+    },
+    {
+      "track": "One in a Million（百万分の一）",
+      "artist": "Japanese City Pop",
+      "album": "Shibuya Special（渋谷スペシャル）",
+      "spotify_url": "https://open.spotify.com/track/2gn9kw1sK7iP7MRrNX6U0V",
+      "duration_ms": 117975,
+      "played_at": "2026-12-10T12:27:03-06:00"
+    },
+    {
+      "track": "Flower In A Hurricane (feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard) [From GTAVI: Original Score]",
+      "artist": "Justice, Tame Impala, SZA, Grand Theft Auto VI, King Gizzard & The Lizard Wizard",
+      "album": "Flower In A Hurricane (feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard) [From GTAVI: Original Score]",
+      "spotify_url": "https://open.spotify.com/track/4HCOHRCSQelz2GPX8iTamO",
+      "duration_ms": 224877,
+      "played_at": "2026-12-10T12:25:04-06:00"
+    },
+    {
+      "track": "My Old Ways",
+      "artist": "Tame Impala",
+      "album": "Deadbeat",
+      "spotify_url": "https://open.spotify.com/track/4whkhyXTrTgHKZzkUvdwoq",
+      "duration_ms": 298783,
+      "played_at": "2026-12-10T12:18:50-06:00"
+    },
     {
       "track": "You're My Better Half",
       "artist": "Keith Urban",
@@ -18,38 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/4C2eMvzGAzSDMjXrZeh2M2",
       "duration_ms": 252600,
       "played_at": "2026-12-10T12:07:03-06:00"
-    },
-    {
-      "track": "Can't Be Broken",
-      "artist": "Lil Wayne",
-      "album": "Tha Carter V",
-      "spotify_url": "https://open.spotify.com/track/5cGpjfgAvidLy6znwkCxkP",
-      "duration_ms": 193243,
-      "played_at": "2026-12-10T12:03:17-06:00"
-    },
-    {
-      "track": "Art Of War",
-      "artist": "Anberlin",
-      "album": "Dark Is The Way, Light Is A Place",
-      "spotify_url": "https://open.spotify.com/track/30aKW6aMkaaJvNLfD2Sua9",
-      "duration_ms": 283693,
-      "played_at": "2026-12-10T12:00:04-06:00"
-    },
-    {
-      "track": "That's What You Get",
-      "artist": "Paramore",
-      "album": "Riot!",
-      "spotify_url": "https://open.spotify.com/track/0UY4FvG4f9JI6kBR1BlWrZ",
-      "duration_ms": 220480,
-      "played_at": "2026-12-10T11:51:44-06:00"
-    },
-    {
-      "track": "The Mixed Tape - 2015 Remastered",
-      "artist": "Jack's Mannequin",
-      "album": "Everything In Transit",
-      "spotify_url": "https://open.spotify.com/track/4NaPX1b3NsQqJrrAwkkvVc",
-      "duration_ms": 194440,
-      "played_at": "2026-12-10T11:48:03-06:00"
     }
   ]
 }
