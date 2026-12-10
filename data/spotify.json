@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "In My Car",
-  "artist": "The Pack",
-  "album": "Based Boys",
+  "track": "What You Know",
+  "artist": "T.I.",
+  "album": "King",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/3SN9L4I3GZ9K2XB1Us7wQX",
-  "progress_ms": 120998,
-  "duration_ms": 212040,
+  "spotify_url": "https://open.spotify.com/track/0CAJdthKDdRjB2h8YOguN6",
+  "progress_ms": 268300,
+  "duration_ms": 274333,
   "played_at": null,
-  "updated_at": "2026-12-10T09:02:51-06:00",
+  "updated_at": "2026-12-10T09:18:10-06:00",
   "recent": [
     {
-      "track": "Waiting for the End",
-      "artist": "Linkin Park",
-      "album": "A Thousand Suns",
-      "spotify_url": "https://open.spotify.com/track/1V4Bq9kYHMk9yILUp5z3o3",
-      "duration_ms": 231680,
-      "played_at": "2026-12-10T09:00:50-06:00"
+      "track": "Saudade (When We Are Born)",
+      "artist": "Ólafur Arnalds",
+      "album": "Saudade (When We Are Born)",
+      "spotify_url": "https://open.spotify.com/track/1ijwLR1iybtxaUbasUj7kJ",
+      "duration_ms": 150000,
+      "played_at": "2026-12-10T09:14:04-06:00"
     },
     {
-      "track": "Unbelievable",
-      "artist": "Owl City, Hanson",
-      "album": "Mobile Orchestra",
-      "spotify_url": "https://open.spotify.com/track/6vysCzjEwFF4flCw3d6DeO",
-      "duration_ms": 193493,
-      "played_at": "2026-12-10T08:56:57-06:00"
+      "track": "Free",
+      "artist": "Zac Brown Band",
+      "album": "The Foundation",
+      "spotify_url": "https://open.spotify.com/track/4BaAxwS4VoeCYk9TuXQs7f",
+      "duration_ms": 228653,
+      "played_at": "2026-12-10T09:13:41-06:00"
     },
     {
-      "track": "Tom and Jerry",
-      "artist": "John Mayer",
-      "album": "Tom and Jerry",
-      "spotify_url": "https://open.spotify.com/track/071WCTT7JXeHRFjMMX5MaT",
-      "duration_ms": 231554,
-      "played_at": "2026-12-10T08:53:43-06:00"
+      "track": "iloveitiloveitiloveit",
+      "artist": "Bella Kay",
+      "album": "iloveitiloveitiloveit",
+      "spotify_url": "https://open.spotify.com/track/5IMpnpD0tQVcqWlVIgtAtV",
+      "duration_ms": 183237,
+      "played_at": "2026-12-10T09:09:52-06:00"
     },
     {
-      "track": "Addicted",
-      "artist": "Loveless",
-      "album": "Addicted",
-      "spotify_url": "https://open.spotify.com/track/1wME3ehspI78cgK8JVm5cb",
-      "duration_ms": 175836,
-      "played_at": "2026-12-10T08:49:51-06:00"
+      "track": "MR HIM",
+      "artist": "T.I.",
+      "album": "KILL THE KING",
+      "spotify_url": "https://open.spotify.com/track/0HfqYUxztFdDvBKoiDQRAC",
+      "duration_ms": 145292,
+      "played_at": "2026-12-10T09:06:48-06:00"
     },
     {
-      "track": "Miss Myself",
-      "artist": "Justice Der",
-      "album": "Miss Myself",
-      "spotify_url": "https://open.spotify.com/track/34Q8bSPvbnIJombpyrwRLB",
-      "duration_ms": 248975,
-      "played_at": "2026-12-10T08:34:37-06:00"
+      "track": "In My Car",
+      "artist": "The Pack",
+      "album": "Based Boys",
+      "spotify_url": "https://open.spotify.com/track/3SN9L4I3GZ9K2XB1Us7wQX",
+      "duration_ms": 212040,
+      "played_at": "2026-12-10T09:04:22-06:00"
     }
   ]
 }
