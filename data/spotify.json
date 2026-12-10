@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "PAUSED",
-  "track": "Blame It on the Boogie",
-  "artist": "The Jacksons",
-  "album": "The Essential Michael Jackson",
+  "track": "The Only Exception",
+  "artist": "Paramore",
+  "album": "Brand New Eyes",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/0ryUadrXsahO3mASlKUJlT",
-  "progress_ms": 56422,
-  "duration_ms": 215030,
+  "spotify_url": "https://open.spotify.com/track/7JIuqL4ZqkpfGKQhYlrirs",
+  "progress_ms": 136628,
+  "duration_ms": 267653,
   "played_at": null,
-  "updated_at": "2026-12-09T16:45:29-06:00",
+  "updated_at": "2026-12-09T18:53:51-06:00",
   "recent": [
     {
-      "track": "Clarity",
-      "artist": "John Mayer",
-      "album": "Heavier Things",
-      "spotify_url": "https://open.spotify.com/track/6atVS7UZBxoyJkkteM62u5",
-      "duration_ms": 271760,
-      "played_at": "2026-12-09T16:44:10-06:00"
+      "track": "I'm Just Ken",
+      "artist": "Ryan Gosling",
+      "album": "Barbie The Album",
+      "spotify_url": "https://open.spotify.com/track/3zXIvb4nZ3cTdT8CsbTy3U",
+      "duration_ms": 222633,
+      "played_at": "2026-12-09T18:49:55-06:00"
     },
     {
-      "track": "Come Clean",
-      "artist": "Our Last Night",
-      "album": "Covers Only, Vol. 2",
-      "spotify_url": "https://open.spotify.com/track/6S7IOZXpxbJbBlloaaq8M4",
-      "duration_ms": 210889,
-      "played_at": "2026-12-09T16:39:38-06:00"
+      "track": "I'm The Problem",
+      "artist": "Morgan Wallen",
+      "album": "I’m The Problem",
+      "spotify_url": "https://open.spotify.com/track/7AeM1BGYM7emrqmQn1PuWv",
+      "duration_ms": 177811,
+      "played_at": "2026-12-09T18:46:12-06:00"
     },
     {
-      "track": "Empty",
-      "artist": "The Click Five",
-      "album": "Modern Minds and Pastimes (U.S. Version)",
-      "spotify_url": "https://open.spotify.com/track/1BpKRlkvDwm9p3jMipq33N",
-      "duration_ms": 241253,
-      "played_at": "2026-12-09T16:36:07-06:00"
+      "track": "Burn it Down (feat. Leon Bridges)",
+      "artist": "Shaboozey, Leon Bridges",
+      "album": "Burn It Down (feat. Leon Bridges)",
+      "spotify_url": "https://open.spotify.com/track/4xej9vaOrovFRzZVKr8KlF",
+      "duration_ms": 251032,
+      "played_at": "2026-12-09T18:43:04-06:00"
     },
     {
-      "track": "Lightning Fields (feat. k.d. lang)",
-      "artist": "The Killers, k.d. lang",
-      "album": "Imploding The Mirage",
-      "spotify_url": "https://open.spotify.com/track/1ChiuzvTurrCFwL1GxxUaW",
-      "duration_ms": 258266,
-      "played_at": "2026-12-09T16:32:05-06:00"
+      "track": "Burn it Down (feat. Leon Bridges)",
+      "artist": "Shaboozey, Leon Bridges",
+      "album": "Burn It Down (feat. Leon Bridges)",
+      "spotify_url": "https://open.spotify.com/track/4xej9vaOrovFRzZVKr8KlF",
+      "duration_ms": 251032,
+      "played_at": "2026-12-09T17:38:16-06:00"
     },
     {
-      "track": "Sunflower - Spider-Man: Into the Spider-Verse",
-      "artist": "Post Malone, Swae Lee",
-      "album": "Spider-Man: Into the Spider-Verse (Soundtrack From & Inspired by the Motion Picture)",
-      "spotify_url": "https://open.spotify.com/track/3KkXRkHbMCARz0aVfEt68P",
-      "duration_ms": 158040,
-      "played_at": "2026-12-09T16:23:21-06:00"
+      "track": "Home",
+      "artist": "Josh Fawaz",
+      "album": "On Repeat",
+      "spotify_url": "https://open.spotify.com/track/5jlKV0dR9nxOlqLSjqUctj",
+      "duration_ms": 182219,
+      "played_at": "2026-12-09T17:37:43-06:00"
     }
   ]
 }
