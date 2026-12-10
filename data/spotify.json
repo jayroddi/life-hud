@@ -1,16 +1,24 @@
 {
   "is_sample": false,
   "status": "RECENT",
-  "track": "Fire Fly",
-  "artist": "Childish Gambino",
-  "album": "Camp",
+  "track": "There Is",
+  "artist": "Box Car Racer",
+  "album": "Box Car Racer",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/2O0rIAtaJj77UMZUGtlg3T",
+  "spotify_url": "https://open.spotify.com/track/3oQggzwBp8hqUwgoUcb3wJ",
   "progress_ms": null,
-  "duration_ms": 203053,
-  "played_at": "2026-12-09T21:39:06-06:00",
-  "updated_at": "2026-12-09T21:49:24-06:00",
+  "duration_ms": 196600,
+  "played_at": "2026-12-10T00:08:38-06:00",
+  "updated_at": "2026-12-10T00:49:30-06:00",
   "recent": [
+    {
+      "track": "There Is",
+      "artist": "Box Car Racer",
+      "album": "Box Car Racer",
+      "spotify_url": "https://open.spotify.com/track/3oQggzwBp8hqUwgoUcb3wJ",
+      "duration_ms": 196600,
+      "played_at": "2026-12-10T00:08:38-06:00"
+    },
     {
       "track": "Fire Fly",
       "artist": "Childish Gambino",
@@ -42,14 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/5cbpoIu3YjoOwbBDGUEp3P",
       "duration_ms": 267720,
       "played_at": "2026-12-09T21:31:03-06:00"
-    },
-    {
-      "track": "Car Radio",
-      "artist": "Twenty One Pilots",
-      "album": "Vessel",
-      "spotify_url": "https://open.spotify.com/track/5cbpoIu3YjoOwbBDGUEp3P",
-      "duration_ms": 267720,
-      "played_at": "2026-12-09T20:49:55-06:00"
     }
   ]
 }
