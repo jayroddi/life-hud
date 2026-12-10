@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "True - 2003 Remaster",
-  "artist": "Spandau Ballet",
-  "album": "True (Special Edition)",
+  "track": "Welcome to My Life",
+  "artist": "Simple Plan",
+  "album": "Still Not Getting Any...",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/10I09MLZCY4pK37XxAfkw0",
-  "progress_ms": 301151,
-  "duration_ms": 393386,
+  "spotify_url": "https://open.spotify.com/track/714Lw0m2SmCEhKSPw0Dn8J",
+  "progress_ms": 183768,
+  "duration_ms": 206773,
   "played_at": null,
-  "updated_at": "2026-12-10T09:47:06-06:00",
+  "updated_at": "2026-12-10T10:10:39-06:00",
   "recent": [
     {
-      "track": "Closer To The Edge",
-      "artist": "Thirty Seconds To Mars",
-      "album": "This Is War (Deluxe)",
-      "spotify_url": "https://open.spotify.com/track/1V82d4T5gadqzboNVWKcMj",
-      "duration_ms": 273466,
-      "played_at": "2026-12-10T09:42:04-06:00"
+      "track": "Grow Old with Grace",
+      "artist": "The Script",
+      "album": "The User's Guide to Being Human",
+      "spotify_url": "https://open.spotify.com/track/2e6nSuU0q9e8XWE2qJ059R",
+      "duration_ms": 245066,
+      "played_at": "2026-12-10T10:07:34-06:00"
     },
     {
-      "track": "This Is America",
-      "artist": "Childish Gambino",
-      "album": "This Is America",
-      "spotify_url": "https://open.spotify.com/track/0b9oOr2ZgvyQu88wzixux9",
-      "duration_ms": 225773,
-      "played_at": "2026-12-10T09:37:30-06:00"
+      "track": "スキャンダルの香り (Scent of Scandal)",
+      "artist": "Retro City Pop",
+      "album": "Groove Memoirs",
+      "spotify_url": "https://open.spotify.com/track/3ko8LEgbIEv4KC8WBFd3Vg",
+      "duration_ms": 162759,
+      "played_at": "2026-12-10T10:03:29-06:00"
     },
     {
-      "track": "23",
-      "artist": "Sam Hunt",
-      "album": "23",
-      "spotify_url": "https://open.spotify.com/track/4PuAqZlL1tkidkuxfDlLbF",
-      "duration_ms": 179720,
-      "played_at": "2026-12-10T09:33:43-06:00"
+      "track": "Cooped Up / Return Of The Mack",
+      "artist": "Post Malone, Mark Morrison, Sickick",
+      "album": "Cooped Up / Return Of The Mack",
+      "spotify_url": "https://open.spotify.com/track/6Ole34qqbgkZ60IyrcVm7e",
+      "duration_ms": 127253,
+      "played_at": "2026-12-10T10:00:45-06:00"
     },
     {
-      "track": "Messy",
-      "artist": "Lola Young",
-      "album": "Messy",
-      "spotify_url": "https://open.spotify.com/track/3SKH53SPQbEnZR4cJPVaz2",
-      "duration_ms": 284068,
-      "played_at": "2026-12-10T09:30:43-06:00"
+      "track": "There for You",
+      "artist": "Martin Garrix, Troye Sivan",
+      "album": "There for You",
+      "spotify_url": "https://open.spotify.com/track/6jA8HL9i4QGzsj6fjoxp8Y",
+      "duration_ms": 221904,
+      "played_at": "2026-12-10T09:58:38-06:00"
     },
     {
-      "track": "Blackout",
-      "artist": "Linkin Park",
-      "album": "A Thousand Suns",
-      "spotify_url": "https://open.spotify.com/track/0uIDQUwQmUltzyozMSezwQ",
-      "duration_ms": 279453,
-      "played_at": "2026-12-10T09:25:59-06:00"
+      "track": "Dear Maria, Count Me In",
+      "artist": "All Time Low",
+      "album": "So Wrong, It's Right",
+      "spotify_url": "https://open.spotify.com/track/0JJP0IS4w0fJx01EcrfkDe",
+      "duration_ms": 182826,
+      "played_at": "2026-12-10T09:54:55-06:00"
     }
   ]
 }
