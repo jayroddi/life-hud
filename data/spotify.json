@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "Carnival of the Animals, R. 125: The Swan",
-  "artist": "Camille Saint-Saëns, Philippe Entremont, Gaby Casadesus, Yo-Yo Ma, Michel Cerruti, Michel Cals, Régis Pasquier, Yan Pascal Tortelier, Gabin Lauridon, Gerard Causse, Alain Marion, Michel Arrignon",
-  "album": "Saint-Saëns: Organ Symphony; Bacchanale; Danse Macabre; Carnaval des Animaux",
+  "track": "In My Car",
+  "artist": "The Pack",
+  "album": "Based Boys",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/0DxTEuqiERU7W4Cfy6IeLa",
-  "progress_ms": 184706,
-  "duration_ms": 184706,
+  "spotify_url": "https://open.spotify.com/track/3SN9L4I3GZ9K2XB1Us7wQX",
+  "progress_ms": 120998,
+  "duration_ms": 212040,
   "played_at": null,
-  "updated_at": "2026-12-10T07:58:54-06:00",
+  "updated_at": "2026-12-10T09:02:51-06:00",
   "recent": [
     {
-      "track": "recently,",
-      "artist": "Liana Flores",
-      "album": "recently",
-      "spotify_url": "https://open.spotify.com/track/0N8U764DCHQBM2cOSA7CiT",
-      "duration_ms": 175288,
-      "played_at": "2026-12-10T07:55:49-06:00"
+      "track": "Waiting for the End",
+      "artist": "Linkin Park",
+      "album": "A Thousand Suns",
+      "spotify_url": "https://open.spotify.com/track/1V4Bq9kYHMk9yILUp5z3o3",
+      "duration_ms": 231680,
+      "played_at": "2026-12-10T09:00:50-06:00"
     },
     {
-      "track": "Close to You",
+      "track": "Unbelievable",
+      "artist": "Owl City, Hanson",
+      "album": "Mobile Orchestra",
+      "spotify_url": "https://open.spotify.com/track/6vysCzjEwFF4flCw3d6DeO",
+      "duration_ms": 193493,
+      "played_at": "2026-12-10T08:56:57-06:00"
+    },
+    {
+      "track": "Tom and Jerry",
+      "artist": "John Mayer",
+      "album": "Tom and Jerry",
+      "spotify_url": "https://open.spotify.com/track/071WCTT7JXeHRFjMMX5MaT",
+      "duration_ms": 231554,
+      "played_at": "2026-12-10T08:53:43-06:00"
+    },
+    {
+      "track": "Addicted",
+      "artist": "Loveless",
+      "album": "Addicted",
+      "spotify_url": "https://open.spotify.com/track/1wME3ehspI78cgK8JVm5cb",
+      "duration_ms": 175836,
+      "played_at": "2026-12-10T08:49:51-06:00"
+    },
+    {
+      "track": "Miss Myself",
       "artist": "Justice Der",
-      "album": "Close to You",
-      "spotify_url": "https://open.spotify.com/track/4CTgUidchJ71NULTY39lqk",
-      "duration_ms": 260571,
-      "played_at": "2026-12-10T07:52:53-06:00"
-    },
-    {
-      "track": "There Is",
-      "artist": "Box Car Racer",
-      "album": "Box Car Racer",
-      "spotify_url": "https://open.spotify.com/track/3oQggzwBp8hqUwgoUcb3wJ",
-      "duration_ms": 196600,
-      "played_at": "2026-12-10T07:45:25-06:00"
-    },
-    {
-      "track": "The Great Escape",
-      "artist": "BOYS LIKE GIRLS",
-      "album": "Boys Like Girls",
-      "spotify_url": "https://open.spotify.com/track/56Tl3UgyZTqfZtvFNS31wm",
-      "duration_ms": 206520,
-      "played_at": "2026-12-10T07:42:08-06:00"
-    },
-    {
-      "track": "The Great Escape",
-      "artist": "BOYS LIKE GIRLS",
-      "album": "Boys Like Girls",
-      "spotify_url": "https://open.spotify.com/track/56Tl3UgyZTqfZtvFNS31wm",
-      "duration_ms": 206520,
-      "played_at": "2026-12-10T02:10:03-06:00"
+      "album": "Miss Myself",
+      "spotify_url": "https://open.spotify.com/track/34Q8bSPvbnIJombpyrwRLB",
+      "duration_ms": 248975,
+      "played_at": "2026-12-10T08:34:37-06:00"
     }
   ]
 }
