@@ -1,16 +1,40 @@
 {
   "is_sample": false,
-  "status": "PLAYING",
-  "track": "RANT",
-  "artist": "T.I.",
-  "album": "KILL THE KING",
+  "status": "RECENT",
+  "track": "There It Go (The Whistle Song)",
+  "artist": "Juelz Santana",
+  "album": "What The Game's Been Missing!",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/3VkcmU2lWinjkMKTPX9Wpr",
-  "progress_ms": 103431,
-  "duration_ms": 216056,
-  "played_at": null,
-  "updated_at": "2026-12-10T13:59:28-06:00",
+  "spotify_url": "https://open.spotify.com/track/0f7gbjwkZOs9loj2fr0lGH",
+  "progress_ms": null,
+  "duration_ms": 180493,
+  "played_at": "2026-12-10T14:04:52-06:00",
+  "updated_at": "2026-12-10T14:14:29-06:00",
   "recent": [
+    {
+      "track": "There It Go (The Whistle Song)",
+      "artist": "Juelz Santana",
+      "album": "What The Game's Been Missing!",
+      "spotify_url": "https://open.spotify.com/track/0f7gbjwkZOs9loj2fr0lGH",
+      "duration_ms": 180493,
+      "played_at": "2026-12-10T14:04:52-06:00"
+    },
+    {
+      "track": "RANT",
+      "artist": "T.I.",
+      "album": "KILL THE KING",
+      "spotify_url": "https://open.spotify.com/track/3VkcmU2lWinjkMKTPX9Wpr",
+      "duration_ms": 216056,
+      "played_at": "2026-12-10T14:03:52-06:00"
+    },
+    {
+      "track": "RANT",
+      "artist": "T.I.",
+      "album": "KILL THE KING",
+      "spotify_url": "https://open.spotify.com/track/3VkcmU2lWinjkMKTPX9Wpr",
+      "duration_ms": 216056,
+      "played_at": "2026-12-10T14:03:33-06:00"
+    },
     {
       "track": "LET 'EM KNOW",
       "artist": "T.I.",
@@ -26,30 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/0axf2CGpDvy8FOZeOQNTrT",
       "duration_ms": 162933,
       "played_at": "2026-12-10T13:54:47-06:00"
-    },
-    {
-      "track": "My Own Soul’s Warning",
-      "artist": "The Killers",
-      "album": "Imploding The Mirage",
-      "spotify_url": "https://open.spotify.com/track/5NnQpVPJKpFdGFkIdY1Gds",
-      "duration_ms": 274453,
-      "played_at": "2026-12-10T13:52:04-06:00"
-    },
-    {
-      "track": "Punk Rock Kid",
-      "artist": "Love Angeles",
-      "album": "AI Killed the Rockstar",
-      "spotify_url": "https://open.spotify.com/track/4kyOzzObVH9GsSkRp1YmU1",
-      "duration_ms": 188215,
-      "played_at": "2026-12-10T13:47:29-06:00"
-    },
-    {
-      "track": "Backslide",
-      "artist": "The Strike",
-      "album": "Backslide",
-      "spotify_url": "https://open.spotify.com/track/3kdd7AimavOw9LIBW2nyTd",
-      "duration_ms": 238008,
-      "played_at": "2026-12-10T13:44:20-06:00"
     }
   ]
 }
