@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "Don't Go Breaking My Heart",
-  "artist": "Elton John, Kiki Dee",
-  "album": "Rock Of The Westies",
+  "track": "RANT",
+  "artist": "T.I.",
+  "album": "KILL THE KING",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/7HW5WIw7ZgZORCzUxv5gW5",
-  "progress_ms": 124320,
-  "duration_ms": 275440,
+  "spotify_url": "https://open.spotify.com/track/3VkcmU2lWinjkMKTPX9Wpr",
+  "progress_ms": 103431,
+  "duration_ms": 216056,
   "played_at": null,
-  "updated_at": "2026-12-10T13:37:51-06:00",
+  "updated_at": "2026-12-10T13:59:28-06:00",
   "recent": [
     {
-      "track": "Our Love",
-      "artist": "Coheed and Cambria",
-      "album": "Vaxis II: A Window of the Waking Mind",
-      "spotify_url": "https://open.spotify.com/track/3exyaid28kmnxKMJNMfYSE",
-      "duration_ms": 148657,
-      "played_at": "2026-12-10T13:35:46-06:00"
+      "track": "LET 'EM KNOW",
+      "artist": "T.I.",
+      "album": "KILL THE KING",
+      "spotify_url": "https://open.spotify.com/track/2bEJzpYXKavRGhdqF6n2MX",
+      "duration_ms": 175665,
+      "played_at": "2026-12-10T13:57:43-06:00"
     },
     {
-      "track": "Fall For You",
-      "artist": "Secondhand Serenade",
-      "album": "A Twist In My Story",
-      "spotify_url": "https://open.spotify.com/track/0bJ7Fs6uqdILGFy8O7Stz7",
-      "duration_ms": 183586,
-      "played_at": "2026-12-10T13:33:17-06:00"
+      "track": "Long Story Short",
+      "artist": "Gareth",
+      "album": "Long Story Short",
+      "spotify_url": "https://open.spotify.com/track/0axf2CGpDvy8FOZeOQNTrT",
+      "duration_ms": 162933,
+      "played_at": "2026-12-10T13:54:47-06:00"
     },
     {
-      "track": "The Promise",
-      "artist": "When In Rome",
-      "album": "When In Rome",
-      "spotify_url": "https://open.spotify.com/track/48p5E25cFPanxuwCTmTpuL",
-      "duration_ms": 220960,
-      "played_at": "2026-12-10T13:30:12-06:00"
+      "track": "My Own Soul’s Warning",
+      "artist": "The Killers",
+      "album": "Imploding The Mirage",
+      "spotify_url": "https://open.spotify.com/track/5NnQpVPJKpFdGFkIdY1Gds",
+      "duration_ms": 274453,
+      "played_at": "2026-12-10T13:52:04-06:00"
     },
     {
-      "track": "100 Years",
-      "artist": "Five For Fighting",
-      "album": "The Battle for Everything",
-      "spotify_url": "https://open.spotify.com/track/2lFlveK1y13WWp3vnQtrr3",
-      "duration_ms": 244600,
-      "played_at": "2026-12-10T13:26:31-06:00"
+      "track": "Punk Rock Kid",
+      "artist": "Love Angeles",
+      "album": "AI Killed the Rockstar",
+      "spotify_url": "https://open.spotify.com/track/4kyOzzObVH9GsSkRp1YmU1",
+      "duration_ms": 188215,
+      "played_at": "2026-12-10T13:47:29-06:00"
     },
     {
-      "track": "Sorry for Now",
-      "artist": "Linkin Park",
-      "album": "One More Light",
-      "spotify_url": "https://open.spotify.com/track/34isqXjbTstbYwl2MfdzDq",
-      "duration_ms": 203653,
-      "played_at": "2026-12-10T13:22:26-06:00"
+      "track": "Backslide",
+      "artist": "The Strike",
+      "album": "Backslide",
+      "spotify_url": "https://open.spotify.com/track/3kdd7AimavOw9LIBW2nyTd",
+      "duration_ms": 238008,
+      "played_at": "2026-12-10T13:44:20-06:00"
     }
   ]
 }
