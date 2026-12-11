@@ -1,55 +1,55 @@
 {
   "is_sample": false,
-  "status": "RECENT",
-  "track": "Loser",
-  "artist": "Tame Impala",
-  "album": "Deadbeat",
+  "status": "PLAYING",
+  "track": "Paris - FKYA Remix",
+  "artist": "The Chainsmokers, FKYA",
+  "album": "Paris (Remixes)",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/7bxaFZ1O3cHkgLKMsdC3xR",
-  "progress_ms": null,
-  "duration_ms": 223069,
-  "played_at": "2026-12-11T12:29:43-06:00",
-  "updated_at": "2026-12-11T12:29:58-06:00",
+  "spotify_url": "https://open.spotify.com/track/40120Gj8DGFiTb4h1ElwF9",
+  "progress_ms": 100754,
+  "duration_ms": 195706,
+  "played_at": null,
+  "updated_at": "2026-12-11T14:51:02-06:00",
   "recent": [
     {
-      "track": "Loser",
-      "artist": "Tame Impala",
-      "album": "Deadbeat",
-      "spotify_url": "https://open.spotify.com/track/7bxaFZ1O3cHkgLKMsdC3xR",
-      "duration_ms": 223069,
-      "played_at": "2026-12-11T12:29:43-06:00"
+      "track": "Call Me Anti-Social",
+      "artist": "New Found Glory",
+      "album": "Makes Me Sick",
+      "spotify_url": "https://open.spotify.com/track/3oAJce44KpPT0DNDtE5Vfd",
+      "duration_ms": 208380,
+      "played_at": "2026-12-11T14:49:21-06:00"
     },
     {
-      "track": "Dracula",
-      "artist": "Tame Impala",
-      "album": "Deadbeat",
-      "spotify_url": "https://open.spotify.com/track/1NXbNEAcPvY5G1xvfN57aA",
-      "duration_ms": 205308,
-      "played_at": "2026-12-11T12:28:43-06:00"
+      "track": "Link's Memory 'Zelda's Awakening' (From \"The Legend of Zelda: Breath of the Wild\") [Piano Version]",
+      "artist": "Streaming Music Studios",
+      "album": "The Legend of Zelda: Breath of the Wild - A Piano Collection",
+      "spotify_url": "https://open.spotify.com/track/791YdmkZ9NFbuCID1LpuzV",
+      "duration_ms": 123155,
+      "played_at": "2026-12-11T14:45:52-06:00"
     },
     {
-      "track": "No Reply",
-      "artist": "Tame Impala",
-      "album": "Deadbeat",
-      "spotify_url": "https://open.spotify.com/track/5x0zW1JcdON7Zli2umGEJg",
-      "duration_ms": 215079,
-      "played_at": "2026-12-11T12:25:17-06:00"
+      "track": "T-Shirt Weather",
+      "artist": "Circa Waves",
+      "album": "Young Chasers (Deluxe)",
+      "spotify_url": "https://open.spotify.com/track/7MfNoHB8JRNbSQ8P3eAfMQ",
+      "duration_ms": 192120,
+      "played_at": "2026-12-11T14:43:48-06:00"
     },
     {
-      "track": "My Old Ways",
-      "artist": "Tame Impala",
-      "album": "Deadbeat",
-      "spotify_url": "https://open.spotify.com/track/4whkhyXTrTgHKZzkUvdwoq",
-      "duration_ms": 298783,
-      "played_at": "2026-12-11T12:21:42-06:00"
+      "track": "Art Of War",
+      "artist": "Anberlin",
+      "album": "Dark Is The Way, Light Is A Place",
+      "spotify_url": "https://open.spotify.com/track/30aKW6aMkaaJvNLfD2Sua9",
+      "duration_ms": 283693,
+      "played_at": "2026-12-11T14:40:35-06:00"
     },
     {
-      "track": "My Old Ways",
-      "artist": "Tame Impala",
-      "album": "Deadbeat",
-      "spotify_url": "https://open.spotify.com/track/4whkhyXTrTgHKZzkUvdwoq",
-      "duration_ms": 298783,
-      "played_at": "2026-12-11T12:14:50-06:00"
+      "track": "First",
+      "artist": "Cold War Kids",
+      "album": "Hold My Home",
+      "spotify_url": "https://open.spotify.com/track/3omXshBamrREltcf24gYDC",
+      "duration_ms": 200360,
+      "played_at": "2026-12-11T14:35:51-06:00"
     }
   ]
 }
