@@ -1,16 +1,48 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "Afterlife",
+  "track": "Wurl",
   "artist": "Last Dinosaurs",
-  "album": "KYORYU",
+  "album": "Wellness",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/5bSu8o80Gls8pF8RylnuPn",
-  "progress_ms": 15913,
-  "duration_ms": 195152,
+  "spotify_url": "https://open.spotify.com/track/2BHyf8453vWnB7R2LPAey5",
+  "progress_ms": 138687,
+  "duration_ms": 269933,
   "played_at": null,
-  "updated_at": "2026-12-11T10:29:49-06:00",
+  "updated_at": "2026-12-11T10:44:53-06:00",
   "recent": [
+    {
+      "track": "Not From Here",
+      "artist": "Last Dinosaurs",
+      "album": "KYORYU",
+      "spotify_url": "https://open.spotify.com/track/3SqFvFxJjhnewKTdrcysDM",
+      "duration_ms": 172500,
+      "played_at": "2026-12-11T10:42:33-06:00"
+    },
+    {
+      "track": "The Way You Are",
+      "artist": "Last Dinosaurs",
+      "album": "KYORYU",
+      "spotify_url": "https://open.spotify.com/track/5r5sF35TZ66zMyPfgMn8wj",
+      "duration_ms": 249067,
+      "played_at": "2026-12-11T10:39:41-06:00"
+    },
+    {
+      "track": "Walking On Ice",
+      "artist": "Last Dinosaurs",
+      "album": "KYORYU",
+      "spotify_url": "https://open.spotify.com/track/1cvJhsw1I99BgrOIcMLUHA",
+      "duration_ms": 163155,
+      "played_at": "2026-12-11T10:35:32-06:00"
+    },
+    {
+      "track": "Afterlife",
+      "artist": "Last Dinosaurs",
+      "album": "KYORYU",
+      "spotify_url": "https://open.spotify.com/track/5bSu8o80Gls8pF8RylnuPn",
+      "duration_ms": 195152,
+      "played_at": "2026-12-11T10:32:48-06:00"
+    },
     {
       "track": "Yin and Yang",
       "artist": "Last Dinosaurs",
@@ -18,38 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/2U9xjBkQhvYQ2KwM2mh0LZ",
       "duration_ms": 134400,
       "played_at": "2026-12-11T10:29:33-06:00"
-    },
-    {
-      "track": "Slow",
-      "artist": "Last Dinosaurs",
-      "album": "KYORYU",
-      "spotify_url": "https://open.spotify.com/track/2GTp2KBUgHZG8JsbAXLz9y",
-      "duration_ms": 265645,
-      "played_at": "2026-12-11T10:27:19-06:00"
-    },
-    {
-      "track": "I.Crawl",
-      "artist": "Childish Gambino",
-      "album": "Because the Internet",
-      "spotify_url": "https://open.spotify.com/track/11LpjG9t8CIEiDpDufY70V",
-      "duration_ms": 209473,
-      "played_at": "2026-12-11T10:19:26-06:00"
-    },
-    {
-      "track": "IV. Sweatpants",
-      "artist": "Childish Gambino, JasonMartin",
-      "album": "Because the Internet",
-      "spotify_url": "https://open.spotify.com/track/4NvXTrOSsVlCw0bFe3lKY9",
-      "duration_ms": 180675,
-      "played_at": "2026-12-11T10:15:56-06:00"
-    },
-    {
-      "track": "Dial Up",
-      "artist": "Childish Gambino",
-      "album": "Because the Internet",
-      "spotify_url": "https://open.spotify.com/track/2XWJSH29t2wiVssvn6ZJT4",
-      "duration_ms": 44536,
-      "played_at": "2026-12-11T10:12:55-06:00"
     }
   ]
 }
