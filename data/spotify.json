@@ -1,16 +1,48 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "III. Life: The Biggest Troll [Andrew Auernheimer]",
-  "artist": "Childish Gambino",
+  "track": "IV. Sweatpants",
+  "artist": "Childish Gambino, JasonMartin",
   "album": "Because the Internet",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/0cXHPADqI7N0BEQByrkmwd",
-  "progress_ms": 174660,
-  "duration_ms": 342048,
+  "spotify_url": "https://open.spotify.com/track/4NvXTrOSsVlCw0bFe3lKY9",
+  "progress_ms": 110735,
+  "duration_ms": 180675,
   "played_at": null,
-  "updated_at": "2026-12-11T09:59:43-06:00",
+  "updated_at": "2026-12-11T10:14:47-06:00",
   "recent": [
+    {
+      "track": "Dial Up",
+      "artist": "Childish Gambino",
+      "album": "Because the Internet",
+      "spotify_url": "https://open.spotify.com/track/2XWJSH29t2wiVssvn6ZJT4",
+      "duration_ms": 44536,
+      "played_at": "2026-12-11T10:12:55-06:00"
+    },
+    {
+      "track": "3005",
+      "artist": "Childish Gambino",
+      "album": "Because the Internet",
+      "spotify_url": "https://open.spotify.com/track/2X6b7zLdIxCejd6GqVcQ9M",
+      "duration_ms": 234215,
+      "played_at": "2026-12-11T10:12:10-06:00"
+    },
+    {
+      "track": "I. Flight of the Navigator",
+      "artist": "Childish Gambino",
+      "album": "Because the Internet",
+      "spotify_url": "https://open.spotify.com/track/0RDKUURGxghQIpKRpwIbpp",
+      "duration_ms": 344143,
+      "played_at": "2026-12-11T10:08:15-06:00"
+    },
+    {
+      "track": "III. Life: The Biggest Troll [Andrew Auernheimer]",
+      "artist": "Childish Gambino",
+      "album": "Because the Internet",
+      "spotify_url": "https://open.spotify.com/track/0cXHPADqI7N0BEQByrkmwd",
+      "duration_ms": 342048,
+      "played_at": "2026-12-11T10:02:31-06:00"
+    },
     {
       "track": "III. Telegraph Ave. (\"Oakland\" by Lloyd)",
       "artist": "Childish Gambino",
@@ -18,38 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/0fgosF2PWrYbyy9e7BclKz",
       "duration_ms": 210673,
       "played_at": "2026-12-11T09:56:48-06:00"
-    },
-    {
-      "track": "I. The Party",
-      "artist": "Childish Gambino",
-      "album": "Because the Internet",
-      "spotify_url": "https://open.spotify.com/track/1pYC3p85HfI8Ex1B1vzOww",
-      "duration_ms": 91292,
-      "played_at": "2026-12-11T09:53:17-06:00"
-    },
-    {
-      "track": "II. Zealots of Stockholm [Free Information]",
-      "artist": "Childish Gambino",
-      "album": "Because the Internet",
-      "spotify_url": "https://open.spotify.com/track/6f22TuMwo4G1yADTOPdJiy",
-      "duration_ms": 290705,
-      "played_at": "2026-12-11T09:51:45-06:00"
-    },
-    {
-      "track": "I. Pink Toes",
-      "artist": "Childish Gambino, Jhené Aiko",
-      "album": "Because the Internet",
-      "spotify_url": "https://open.spotify.com/track/5rmmw20qm7TDplJvyQAhIn",
-      "duration_ms": 207066,
-      "played_at": "2026-12-11T09:46:54-06:00"
-    },
-    {
-      "track": "II. No Exit",
-      "artist": "Childish Gambino",
-      "album": "Because the Internet",
-      "spotify_url": "https://open.spotify.com/track/4fjUDvbCndgYBWuYMpW894",
-      "duration_ms": 171779,
-      "played_at": "2026-12-11T09:43:26-06:00"
     }
   ]
 }
