@@ -1,16 +1,48 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "IV. Sweatpants",
-  "artist": "Childish Gambino, JasonMartin",
-  "album": "Because the Internet",
+  "track": "Afterlife",
+  "artist": "Last Dinosaurs",
+  "album": "KYORYU",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/4NvXTrOSsVlCw0bFe3lKY9",
-  "progress_ms": 110735,
-  "duration_ms": 180675,
+  "spotify_url": "https://open.spotify.com/track/5bSu8o80Gls8pF8RylnuPn",
+  "progress_ms": 15913,
+  "duration_ms": 195152,
   "played_at": null,
-  "updated_at": "2026-12-11T10:14:47-06:00",
+  "updated_at": "2026-12-11T10:29:49-06:00",
   "recent": [
+    {
+      "track": "Yin and Yang",
+      "artist": "Last Dinosaurs",
+      "album": "KYORYU",
+      "spotify_url": "https://open.spotify.com/track/2U9xjBkQhvYQ2KwM2mh0LZ",
+      "duration_ms": 134400,
+      "played_at": "2026-12-11T10:29:33-06:00"
+    },
+    {
+      "track": "Slow",
+      "artist": "Last Dinosaurs",
+      "album": "KYORYU",
+      "spotify_url": "https://open.spotify.com/track/2GTp2KBUgHZG8JsbAXLz9y",
+      "duration_ms": 265645,
+      "played_at": "2026-12-11T10:27:19-06:00"
+    },
+    {
+      "track": "I.Crawl",
+      "artist": "Childish Gambino",
+      "album": "Because the Internet",
+      "spotify_url": "https://open.spotify.com/track/11LpjG9t8CIEiDpDufY70V",
+      "duration_ms": 209473,
+      "played_at": "2026-12-11T10:19:26-06:00"
+    },
+    {
+      "track": "IV. Sweatpants",
+      "artist": "Childish Gambino, JasonMartin",
+      "album": "Because the Internet",
+      "spotify_url": "https://open.spotify.com/track/4NvXTrOSsVlCw0bFe3lKY9",
+      "duration_ms": 180675,
+      "played_at": "2026-12-11T10:15:56-06:00"
+    },
     {
       "track": "Dial Up",
       "artist": "Childish Gambino",
@@ -18,38 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/2XWJSH29t2wiVssvn6ZJT4",
       "duration_ms": 44536,
       "played_at": "2026-12-11T10:12:55-06:00"
-    },
-    {
-      "track": "3005",
-      "artist": "Childish Gambino",
-      "album": "Because the Internet",
-      "spotify_url": "https://open.spotify.com/track/2X6b7zLdIxCejd6GqVcQ9M",
-      "duration_ms": 234215,
-      "played_at": "2026-12-11T10:12:10-06:00"
-    },
-    {
-      "track": "I. Flight of the Navigator",
-      "artist": "Childish Gambino",
-      "album": "Because the Internet",
-      "spotify_url": "https://open.spotify.com/track/0RDKUURGxghQIpKRpwIbpp",
-      "duration_ms": 344143,
-      "played_at": "2026-12-11T10:08:15-06:00"
-    },
-    {
-      "track": "III. Life: The Biggest Troll [Andrew Auernheimer]",
-      "artist": "Childish Gambino",
-      "album": "Because the Internet",
-      "spotify_url": "https://open.spotify.com/track/0cXHPADqI7N0BEQByrkmwd",
-      "duration_ms": 342048,
-      "played_at": "2026-12-11T10:02:31-06:00"
-    },
-    {
-      "track": "III. Telegraph Ave. (\"Oakland\" by Lloyd)",
-      "artist": "Childish Gambino",
-      "album": "Because the Internet",
-      "spotify_url": "https://open.spotify.com/track/0fgosF2PWrYbyy9e7BclKz",
-      "duration_ms": 210673,
-      "played_at": "2026-12-11T09:56:48-06:00"
     }
   ]
 }
