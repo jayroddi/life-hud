@@ -1,16 +1,40 @@
 {
   "is_sample": false,
-  "status": "RECENT",
-  "track": "All My Friends",
-  "artist": "A Day To Remember",
-  "album": "Big Ole Album Vol. 1",
+  "status": "PLAYING",
+  "track": "Elevated",
+  "artist": "State Champs",
+  "album": "The Finer Things",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/2wdqcce0DKklq4aSD8zADU",
-  "progress_ms": null,
-  "duration_ms": 181806,
-  "played_at": "2026-12-10T21:32:08-06:00",
-  "updated_at": "2026-12-10T21:39:12-06:00",
+  "spotify_url": "https://open.spotify.com/track/64iqOy9PillC4uPIumYkqw",
+  "progress_ms": 120548,
+  "duration_ms": 209021,
+  "played_at": null,
+  "updated_at": "2026-12-10T21:54:15-06:00",
   "recent": [
+    {
+      "track": "Perfect",
+      "artist": "Hedley",
+      "album": "The Show Must Go",
+      "spotify_url": "https://open.spotify.com/track/2ir98K9reYP5iiHKLeeoXt",
+      "duration_ms": 251426,
+      "played_at": "2026-12-10T21:46:11-06:00"
+    },
+    {
+      "track": "Kick Myself",
+      "artist": "Morgan Wallen",
+      "album": "I’m The Problem",
+      "spotify_url": "https://open.spotify.com/track/50kjUO9iWqTamrb3va05hu",
+      "duration_ms": 159297,
+      "played_at": "2026-12-10T21:46:00-06:00"
+    },
+    {
+      "track": "Starting From Zero (feat. Michael McDonald) [From GTAVI: Original Score]",
+      "artist": "Justice, Michael McDonald, Grand Theft Auto VI",
+      "album": "Starting From Zero (feat. Michael McDonald) [From GTAVI: Original Score]",
+      "spotify_url": "https://open.spotify.com/track/1akuT1qSIAoOhpPhUxGpyR",
+      "duration_ms": 190538,
+      "played_at": "2026-12-10T21:43:21-06:00"
+    },
     {
       "track": "All My Friends",
       "artist": "A Day To Remember",
@@ -26,30 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/1akuT1qSIAoOhpPhUxGpyR",
       "duration_ms": 190538,
       "played_at": "2026-12-10T21:30:00-06:00"
-    },
-    {
-      "track": "Who I Am Hates Who I've Been - Acoustic",
-      "artist": "Relient K",
-      "album": "Mmhmm10",
-      "spotify_url": "https://open.spotify.com/track/2JXoEQlVCmO6DhPrnk00xJ",
-      "duration_ms": 200853,
-      "played_at": "2026-12-10T19:25:28-06:00"
-    },
-    {
-      "track": "Bitter Sweet Symphony",
-      "artist": "The Verve",
-      "album": "Cruel Intentions",
-      "spotify_url": "https://open.spotify.com/track/0jLnevC3Vn34qVWrAa4X6x",
-      "duration_ms": 358333,
-      "played_at": "2026-12-10T19:21:57-06:00"
-    },
-    {
-      "track": "Who I Am Hates Who I've Been - Acoustic",
-      "artist": "Relient K",
-      "album": "Mmhmm10",
-      "spotify_url": "https://open.spotify.com/track/2JXoEQlVCmO6DhPrnk00xJ",
-      "duration_ms": 200853,
-      "played_at": "2026-12-10T19:21:29-06:00"
     }
   ]
 }
