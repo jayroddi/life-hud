@@ -1,23 +1,47 @@
 {
   "is_sample": false,
-  "status": "RECENT",
-  "track": "Perfect",
-  "artist": "Hedley",
-  "album": "The Show Must Go",
+  "status": "PLAYING",
+  "track": "Don't Kill My Vibe",
+  "artist": "Justice Der",
+  "album": "Favorites 2",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/2ir98K9reYP5iiHKLeeoXt",
-  "progress_ms": null,
-  "duration_ms": 251426,
-  "played_at": "2026-12-10T22:51:43-06:00",
-  "updated_at": "2026-12-10T22:54:00-06:00",
+  "spotify_url": "https://open.spotify.com/track/7iZ3N3mKXPiQxT4eyTi1Xd",
+  "progress_ms": 113154,
+  "duration_ms": 252022,
+  "played_at": null,
+  "updated_at": "2026-12-11T07:33:20-06:00",
   "recent": [
     {
-      "track": "Perfect",
-      "artist": "Hedley",
-      "album": "The Show Must Go",
-      "spotify_url": "https://open.spotify.com/track/2ir98K9reYP5iiHKLeeoXt",
-      "duration_ms": 251426,
-      "played_at": "2026-12-10T22:51:43-06:00"
+      "track": "Redbone",
+      "artist": "Sean Angus Watson",
+      "album": "In No Particular Order",
+      "spotify_url": "https://open.spotify.com/track/402hlrA4SvStngsGgKW9Bv",
+      "duration_ms": 163000,
+      "played_at": "2026-12-11T07:31:27-06:00"
+    },
+    {
+      "track": "Hour of Parting",
+      "artist": "Sun Ra",
+      "album": "Sound Sun Pleasure",
+      "spotify_url": "https://open.spotify.com/track/3pJ3y2gEJ3KXHRvqWF4PRn",
+      "duration_ms": 287464,
+      "played_at": "2026-12-11T07:28:43-06:00"
+    },
+    {
+      "track": "Everywhere",
+      "artist": "Michelle Branch",
+      "album": "The Spirit Room",
+      "spotify_url": "https://open.spotify.com/track/1u0l8zWpQeMYStFkc2mLD7",
+      "duration_ms": 214826,
+      "played_at": "2026-12-11T07:20:48-06:00"
+    },
+    {
+      "track": "Sandstorm",
+      "artist": "Darude",
+      "album": "Before the Storm, Special Edition",
+      "spotify_url": "https://open.spotify.com/track/6Sy9BUbgFse0n0LPA5lwy5",
+      "duration_ms": 225493,
+      "played_at": "2026-12-11T07:17:13-06:00"
     },
     {
       "track": "Just the Two of Us",
@@ -25,31 +49,7 @@
       "album": "Winelight",
       "spotify_url": "https://open.spotify.com/track/5fdNHVZHbWB1AaXk4RBGVD",
       "duration_ms": 443773,
-      "played_at": "2026-12-10T22:04:53-06:00"
-    },
-    {
-      "track": "I2I",
-      "artist": "Magnolia Park, Disney",
-      "album": "A Whole New Sound",
-      "spotify_url": "https://open.spotify.com/track/4cDdM4U471PF4npI3rtGPy",
-      "duration_ms": 180709,
-      "played_at": "2026-12-10T21:58:43-06:00"
-    },
-    {
-      "track": "Elevated",
-      "artist": "State Champs",
-      "album": "The Finer Things",
-      "spotify_url": "https://open.spotify.com/track/64iqOy9PillC4uPIumYkqw",
-      "duration_ms": 209021,
-      "played_at": "2026-12-10T21:55:42-06:00"
-    },
-    {
-      "track": "Perfect",
-      "artist": "Hedley",
-      "album": "The Show Must Go",
-      "spotify_url": "https://open.spotify.com/track/2ir98K9reYP5iiHKLeeoXt",
-      "duration_ms": 251426,
-      "played_at": "2026-12-10T21:46:11-06:00"
+      "played_at": "2026-12-11T07:13:27-06:00"
     }
   ]
 }
