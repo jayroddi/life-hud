@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "New Home",
-  "artist": "Austin Farwell",
-  "album": "New Home",
+  "track": "Two Weeks in July",
+  "artist": "Franz Gordon",
+  "album": "In a Bar in Buenos Aires",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/707BRCe5feUySwv7141QeA",
-  "progress_ms": 41449,
-  "duration_ms": 126359,
+  "spotify_url": "https://open.spotify.com/track/26iFZvFZUb6bw41TSMrtLC",
+  "progress_ms": 4638,
+  "duration_ms": 209837,
   "played_at": null,
-  "updated_at": "2026-12-11T08:46:10-06:00",
+  "updated_at": "2026-12-11T09:01:13-06:00",
   "recent": [
     {
-      "track": "Gymnopédie No. 1",
-      "artist": "Erik Satie, Philippe Entremont",
-      "album": "Erik Satie & Friends",
-      "spotify_url": "https://open.spotify.com/track/5NGtFXVpXSvwunEIGeviY3",
-      "duration_ms": 205866,
-      "played_at": "2026-12-11T08:45:28-06:00"
+      "track": "Present",
+      "artist": "Lloyd Vaan",
+      "album": "Lens Flare",
+      "spotify_url": "https://open.spotify.com/track/6Zrs6gUUaSkM1Z7d0FxOlF",
+      "duration_ms": 146000,
+      "played_at": "2026-12-11T09:01:07-06:00"
     },
     {
-      "track": "20201203",
-      "artist": "Mac DeMarco",
-      "album": "One Wayne G",
-      "spotify_url": "https://open.spotify.com/track/1xxKHsbfPc2xzGLpEXpt55",
-      "duration_ms": 258522,
-      "played_at": "2026-12-11T08:42:01-06:00"
+      "track": "Valentine",
+      "artist": "Laufey",
+      "album": "Everything I Know About Love",
+      "spotify_url": "https://open.spotify.com/track/6cx5CvFhqN19efStehJqoW",
+      "duration_ms": 168906,
+      "played_at": "2026-12-11T08:58:40-06:00"
     },
     {
-      "track": "theres this girl",
-      "artist": "sign crushes motorist",
-      "album": "i'll be okay",
-      "spotify_url": "https://open.spotify.com/track/6whOApl6TgeCGRwMM52tkl",
-      "duration_ms": 297875,
-      "played_at": "2026-12-11T08:37:42-06:00"
+      "track": "He Could Never Love You",
+      "artist": "Henry Morris, Playyard",
+      "album": "He Could Never Love You",
+      "spotify_url": "https://open.spotify.com/track/2auNIrc8Yhtcd3JYfGzRCp",
+      "duration_ms": 215000,
+      "played_at": "2026-12-11T08:55:51-06:00"
     },
     {
-      "track": "EDEN",
-      "artist": "NUUAMM, MahiToThePeople, Ichiko Aoba",
-      "album": "w / ave",
-      "spotify_url": "https://open.spotify.com/track/55EeogXnsqU3jx3YITR1YM",
-      "duration_ms": 332607,
-      "played_at": "2026-12-11T08:32:44-06:00"
+      "track": "There Will Be Rain",
+      "artist": "Million Eyes",
+      "album": "In the Wind",
+      "spotify_url": "https://open.spotify.com/track/1iv1JThcpZlvOIGhIJj99g",
+      "duration_ms": 122215,
+      "played_at": "2026-12-11T08:52:15-06:00"
     },
     {
-      "track": "Return to Versailles",
-      "artist": "Joshua Kyan Aalampour",
-      "album": "Return to Versailles",
-      "spotify_url": "https://open.spotify.com/track/4GdLUAWVqyUAzZjdk4xAuO",
-      "duration_ms": 104319,
-      "played_at": "2026-12-11T08:27:11-06:00"
+      "track": "Waltz No. 1, Op. 6 \"Collapse\"",
+      "artist": "Hikaru Shirosu",
+      "album": "Waltz No. 1, Op. 6 \"Collapse\"",
+      "spotify_url": "https://open.spotify.com/track/0vkyBVcGTbdOW5BJirBjKx",
+      "duration_ms": 157647,
+      "played_at": "2026-12-11T08:50:13-06:00"
     }
   ]
 }
