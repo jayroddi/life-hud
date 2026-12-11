@@ -1,16 +1,48 @@
 {
   "is_sample": false,
-  "status": "PLAYING",
-  "track": "Can't Run Forever",
-  "artist": "Vacation Manor",
-  "album": "Vacation Manor",
+  "status": "RECENT",
+  "track": "Do or Die",
+  "artist": "Quarters",
+  "album": "Portraits",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/5e49INy8CAmgvqU7H8n9C6",
-  "progress_ms": 219428,
-  "duration_ms": 229386,
-  "played_at": null,
-  "updated_at": "2026-12-11T11:59:52-06:00",
+  "spotify_url": "https://open.spotify.com/track/3bxPWiTpfxbN1ePFADHxlY",
+  "progress_ms": null,
+  "duration_ms": 185738,
+  "played_at": "2026-12-11T12:10:28-06:00",
+  "updated_at": "2026-12-11T12:14:55-06:00",
   "recent": [
+    {
+      "track": "Do or Die",
+      "artist": "Quarters",
+      "album": "Portraits",
+      "spotify_url": "https://open.spotify.com/track/3bxPWiTpfxbN1ePFADHxlY",
+      "duration_ms": 185738,
+      "played_at": "2026-12-11T12:10:28-06:00"
+    },
+    {
+      "track": "Kick It",
+      "artist": "flor",
+      "album": "Kick It",
+      "spotify_url": "https://open.spotify.com/track/7g6PDMIJp1C0dFGF0UdlrJ",
+      "duration_ms": 234119,
+      "played_at": "2026-12-11T12:07:22-06:00"
+    },
+    {
+      "track": "ISABEL",
+      "artist": "Never Ending Fall",
+      "album": "ISABEL",
+      "spotify_url": "https://open.spotify.com/track/0V6EZ7NMHDOBzZrLyZWVYZ",
+      "duration_ms": 205124,
+      "played_at": "2026-12-11T12:03:27-06:00"
+    },
+    {
+      "track": "Can't Run Forever",
+      "artist": "Vacation Manor",
+      "album": "Vacation Manor",
+      "spotify_url": "https://open.spotify.com/track/5e49INy8CAmgvqU7H8n9C6",
+      "duration_ms": 229386,
+      "played_at": "2026-12-11T12:00:02-06:00"
+    },
     {
       "track": "Dancing Off My Sins",
       "artist": "Capital Soiree",
@@ -18,38 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/78SE6YGKz5IQQpbX7fOPUN",
       "duration_ms": 244880,
       "played_at": "2026-12-11T11:56:12-06:00"
-    },
-    {
-      "track": "is it too late?",
-      "artist": "almost monday",
-      "album": "DIVE",
-      "spotify_url": "https://open.spotify.com/track/5qigaIqno2Uu5pLKySVqBn",
-      "duration_ms": 159156,
-      "played_at": "2026-12-11T11:52:07-06:00"
-    },
-    {
-      "track": "I Should Be Home",
-      "artist": "Balu Brigada",
-      "album": "I Should Be Home",
-      "spotify_url": "https://open.spotify.com/track/5OpXp5NZvzcIrVuUaFlUHE",
-      "duration_ms": 180495,
-      "played_at": "2026-12-11T11:49:27-06:00"
-    },
-    {
-      "track": "Wurl",
-      "artist": "Last Dinosaurs",
-      "album": "Wellness",
-      "spotify_url": "https://open.spotify.com/track/2BHyf8453vWnB7R2LPAey5",
-      "duration_ms": 269933,
-      "played_at": "2026-12-11T11:46:26-06:00"
-    },
-    {
-      "track": "Yin and Yang",
-      "artist": "Last Dinosaurs",
-      "album": "KYORYU",
-      "spotify_url": "https://open.spotify.com/track/2U9xjBkQhvYQ2KwM2mh0LZ",
-      "duration_ms": 134400,
-      "played_at": "2026-12-11T11:41:56-06:00"
     }
   ]
 }
