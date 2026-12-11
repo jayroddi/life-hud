@@ -1,16 +1,32 @@
 {
   "is_sample": false,
   "status": "RECENT",
-  "track": "Who I Am Hates Who I've Been - Acoustic",
-  "artist": "Relient K",
-  "album": "Mmhmm10",
+  "track": "All My Friends",
+  "artist": "A Day To Remember",
+  "album": "Big Ole Album Vol. 1",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/2JXoEQlVCmO6DhPrnk00xJ",
+  "spotify_url": "https://open.spotify.com/track/2wdqcce0DKklq4aSD8zADU",
   "progress_ms": null,
-  "duration_ms": 200853,
-  "played_at": "2026-12-10T19:25:28-06:00",
-  "updated_at": "2026-12-10T19:28:14-06:00",
+  "duration_ms": 181806,
+  "played_at": "2026-12-10T21:32:08-06:00",
+  "updated_at": "2026-12-10T21:39:12-06:00",
   "recent": [
+    {
+      "track": "All My Friends",
+      "artist": "A Day To Remember",
+      "album": "Big Ole Album Vol. 1",
+      "spotify_url": "https://open.spotify.com/track/2wdqcce0DKklq4aSD8zADU",
+      "duration_ms": 181806,
+      "played_at": "2026-12-10T21:32:08-06:00"
+    },
+    {
+      "track": "Starting From Zero (feat. Michael McDonald) [From GTAVI: Original Score]",
+      "artist": "Justice, Michael McDonald, Grand Theft Auto VI",
+      "album": "Starting From Zero (feat. Michael McDonald) [From GTAVI: Original Score]",
+      "spotify_url": "https://open.spotify.com/track/1akuT1qSIAoOhpPhUxGpyR",
+      "duration_ms": 190538,
+      "played_at": "2026-12-10T21:30:00-06:00"
+    },
     {
       "track": "Who I Am Hates Who I've Been - Acoustic",
       "artist": "Relient K",
@@ -34,22 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/2JXoEQlVCmO6DhPrnk00xJ",
       "duration_ms": 200853,
       "played_at": "2026-12-10T19:21:29-06:00"
-    },
-    {
-      "track": "Love Somebody",
-      "artist": "Maroon 5",
-      "album": "Overexposed (Deluxe)",
-      "spotify_url": "https://open.spotify.com/track/0HnaqUxvHP5LaWdmWwJpiS",
-      "duration_ms": 229813,
-      "played_at": "2026-12-10T19:21:23-06:00"
-    },
-    {
-      "track": "For You I Will (Confidence)",
-      "artist": "Teddy Geiger",
-      "album": "Underage Thinking",
-      "spotify_url": "https://open.spotify.com/track/0fFz7MF2y8Z1AuRIatTgtF",
-      "duration_ms": 228880,
-      "played_at": "2026-12-10T19:17:32-06:00"
     }
   ]
 }
