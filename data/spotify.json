@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "Wait Your Turn",
+  "track": "Wurl",
   "artist": "Last Dinosaurs",
-  "album": "KYORYU",
+  "album": "Wellness",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/7GksnYii5uW5KrvGylbHcv",
-  "progress_ms": 158212,
-  "duration_ms": 217440,
+  "spotify_url": "https://open.spotify.com/track/2BHyf8453vWnB7R2LPAey5",
+  "progress_ms": 172361,
+  "duration_ms": 269933,
   "played_at": null,
-  "updated_at": "2026-12-11T11:29:45-06:00",
+  "updated_at": "2026-12-11T11:44:49-06:00",
   "recent": [
     {
-      "track": "14 Occasions",
+      "track": "Yin and Yang",
       "artist": "Last Dinosaurs",
       "album": "KYORYU",
-      "spotify_url": "https://open.spotify.com/track/0NKPNAr38LqjB8vJL5EHAy",
-      "duration_ms": 217863,
-      "played_at": "2026-12-11T11:27:07-06:00"
+      "spotify_url": "https://open.spotify.com/track/2U9xjBkQhvYQ2KwM2mh0LZ",
+      "duration_ms": 134400,
+      "played_at": "2026-12-11T11:41:56-06:00"
     },
     {
-      "track": "Paranoia Paradise",
-      "artist": "Last Dinosaurs, Glaze",
-      "album": "KYORYU",
-      "spotify_url": "https://open.spotify.com/track/5sB89Uar8SMFEs2DKru2Qm",
-      "duration_ms": 310528,
-      "played_at": "2026-12-11T11:23:28-06:00"
-    },
-    {
-      "track": "Self-Serving Human Being",
+      "track": "Yin and Yang",
       "artist": "Last Dinosaurs",
       "album": "KYORYU",
-      "spotify_url": "https://open.spotify.com/track/1IO1rTavb3LReZH7KZBLse",
-      "duration_ms": 265954,
-      "played_at": "2026-12-11T11:18:17-06:00"
+      "spotify_url": "https://open.spotify.com/track/2U9xjBkQhvYQ2KwM2mh0LZ",
+      "duration_ms": 134400,
+      "played_at": "2026-12-11T11:38:39-06:00"
     },
     {
-      "track": "N.P.D",
+      "track": "Slow",
       "artist": "Last Dinosaurs",
       "album": "KYORYU",
-      "spotify_url": "https://open.spotify.com/track/53oAWiubSjOWnBOXVY6wKl",
-      "duration_ms": 331907,
-      "played_at": "2026-12-11T11:13:51-06:00"
+      "spotify_url": "https://open.spotify.com/track/2GTp2KBUgHZG8JsbAXLz9y",
+      "duration_ms": 265645,
+      "played_at": "2026-12-11T11:38:32-06:00"
     },
     {
-      "track": "Keys To Your Civic",
+      "track": "Elton",
       "artist": "Last Dinosaurs",
       "album": "KYORYU",
-      "spotify_url": "https://open.spotify.com/track/5kAtUmSCUHpEqON05Wrmht",
-      "duration_ms": 222500,
-      "played_at": "2026-12-11T11:08:18-06:00"
+      "spotify_url": "https://open.spotify.com/track/3lFQR0e2eXst5vJjFTpmGX",
+      "duration_ms": 201375,
+      "played_at": "2026-12-11T11:34:06-06:00"
+    },
+    {
+      "track": "Wait Your Turn",
+      "artist": "Last Dinosaurs",
+      "album": "KYORYU",
+      "spotify_url": "https://open.spotify.com/track/7GksnYii5uW5KrvGylbHcv",
+      "duration_ms": 217440,
+      "played_at": "2026-12-11T11:30:44-06:00"
     }
   ]
 }
