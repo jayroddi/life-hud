@@ -1,16 +1,48 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "I. Pink Toes",
-  "artist": "Childish Gambino, Jhené Aiko",
+  "track": "III. Life: The Biggest Troll [Andrew Auernheimer]",
+  "artist": "Childish Gambino",
   "album": "Because the Internet",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/5rmmw20qm7TDplJvyQAhIn",
-  "progress_ms": 59998,
-  "duration_ms": 207066,
+  "spotify_url": "https://open.spotify.com/track/0cXHPADqI7N0BEQByrkmwd",
+  "progress_ms": 174660,
+  "duration_ms": 342048,
   "played_at": null,
-  "updated_at": "2026-12-11T09:44:27-06:00",
+  "updated_at": "2026-12-11T09:59:43-06:00",
   "recent": [
+    {
+      "track": "III. Telegraph Ave. (\"Oakland\" by Lloyd)",
+      "artist": "Childish Gambino",
+      "album": "Because the Internet",
+      "spotify_url": "https://open.spotify.com/track/0fgosF2PWrYbyy9e7BclKz",
+      "duration_ms": 210673,
+      "played_at": "2026-12-11T09:56:48-06:00"
+    },
+    {
+      "track": "I. The Party",
+      "artist": "Childish Gambino",
+      "album": "Because the Internet",
+      "spotify_url": "https://open.spotify.com/track/1pYC3p85HfI8Ex1B1vzOww",
+      "duration_ms": 91292,
+      "played_at": "2026-12-11T09:53:17-06:00"
+    },
+    {
+      "track": "II. Zealots of Stockholm [Free Information]",
+      "artist": "Childish Gambino",
+      "album": "Because the Internet",
+      "spotify_url": "https://open.spotify.com/track/6f22TuMwo4G1yADTOPdJiy",
+      "duration_ms": 290705,
+      "played_at": "2026-12-11T09:51:45-06:00"
+    },
+    {
+      "track": "I. Pink Toes",
+      "artist": "Childish Gambino, Jhené Aiko",
+      "album": "Because the Internet",
+      "spotify_url": "https://open.spotify.com/track/5rmmw20qm7TDplJvyQAhIn",
+      "duration_ms": 207066,
+      "played_at": "2026-12-11T09:46:54-06:00"
+    },
     {
       "track": "II. No Exit",
       "artist": "Childish Gambino",
@@ -18,38 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/4fjUDvbCndgYBWuYMpW894",
       "duration_ms": 171779,
       "played_at": "2026-12-11T09:43:26-06:00"
-    },
-    {
-      "track": "I. The Worst Guys",
-      "artist": "Childish Gambino, Chance the Rapper",
-      "album": "Because the Internet",
-      "spotify_url": "https://open.spotify.com/track/4jnctHRggVIvMgkru936fN",
-      "duration_ms": 219739,
-      "played_at": "2026-12-11T09:40:34-06:00"
-    },
-    {
-      "track": "Playing Around Before the Party Starts",
-      "artist": "Childish Gambino",
-      "album": "Because the Internet",
-      "spotify_url": "https://open.spotify.com/track/2PvNMb5Tp3f4Zh0tOvB7fp",
-      "duration_ms": 54454,
-      "played_at": "2026-12-11T09:36:54-06:00"
-    },
-    {
-      "track": "Death By Numbers",
-      "artist": "Childish Gambino",
-      "album": "Because the Internet",
-      "spotify_url": "https://open.spotify.com/track/1lDCNFj85Zmf98AOvDsBif",
-      "duration_ms": 43968,
-      "played_at": "2026-12-11T09:35:59-06:00"
-    },
-    {
-      "track": "The Library (Intro)",
-      "artist": "Childish Gambino",
-      "album": "Because the Internet",
-      "spotify_url": "https://open.spotify.com/track/6fd9RQbjRJVu5bboe76Asw",
-      "duration_ms": 4811,
-      "played_at": "2026-12-11T09:35:14-06:00"
     }
   ]
 }
