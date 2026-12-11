@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "Wurl",
+  "track": "Wait Your Turn",
   "artist": "Last Dinosaurs",
-  "album": "Wellness",
+  "album": "KYORYU",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/2BHyf8453vWnB7R2LPAey5",
-  "progress_ms": 138687,
-  "duration_ms": 269933,
+  "spotify_url": "https://open.spotify.com/track/7GksnYii5uW5KrvGylbHcv",
+  "progress_ms": 158212,
+  "duration_ms": 217440,
   "played_at": null,
-  "updated_at": "2026-12-11T10:44:53-06:00",
+  "updated_at": "2026-12-11T11:29:45-06:00",
   "recent": [
     {
-      "track": "Not From Here",
+      "track": "14 Occasions",
       "artist": "Last Dinosaurs",
       "album": "KYORYU",
-      "spotify_url": "https://open.spotify.com/track/3SqFvFxJjhnewKTdrcysDM",
-      "duration_ms": 172500,
-      "played_at": "2026-12-11T10:42:33-06:00"
+      "spotify_url": "https://open.spotify.com/track/0NKPNAr38LqjB8vJL5EHAy",
+      "duration_ms": 217863,
+      "played_at": "2026-12-11T11:27:07-06:00"
     },
     {
-      "track": "The Way You Are",
-      "artist": "Last Dinosaurs",
+      "track": "Paranoia Paradise",
+      "artist": "Last Dinosaurs, Glaze",
       "album": "KYORYU",
-      "spotify_url": "https://open.spotify.com/track/5r5sF35TZ66zMyPfgMn8wj",
-      "duration_ms": 249067,
-      "played_at": "2026-12-11T10:39:41-06:00"
+      "spotify_url": "https://open.spotify.com/track/5sB89Uar8SMFEs2DKru2Qm",
+      "duration_ms": 310528,
+      "played_at": "2026-12-11T11:23:28-06:00"
     },
     {
-      "track": "Walking On Ice",
+      "track": "Self-Serving Human Being",
       "artist": "Last Dinosaurs",
       "album": "KYORYU",
-      "spotify_url": "https://open.spotify.com/track/1cvJhsw1I99BgrOIcMLUHA",
-      "duration_ms": 163155,
-      "played_at": "2026-12-11T10:35:32-06:00"
+      "spotify_url": "https://open.spotify.com/track/1IO1rTavb3LReZH7KZBLse",
+      "duration_ms": 265954,
+      "played_at": "2026-12-11T11:18:17-06:00"
     },
     {
-      "track": "Afterlife",
+      "track": "N.P.D",
       "artist": "Last Dinosaurs",
       "album": "KYORYU",
-      "spotify_url": "https://open.spotify.com/track/5bSu8o80Gls8pF8RylnuPn",
-      "duration_ms": 195152,
-      "played_at": "2026-12-11T10:32:48-06:00"
+      "spotify_url": "https://open.spotify.com/track/53oAWiubSjOWnBOXVY6wKl",
+      "duration_ms": 331907,
+      "played_at": "2026-12-11T11:13:51-06:00"
     },
     {
-      "track": "Yin and Yang",
+      "track": "Keys To Your Civic",
       "artist": "Last Dinosaurs",
       "album": "KYORYU",
-      "spotify_url": "https://open.spotify.com/track/2U9xjBkQhvYQ2KwM2mh0LZ",
-      "duration_ms": 134400,
-      "played_at": "2026-12-11T10:29:33-06:00"
+      "spotify_url": "https://open.spotify.com/track/5kAtUmSCUHpEqON05Wrmht",
+      "duration_ms": 222500,
+      "played_at": "2026-12-11T11:08:18-06:00"
     }
   ]
 }
