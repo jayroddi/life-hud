@@ -1,55 +1,55 @@
 {
   "is_sample": false,
-  "status": "PLAYING",
-  "track": "Paris - FKYA Remix",
-  "artist": "The Chainsmokers, FKYA",
-  "album": "Paris (Remixes)",
+  "status": "RECENT",
+  "track": "Verge",
+  "artist": "Owl City, Aloe Blacc",
+  "album": "Mobile Orchestra",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/40120Gj8DGFiTb4h1ElwF9",
-  "progress_ms": 100754,
-  "duration_ms": 195706,
-  "played_at": null,
-  "updated_at": "2026-12-11T14:51:02-06:00",
+  "spotify_url": "https://open.spotify.com/track/3bWLBVZz9Vur3OLy05SpfF",
+  "progress_ms": null,
+  "duration_ms": 213026,
+  "played_at": "2026-12-11T17:36:41-06:00",
+  "updated_at": "2026-12-11T17:43:56-06:00",
   "recent": [
     {
-      "track": "Call Me Anti-Social",
-      "artist": "New Found Glory",
-      "album": "Makes Me Sick",
-      "spotify_url": "https://open.spotify.com/track/3oAJce44KpPT0DNDtE5Vfd",
-      "duration_ms": 208380,
-      "played_at": "2026-12-11T14:49:21-06:00"
+      "track": "Verge",
+      "artist": "Owl City, Aloe Blacc",
+      "album": "Mobile Orchestra",
+      "spotify_url": "https://open.spotify.com/track/3bWLBVZz9Vur3OLy05SpfF",
+      "duration_ms": 213026,
+      "played_at": "2026-12-11T17:36:41-06:00"
     },
     {
-      "track": "Link's Memory 'Zelda's Awakening' (From \"The Legend of Zelda: Breath of the Wild\") [Piano Version]",
-      "artist": "Streaming Music Studios",
-      "album": "The Legend of Zelda: Breath of the Wild - A Piano Collection",
-      "spotify_url": "https://open.spotify.com/track/791YdmkZ9NFbuCID1LpuzV",
-      "duration_ms": 123155,
-      "played_at": "2026-12-11T14:45:52-06:00"
+      "track": "Caroline (B-Side)",
+      "artist": "All Time Low",
+      "album": "Straight To DVD II: Past, Present, and Future Hearts",
+      "spotify_url": "https://open.spotify.com/track/2e3WUfHJ3c1IlEzltYY9GE",
+      "duration_ms": 184942,
+      "played_at": "2026-12-11T17:34:10-06:00"
     },
     {
-      "track": "T-Shirt Weather",
-      "artist": "Circa Waves",
-      "album": "Young Chasers (Deluxe)",
-      "spotify_url": "https://open.spotify.com/track/7MfNoHB8JRNbSQ8P3eAfMQ",
-      "duration_ms": 192120,
-      "played_at": "2026-12-11T14:43:48-06:00"
+      "track": "Uma",
+      "artist": "Panama Wedding",
+      "album": "Parallel Play",
+      "spotify_url": "https://open.spotify.com/track/0jFOprZNdcHHo5CUAfHE0E",
+      "duration_ms": 216360,
+      "played_at": "2026-12-11T17:31:04-06:00"
     },
     {
-      "track": "Art Of War",
-      "artist": "Anberlin",
-      "album": "Dark Is The Way, Light Is A Place",
-      "spotify_url": "https://open.spotify.com/track/30aKW6aMkaaJvNLfD2Sua9",
-      "duration_ms": 283693,
-      "played_at": "2026-12-11T14:40:35-06:00"
+      "track": "Linger - Remastered 2026",
+      "artist": "The Cranberries",
+      "album": "Everybody Else Is Doing It, So Why Can't We? (Remastered 2026)",
+      "spotify_url": "https://open.spotify.com/track/1WYrTfvKjQYaYfVziGG1ET",
+      "duration_ms": 274720,
+      "played_at": "2026-12-11T17:27:28-06:00"
     },
     {
-      "track": "First",
-      "artist": "Cold War Kids",
-      "album": "Hold My Home",
-      "spotify_url": "https://open.spotify.com/track/3omXshBamrREltcf24gYDC",
-      "duration_ms": 200360,
-      "played_at": "2026-12-11T14:35:51-06:00"
+      "track": "Cool Kids",
+      "artist": "Echosmith",
+      "album": "Talking Dreams (Deluxe Edition)",
+      "spotify_url": "https://open.spotify.com/track/13P5rwmk2EsoFRIz9UCeh9",
+      "duration_ms": 237626,
+      "played_at": "2026-12-11T17:22:53-06:00"
     }
   ]
 }
