@@ -1,55 +1,55 @@
 {
   "is_sample": false,
-  "status": "PLAYING",
-  "track": "Evergreen (feat. Caamp)",
-  "artist": "Richy Mitch & The Coal Miners, Caamp",
-  "album": "Evergreen (feat. Caamp)",
+  "status": "RECENT",
+  "track": "Who I Am Hates Who I've Been - Acoustic",
+  "artist": "Relient K",
+  "album": "Mmhmm10",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/0BzTjRJQjOxMZpCAGnPXhp",
-  "progress_ms": 147154,
-  "duration_ms": 177512,
-  "played_at": null,
-  "updated_at": "2026-12-10T19:13:13-06:00",
+  "spotify_url": "https://open.spotify.com/track/2JXoEQlVCmO6DhPrnk00xJ",
+  "progress_ms": null,
+  "duration_ms": 200853,
+  "played_at": "2026-12-10T19:25:28-06:00",
+  "updated_at": "2026-12-10T19:28:14-06:00",
   "recent": [
     {
-      "track": "Beautiful Things",
-      "artist": "Benson Boone",
-      "album": "Beautiful Things",
-      "spotify_url": "https://open.spotify.com/track/6tNQ70jh4OwmPGpYy6R2o9",
-      "duration_ms": 180304,
-      "played_at": "2026-12-10T19:10:45-06:00"
+      "track": "Who I Am Hates Who I've Been - Acoustic",
+      "artist": "Relient K",
+      "album": "Mmhmm10",
+      "spotify_url": "https://open.spotify.com/track/2JXoEQlVCmO6DhPrnk00xJ",
+      "duration_ms": 200853,
+      "played_at": "2026-12-10T19:25:28-06:00"
     },
     {
-      "track": "Chasing Cars",
-      "artist": "Snow Patrol",
-      "album": "Eyes Open",
-      "spotify_url": "https://open.spotify.com/track/5hnyJvgoWiQUYZttV4wXy6",
-      "duration_ms": 267960,
-      "played_at": "2026-12-10T19:07:44-06:00"
+      "track": "Bitter Sweet Symphony",
+      "artist": "The Verve",
+      "album": "Cruel Intentions",
+      "spotify_url": "https://open.spotify.com/track/0jLnevC3Vn34qVWrAa4X6x",
+      "duration_ms": 358333,
+      "played_at": "2026-12-10T19:21:57-06:00"
     },
     {
-      "track": "Time & Place - Japanese Version",
-      "artist": "Last Dinosaurs",
-      "album": "In A Million Years",
-      "spotify_url": "https://open.spotify.com/track/2lvD843HVg6mavoVBuO8D7",
-      "duration_ms": 198681,
-      "played_at": "2026-12-10T19:03:16-06:00"
+      "track": "Who I Am Hates Who I've Been - Acoustic",
+      "artist": "Relient K",
+      "album": "Mmhmm10",
+      "spotify_url": "https://open.spotify.com/track/2JXoEQlVCmO6DhPrnk00xJ",
+      "duration_ms": 200853,
+      "played_at": "2026-12-10T19:21:29-06:00"
     },
     {
-      "track": "Til Sunday",
-      "artist": "Shaboozey",
-      "album": "The Outlaw Cherie Lee & Other Western Tales",
-      "spotify_url": "https://open.spotify.com/track/698IWgmReYQuWIeBQwtjiu",
-      "duration_ms": 132206,
-      "played_at": "2026-12-10T18:59:57-06:00"
+      "track": "Love Somebody",
+      "artist": "Maroon 5",
+      "album": "Overexposed (Deluxe)",
+      "spotify_url": "https://open.spotify.com/track/0HnaqUxvHP5LaWdmWwJpiS",
+      "duration_ms": 229813,
+      "played_at": "2026-12-10T19:21:23-06:00"
     },
     {
-      "track": "Starting From Zero (feat. Michael McDonald) [From GTAVI: Original Score]",
-      "artist": "Justice, Michael McDonald, Grand Theft Auto VI",
-      "album": "Starting From Zero (feat. Michael McDonald) [From GTAVI: Original Score]",
-      "spotify_url": "https://open.spotify.com/track/1akuT1qSIAoOhpPhUxGpyR",
-      "duration_ms": 190538,
-      "played_at": "2026-12-10T18:55:51-06:00"
+      "track": "For You I Will (Confidence)",
+      "artist": "Teddy Geiger",
+      "album": "Underage Thinking",
+      "spotify_url": "https://open.spotify.com/track/0fFz7MF2y8Z1AuRIatTgtF",
+      "duration_ms": 228880,
+      "played_at": "2026-12-10T19:17:32-06:00"
     }
   ]
 }
