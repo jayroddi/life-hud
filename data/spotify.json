@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "PLAYING",
-  "track": "Deja Vu",
-  "artist": "Post Malone, Justin Bieber",
-  "album": "Stoney (10 Year Anniversary)",
+  "track": "Letter Home",
+  "artist": "Childish Gambino",
+  "album": "Camp",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/27K3RQfydGmoM4EVIDob5e",
-  "progress_ms": 48610,
-  "duration_ms": 234213,
+  "spotify_url": "https://open.spotify.com/track/1bv9wrUiUgjWfahxVwtGSr",
+  "progress_ms": 92817,
+  "duration_ms": 104386,
   "played_at": null,
-  "updated_at": "2026-12-12T07:16:06-06:00",
+  "updated_at": "2026-12-12T08:53:18-06:00",
   "recent": [
     {
-      "track": "Big Lie",
-      "artist": "Post Malone",
-      "album": "Stoney (10 Year Anniversary)",
-      "spotify_url": "https://open.spotify.com/track/0lKv588XYtYBOUrBtuNUfV",
-      "duration_ms": 207687,
-      "played_at": "2026-12-12T07:15:17-06:00"
+      "track": "All The Shine",
+      "artist": "Childish Gambino",
+      "album": "Camp",
+      "spotify_url": "https://open.spotify.com/track/1j9lI5MkLFayW9ojc7S5Zt",
+      "duration_ms": 346013,
+      "played_at": "2026-12-12T08:51:45-06:00"
     },
     {
-      "track": "Broken Whiskey Glass",
-      "artist": "Post Malone",
-      "album": "Stoney (10 Year Anniversary)",
-      "spotify_url": "https://open.spotify.com/track/58T6bdfjU3Nj8YDZ5Fk5Fc",
-      "duration_ms": 233805,
-      "played_at": "2026-12-12T07:11:49-06:00"
+      "track": "Bonfire",
+      "artist": "Childish Gambino",
+      "album": "Camp",
+      "spotify_url": "https://open.spotify.com/track/0wps7rop5iHwBo0rQZ2g9A",
+      "duration_ms": 192946,
+      "played_at": "2026-12-12T08:45:58-06:00"
     },
     {
-      "track": "Loving Life Again",
-      "artist": "Ella Langley",
-      "album": "Dandelion",
-      "spotify_url": "https://open.spotify.com/track/7sSmQ1OuQqmOabSxLnOnT5",
-      "duration_ms": 226413,
-      "played_at": "2026-12-12T01:19:53-06:00"
+      "track": "Fire Fly",
+      "artist": "Childish Gambino",
+      "album": "Camp",
+      "spotify_url": "https://open.spotify.com/track/2O0rIAtaJj77UMZUGtlg3T",
+      "duration_ms": 203053,
+      "played_at": "2026-12-12T08:42:45-06:00"
     },
     {
-      "track": "Locked and Loaded",
-      "artist": "LAEL",
-      "album": "Clarity",
-      "spotify_url": "https://open.spotify.com/track/3J7MYvSAdqJ9yIRWphaeZe",
-      "duration_ms": 317625,
-      "played_at": "2026-12-11T21:37:31-06:00"
+      "track": "Outside",
+      "artist": "Childish Gambino",
+      "album": "Camp",
+      "spotify_url": "https://open.spotify.com/track/7gEdleVWw2RrImYlvXImch",
+      "duration_ms": 270053,
+      "played_at": "2026-12-12T08:39:22-06:00"
     },
     {
-      "track": "getting over u",
-      "artist": "Free Arlo",
-      "album": "222",
-      "spotify_url": "https://open.spotify.com/track/6zYqUaA53S6GKpFLttD6kq",
-      "duration_ms": 155852,
-      "played_at": "2026-12-11T21:32:13-06:00"
+      "track": "Stand Tall",
+      "artist": "Childish Gambino",
+      "album": "\"Awaken, My Love!\"",
+      "spotify_url": "https://open.spotify.com/track/0LZguZAhdvKzUC9Qlt67EM",
+      "duration_ms": 370773,
+      "played_at": "2026-12-12T08:29:32-06:00"
     }
   ]
 }
