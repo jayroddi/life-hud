@@ -1,16 +1,40 @@
 {
   "is_sample": false,
-  "status": "RECENT",
-  "track": "Locked and Loaded",
-  "artist": "LAEL",
-  "album": "Clarity",
+  "status": "PLAYING",
+  "track": "Deja Vu",
+  "artist": "Post Malone, Justin Bieber",
+  "album": "Stoney (10 Year Anniversary)",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/3J7MYvSAdqJ9yIRWphaeZe",
-  "progress_ms": null,
-  "duration_ms": 317625,
-  "played_at": "2026-12-11T21:37:31-06:00",
-  "updated_at": "2026-12-11T21:48:27-06:00",
+  "spotify_url": "https://open.spotify.com/track/27K3RQfydGmoM4EVIDob5e",
+  "progress_ms": 48610,
+  "duration_ms": 234213,
+  "played_at": null,
+  "updated_at": "2026-12-12T07:16:06-06:00",
   "recent": [
+    {
+      "track": "Big Lie",
+      "artist": "Post Malone",
+      "album": "Stoney (10 Year Anniversary)",
+      "spotify_url": "https://open.spotify.com/track/0lKv588XYtYBOUrBtuNUfV",
+      "duration_ms": 207687,
+      "played_at": "2026-12-12T07:15:17-06:00"
+    },
+    {
+      "track": "Broken Whiskey Glass",
+      "artist": "Post Malone",
+      "album": "Stoney (10 Year Anniversary)",
+      "spotify_url": "https://open.spotify.com/track/58T6bdfjU3Nj8YDZ5Fk5Fc",
+      "duration_ms": 233805,
+      "played_at": "2026-12-12T07:11:49-06:00"
+    },
+    {
+      "track": "Loving Life Again",
+      "artist": "Ella Langley",
+      "album": "Dandelion",
+      "spotify_url": "https://open.spotify.com/track/7sSmQ1OuQqmOabSxLnOnT5",
+      "duration_ms": 226413,
+      "played_at": "2026-12-12T01:19:53-06:00"
+    },
     {
       "track": "Locked and Loaded",
       "artist": "LAEL",
@@ -26,30 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/6zYqUaA53S6GKpFLttD6kq",
       "duration_ms": 155852,
       "played_at": "2026-12-11T21:32:13-06:00"
-    },
-    {
-      "track": "Addicted",
-      "artist": "Loveless",
-      "album": "Addicted",
-      "spotify_url": "https://open.spotify.com/track/1wME3ehspI78cgK8JVm5cb",
-      "duration_ms": 175836,
-      "played_at": "2026-12-11T21:29:36-06:00"
-    },
-    {
-      "track": "For Life (feat. Nile Rodgers)",
-      "artist": "Kygo, Zak Abel, Nile Rodgers",
-      "album": "For Life (feat. Nile Rodgers)",
-      "spotify_url": "https://open.spotify.com/track/4QfikoJtCEiOj7G5R9m3sP",
-      "duration_ms": 175803,
-      "played_at": "2026-12-11T21:26:40-06:00"
-    },
-    {
-      "track": "Throw Shade",
-      "artist": "CRUISR",
-      "album": "Throw Shade",
-      "spotify_url": "https://open.spotify.com/track/7tVmGbmjQcWb83zpkIj8yu",
-      "duration_ms": 172986,
-      "played_at": "2026-12-11T21:23:44-06:00"
     }
   ]
 }
