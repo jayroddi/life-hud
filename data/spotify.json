@@ -1,16 +1,32 @@
 {
   "is_sample": false,
-  "status": "RECENT",
-  "track": "Hold You Down",
+  "status": "PAUSED",
+  "track": "You See Me",
   "artist": "Childish Gambino",
   "album": "Camp",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/4uDkagullY9IiBg6rIQsKR",
-  "progress_ms": null,
-  "duration_ms": 292453,
-  "played_at": "2026-12-12T15:03:42-06:00",
-  "updated_at": "2026-12-12T15:36:46-06:00",
+  "spotify_url": "https://open.spotify.com/track/6sg6kWL8RjUcl7Kq7lxwEc",
+  "progress_ms": 61113,
+  "duration_ms": 195373,
+  "played_at": null,
+  "updated_at": "2026-12-12T16:57:20-06:00",
   "recent": [
+    {
+      "track": "Kids",
+      "artist": "Childish Gambino",
+      "album": "Camp",
+      "spotify_url": "https://open.spotify.com/track/2jrP54CkSMNnnRPu4sTJFD",
+      "duration_ms": 297933,
+      "played_at": "2026-12-12T16:52:28-06:00"
+    },
+    {
+      "track": "Hold You Down",
+      "artist": "Childish Gambino",
+      "album": "Camp",
+      "spotify_url": "https://open.spotify.com/track/4uDkagullY9IiBg6rIQsKR",
+      "duration_ms": 292453,
+      "played_at": "2026-12-12T16:47:30-06:00"
+    },
     {
       "track": "Hold You Down",
       "artist": "Childish Gambino",
@@ -34,22 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/7ghKr0pCYyPPyp7t1FH8k4",
       "duration_ms": 317293,
       "played_at": "2026-12-12T15:02:22-06:00"
-    },
-    {
-      "track": "Backpackers",
-      "artist": "Childish Gambino",
-      "album": "Camp",
-      "spotify_url": "https://open.spotify.com/track/5BsM0OrFsQThIXKTnYmuW0",
-      "duration_ms": 195640,
-      "played_at": "2026-12-12T14:57:04-06:00"
-    },
-    {
-      "track": "Heartbeat",
-      "artist": "Childish Gambino",
-      "album": "Camp",
-      "spotify_url": "https://open.spotify.com/track/5AGQSF0ytihJyt96K5vW9d",
-      "duration_ms": 269840,
-      "played_at": "2026-12-12T14:53:48-06:00"
     }
   ]
 }
