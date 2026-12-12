@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "RECENT",
-  "track": "Kids",
+  "track": "Letter Home",
   "artist": "Childish Gambino",
   "album": "Camp",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/2jrP54CkSMNnnRPu4sTJFD",
+  "spotify_url": "https://open.spotify.com/track/1bv9wrUiUgjWfahxVwtGSr",
   "progress_ms": null,
-  "duration_ms": 297933,
-  "played_at": "2026-12-12T09:15:21-06:00",
-  "updated_at": "2026-12-12T10:52:19-06:00",
+  "duration_ms": 104386,
+  "played_at": "2026-12-12T12:12:42-06:00",
+  "updated_at": "2026-12-12T13:52:06-06:00",
   "recent": [
     {
-      "track": "Kids",
+      "track": "Letter Home",
       "artist": "Childish Gambino",
       "album": "Camp",
-      "spotify_url": "https://open.spotify.com/track/2jrP54CkSMNnnRPu4sTJFD",
-      "duration_ms": 297933,
-      "played_at": "2026-12-12T09:15:21-06:00"
+      "spotify_url": "https://open.spotify.com/track/1bv9wrUiUgjWfahxVwtGSr",
+      "duration_ms": 104386,
+      "played_at": "2026-12-12T12:12:42-06:00"
     },
     {
-      "track": "Hold You Down",
+      "track": "All The Shine",
       "artist": "Childish Gambino",
       "album": "Camp",
-      "spotify_url": "https://open.spotify.com/track/4uDkagullY9IiBg6rIQsKR",
-      "duration_ms": 292453,
-      "played_at": "2026-12-12T09:11:26-06:00"
+      "spotify_url": "https://open.spotify.com/track/1j9lI5MkLFayW9ojc7S5Zt",
+      "duration_ms": 346013,
+      "played_at": "2026-12-12T12:11:14-06:00"
     },
     {
-      "track": "Les",
+      "track": "Bonfire",
       "artist": "Childish Gambino",
       "album": "Camp",
-      "spotify_url": "https://open.spotify.com/track/7ghKr0pCYyPPyp7t1FH8k4",
-      "duration_ms": 317293,
-      "played_at": "2026-12-12T09:06:34-06:00"
+      "spotify_url": "https://open.spotify.com/track/0wps7rop5iHwBo0rQZ2g9A",
+      "duration_ms": 192946,
+      "played_at": "2026-12-12T12:05:28-06:00"
     },
     {
-      "track": "Backpackers",
+      "track": "Fire Fly",
       "artist": "Childish Gambino",
       "album": "Camp",
-      "spotify_url": "https://open.spotify.com/track/5BsM0OrFsQThIXKTnYmuW0",
-      "duration_ms": 195640,
-      "played_at": "2026-12-12T09:01:16-06:00"
+      "spotify_url": "https://open.spotify.com/track/2O0rIAtaJj77UMZUGtlg3T",
+      "duration_ms": 203053,
+      "played_at": "2026-12-12T12:02:14-06:00"
     },
     {
-      "track": "Heartbeat",
+      "track": "Outside",
       "artist": "Childish Gambino",
       "album": "Camp",
-      "spotify_url": "https://open.spotify.com/track/5AGQSF0ytihJyt96K5vW9d",
-      "duration_ms": 269840,
-      "played_at": "2026-12-12T08:58:00-06:00"
+      "spotify_url": "https://open.spotify.com/track/7gEdleVWw2RrImYlvXImch",
+      "duration_ms": 270053,
+      "played_at": "2026-12-12T11:58:51-06:00"
     }
   ]
 }
