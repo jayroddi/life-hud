@@ -1,5 +1,49 @@
 [
  {
+  "date": "2026.12.11",
+  "src": "assets/snaps/2026-12-11-e204335b.jpg",
+  "caption": "",
+  "v": "44d0fb1991a8488f86a24e467bbe089c",
+  "at": "2026-12-11T09:22:45-06:00",
+  "camera": "x100vi",
+  "w": 2048,
+  "h": 1365,
+  "thumb": "assets/snaps/t/2026-12-11-e204335b.jpg"
+ },
+ {
+  "date": "2026.12.11",
+  "src": "assets/snaps/2026-12-11-66471572.jpg",
+  "caption": "",
+  "v": "6bce88ab2e054fb2b08c87af2e1d41b3",
+  "at": "2026-12-11T09:22:45-06:00",
+  "camera": "x100vi",
+  "w": 2048,
+  "h": 1365,
+  "thumb": "assets/snaps/t/2026-12-11-66471572.jpg"
+ },
+ {
+  "date": "2026.12.10",
+  "src": "assets/snaps/2026-12-10-dcc27307.jpg",
+  "caption": "",
+  "v": "86907fd3796d4d2fb63840f7cd504a6c",
+  "at": "2026-12-10T21:06:36-06:00",
+  "camera": "x100vi",
+  "w": 1365,
+  "h": 2048,
+  "thumb": "assets/snaps/t/2026-12-10-dcc27307.jpg"
+ },
+ {
+  "date": "2026.12.10",
+  "src": "assets/snaps/2026-12-10-e7568f04.jpg",
+  "caption": "",
+  "v": "780271c5ea2e402dbb10a4b2bb0d97b2",
+  "at": "2026-12-10T21:06:36-06:00",
+  "camera": "x100vi",
+  "w": 1365,
+  "h": 2048,
+  "thumb": "assets/snaps/t/2026-12-10-e7568f04.jpg"
+ },
+ {
   "date": "2026.12.09",
   "src": "assets/snaps/2026-12-09-adb2d43a.jpg",
   "caption": "",
