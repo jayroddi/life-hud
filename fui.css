@@ -36,7 +36,9 @@ html.lock #stage-slot, html.lock #stage { touch-action: none; }
 html.lock body { display: block; min-height: 0 !important; }
 html.lock #stage-slot { position: absolute; margin: 0; top: var(--lock-top, max(env(safe-area-inset-top, 0px), 20px)); left: var(--lock-left, 0px); }
 /* safe-area probe: fui.js reads its padding to get env(safe-area-inset-*) in px */
-#sai { position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+/* --sa-* = the real safe-area insets; one place to read them (and to simulate them in tests) */
+:root { --sa-t: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-right, 0px); --sa-b: env(safe-area-inset-bottom, 0px); --sa-l: env(safe-area-inset-left, 0px); }
+#sai { position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none; padding: var(--sa-t) var(--sa-r) var(--sa-b) var(--sa-l); }
 /* lock = fill: body padding is handled in JS (insets + equal margin), the slot is sized to the exact safe box */
 html.lock body { padding: 0 !important; }
 /* touch screens in portrait: sit the stage at the top instead of vertically centering it, so a phone / portrait Duo never opens with a tall empty band above the dashboard */
@@ -526,6 +528,8 @@ html.lockfill #stage { overflow: visible; }
 
 html.lockfill #shell { left: calc(var(--lock-pad) / var(--scale)); top: calc(var(--lock-pad) / var(--scale)); right: calc(var(--lock-pad) / var(--scale)); bottom: calc(var(--lock-pad) / var(--scale)); border-top: 1px solid var(--line2); border-left: 1px solid var(--line2); }
 html.lockfill #shell > #top { border-top-left-radius: var(--lock-frame-r); border-top-right-radius: var(--lock-frame-r); }
+/* keep the title + clock inside the rounded top corners: the text box corner sits past the 45deg point of the arc (0.293r) */
+html.lockfill #hdr { padding-top: max(12px, calc(var(--lock-frame-r) * .3 + 4px)); padding-left: max(16px, calc(var(--lock-frame-r) * .3 + 6px)); padding-right: max(16px, calc(var(--lock-frame-r) * .3 + 6px)); }
 html.lockfill #w09 { border-bottom-left-radius: var(--lock-frame-r); }
 html.lockfill #w12 { border-bottom-right-radius: var(--lock-frame-r); }
 #dbg { display: none; }
@@ -539,3 +543,41 @@ html.lock .h1, .h1 { pointer-events: auto; }
 html.lockhfull body { bottom: auto; height: var(--lock-h); overflow: hidden; }
 html.lockhfull #duo-frame { height: var(--lock-h); }
 html.lock #dbg { pointer-events: auto; }
+
+/* ---- phone flow (html.flow, both sides < 540): native-width hero + scrolling module grid ----
+   fui.js fitFlow sets the content box (--fl-x/y/w/h), its concentric corner radii (--fl-r), hero height, column count and row height.
+   home-screen app (html.flowsa): the dashed frame hugs the physical screen corners; the scroller is the only thing that moves. */
+:root { --screen-r: 55px; }
+html.flow, html.flow body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.flow body { display: block; padding: 0; min-height: 0 !important; }
+html.flowsa, html.flowsa body { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+html.flow #stage-slot { position: fixed; margin: 0; left: var(--fl-x, 0px); top: var(--fl-y, 0px); width: var(--fl-w, 100%); height: var(--fl-h, 100%); max-width: none; max-height: none; overflow: visible; }
+html.flow #stage { inset: 0; width: 100%; height: 100%; transform: none; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; border-radius: var(--fl-r, 0px); scrollbar-width: none; touch-action: pan-y; }
+html.flow #stage::-webkit-scrollbar { display: none; }
+html.flow #grid, html.flow #stage-frame { display: none; }
+html.flow #shell { position: relative; inset: auto; display: block; border-top: 1px solid var(--line2); border-left: 1px solid var(--line2); }
+/* home-screen app: the frame runs around the home indicator, so pad the end of the scroll past it */
+html.flowsa #shell { padding-bottom: var(--sa-b); }
+html.flow #top { height: var(--fl-hero, 300px); border-right: 1px solid var(--line2); }
+html.flow #bottom { grid-template-columns: repeat(var(--fl-cols, 2), minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: var(--fl-row, 150px); }
+html.flow #duo-frame { display: block; position: fixed; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; overflow: visible; }
+html.flow #duo-frame path { fill: none; stroke: var(--teal); stroke-width: 1; stroke-dasharray: 3 3; }
+html.flow #duo-grid { display: block; position: fixed; }
+/* flow: wide modules span the full row (same pattern fills 2 columns in portrait and 4 in landscape) */
+html.flow #w01, html.flow #w04, html.flow #w11, html.flow #w12 { grid-column: span 2; }
+/* flow header: title, crumb and count on top, clock + live row under them (portrait); landscape keeps the desktop two-sided header */
+html.flow #hdr { padding: 12px 14px 0; }
+html.flow .h1 { letter-spacing: .12em; white-space: nowrap; }
+html.flow.flowport #hdr { flex-direction: column; align-items: stretch; gap: 8px; }
+html.flow.flowport .hr { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
+html.flow.flowport .row2 { display: flex; gap: 10px; white-space: nowrap; }
+html.flow .gcount { white-space: nowrap; }
+/* flow cells are narrower than the desktop quarter: tighten the few fixed-width rows */
+html.flow .loc { gap: 10px; }
+html.flow #globe-box { height: min(100%, calc(var(--fl-cw, 170px) - 88px)); }
+html.flow .cl { letter-spacing: .06em; }
+html.flow .tc { white-space: nowrap; }
+html.flow.flowport #tc { min-width: 0; text-align: left; white-space: normal; }
+html.flow.flowport #tip { width: 184px; }
+html.flow.flowport .hr { flex-wrap: wrap; row-gap: 6px; }
+html.flow .im, html.flow .pr { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .06em; }

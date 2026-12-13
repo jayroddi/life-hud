@@ -93,6 +93,8 @@
     return Math.max(Math.min(de.clientWidth || 0, de.clientHeight || 0), Math.min(innerWidth || 0, innerHeight || 0), vv ? Math.min(vv.width, vv.height) : 0, Math.min(screen.width, screen.height)) >= 540;
   }
   /* re-evaluated (not a const): if the head script missed standalone, fui.js adds html.lock itself */
+  /* phones: both sides < 540 in every reading (rotation never flips the class) */
+  function isPhone() { return !bigScreen(); }
   function ensureLock() {
     const de = document.documentElement;
     if (!de.classList.contains('lock') && isStandaloneApp() && bigScreen()) {
@@ -104,7 +106,7 @@
   }
   let LOCK = ensureLock();
   function recenter(force) {
-    if (ensureLock()) { try { scrollTo(0, 0); } catch (e) {} return; }
+    if (ensureLock() || document.documentElement.classList.contains('flow')) { try { scrollTo(0, 0); } catch (e) {} return; }
     if (!force && userPan) return;
     const de = document.documentElement, mx = Math.max(0, de.scrollWidth - de.clientWidth), my = Math.max(0, de.scrollHeight - de.clientHeight);
     try { scrollTo(Math.round(mx / 2), Math.round(my / 2)); } catch (e) { /* never let positioning break the dashboard */ }
@@ -258,16 +260,80 @@
     const de = document.documentElement, p = document.getElementById('duo-frame-p');
     if (!p || !Object.keys(COL).length) return;
     const cs = getComputedStyle(de), px = n => parseFloat(cs.getPropertyValue(n)) || 0;
-    const R = Math.max(0, px('--duo-radius') - LOCK_M), x2 = x + w, y2 = y + h;
-    const a = (rx, ex, ey, sw) => ' A' + rx + ' ' + rx + ' 0 0 ' + sw + ' ' + ex + ' ' + ey;
-    const d = 'M' + (x + R) + ' ' + y
-      + ' H' + (x2 - R) + a(R, x2, y + R, 1)
-      + ' V' + (y2 - R) + a(R, x2 - R, y2, 1) + ' H' + (x + R) + a(R, x, y2 - R, 1) + ' V' + (y + R) + a(R, x + R, y, 1) + ' Z';
-    p.setAttribute('d', d);
+    const R = Math.max(0, px('--duo-radius') - LOCK_M);
+    p.setAttribute('d', framePath(x, y, w, h, R, R, R, R));
     de.classList.add('lockfill');
-    let cv = document.getElementById('duo-grid');
-    if (!cv) { cv = document.createElement('canvas'); cv.id = 'duo-grid'; cv.setAttribute('aria-hidden', 'true'); p.ownerSVGElement.parentNode.insertBefore(cv, p.ownerSVGElement); }
+    ensureFrameGrid(p);
     drawDuoGrid(x, y, w, h);
+  }
+  /* rounded rect path; top corners use (rx, ryT), bottom corners (rx, ryB): elliptical when an edge is inset more (home indicator) */
+  function framePath(x, y, w, h, rxT, ryT, rxB, ryB) {
+    const x2 = x + w, y2 = y + h, f = n => Math.round(n * 100) / 100;
+    const a = (rx, ry, ex, ey) => ' A' + f(rx) + ' ' + f(ry) + ' 0 0 1 ' + f(ex) + ' ' + f(ey);
+    return 'M' + f(x + rxT) + ' ' + f(y) + ' H' + f(x2 - rxT) + a(rxT, ryT, x2, y + ryT)
+      + ' V' + f(y2 - ryB) + a(rxB, ryB, x2 - rxB, y2) + ' H' + f(x + rxB) + a(rxB, ryB, x, y2 - ryB) + ' V' + f(y + ryT) + a(rxT, ryT, x + rxT, y) + ' Z';
+  }
+  function ensureFrameGrid(p) {
+    if (document.getElementById('duo-grid')) return;
+    const cv = document.createElement('canvas'); cv.id = 'duo-grid'; cv.setAttribute('aria-hidden', 'true'); p.ownerSVGElement.parentNode.insertBefore(cv, p.ownerSVGElement);
+  }
+
+  /* ---------- phone flow (html.flow) ----------
+     home-screen app: dashed frame 8px inside the physical screen on all four sides, symmetric, concentric with its corners (--screen-r - 8);
+     it runs around the home indicator. content box = frame inset by FLOW_G, pushed past the
+     status bar / dynamic island / landscape side insets; its own corners are rounded just enough to stay inside the frame.
+     safari: same layout, square frame at the viewport edge. portrait = 2 columns, landscape = 4. */
+  const FLOW_M = LOCK_M, FLOW_G = 6;
+  function cornerFit(px0, py0, cx, cy, a, b, sx, sy) {
+    /* smallest circular radius r so the content corner at (px0, py0) (pointing sx, sy) stays inside the ellipse quadrant (cx, cy, a, b) */
+    if (a <= 0 || b <= 0) return 0;
+    for (let r = 0; r <= Math.max(a, b); r += .5) {
+      const ox = px0 - sx * r, oy = py0 - sy * r; let ok = true;
+      for (let i = 0; i <= 8 && ok; i++) {
+        const t = i / 8 * Math.PI / 2, qx = ox + sx * r * Math.cos(t), qy = oy + sy * r * Math.sin(t);
+        const dx = (qx - cx) * sx, dy = (qy - cy) * sy;
+        if (dx > 0 && dy > 0 && (dx / a) ** 2 + (dy / b) ** 2 > 1.0001) ok = false;
+      }
+      if (ok) return r;
+    }
+    return Math.max(a, b);
+  }
+  function fitFlow() {
+    const de = document.documentElement, vv = window.visualViewport, sa = isStandaloneApp();
+    de.classList.remove('lock', 'lockfill', 'lockhfull'); de.classList.add('flow'); de.classList.toggle('flowsa', sa);
+    const meta = document.querySelector('meta[name=viewport]');
+    const want = sa ? 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover' : 'width=device-width, initial-scale=1, viewport-fit=cover';
+    if (meta && meta.getAttribute('content') !== want) meta.setAttribute('content', want);
+    if (vv && vv.scale > 1.01) return;   /* safari pinch-zoom: keep the current layout */
+    const vw = Math.round(vv ? vv.width : (de.clientWidth || innerWidth)), vh = Math.round(vv ? vv.height : (de.clientHeight || innerHeight));
+    const ins = lockInsets(), cs = getComputedStyle(de);
+    /* rounded-screen devices always report a bottom inset in standalone (home indicator); home-button phones get a square frame */
+    const rounded = sa && ins.b > 0, SR = rounded ? parseFloat(cs.getPropertyValue('--screen-r')) || 0 : 0;
+    const iT = FLOW_M, iL = FLOW_M, iR = FLOW_M, iB = FLOW_M;
+    const fx = iL, fy = iT, fw = vw - iL - iR, fh = vh - iT - iB;
+    const rxT = Math.max(0, SR - iL), ryT = Math.max(0, SR - iT), rxB = Math.max(0, SR - iL), ryB = Math.max(0, SR - iB);
+    const x0 = Math.max(fx + FLOW_G, ins.l), y0 = Math.max(fy + FLOW_G, ins.t), x1 = Math.min(fx + fw - FLOW_G, vw - ins.r), y1 = fy + fh - FLOW_G;
+    const cw = Math.max(1, x1 - x0), ch = Math.max(1, y1 - y0), land = cw > ch;
+    /* inner ellipses = frame arcs inset by FLOW_G, same centers */
+    const iaT = Math.max(0, rxT - FLOW_G), ibT = Math.max(0, ryT - FLOW_G), iaB = Math.max(0, rxB - FLOW_G), ibB = Math.max(0, ryB - FLOW_G);
+    const tl = cornerFit(x0, y0, fx + rxT, fy + ryT, iaT, ibT, -1, -1), tr = cornerFit(x1, y0, fx + fw - rxT, fy + ryT, iaT, ibT, 1, -1);
+    const br = cornerFit(x1, y1, fx + fw - rxB, fy + fh - ryB, iaB, ibB, 1, 1), bl = cornerFit(x0, y1, fx + rxB, fy + fh - ryB, iaB, ibB, -1, 1);
+    const cols = land ? 4 : 2;
+    de.classList.toggle('flowport', !land);
+    const hero = Math.round(land ? Math.min(ch * .62, cw * .42) : Math.max(250, Math.min(cw * .86, ch * .44)));
+    const row = Math.round(Math.max(140, Math.min(190, cw / cols * .84)));
+    const st = de.style;
+    st.setProperty('--scale', '1'); st.setProperty('--sw', cw + 'px'); st.setProperty('--sh', ch + 'px');
+    st.setProperty('--fl-x', x0 + 'px'); st.setProperty('--fl-y', y0 + 'px'); st.setProperty('--fl-w', cw + 'px'); st.setProperty('--fl-h', ch + 'px');
+    st.setProperty('--fl-r', [tl, tr, br, bl].map(n => n + 'px').join(' '));
+    st.setProperty('--fl-cw', Math.floor((cw - 1) / cols - 16) + 'px'); st.setProperty('--fl-hero', hero + 'px'); st.setProperty('--fl-cols', String(cols)); st.setProperty('--fl-row', row + 'px');
+    const slot = document.getElementById('stage-slot'); if (slot) slot.style.cssText = '';
+    stage.style.width = stage.style.height = stage.style.transform = '';
+    document.body.style.minHeight = '';
+    de.dataset.fit = ['flow', x0, y0, cw, ch, cols, hero, row].join(',');
+    const p = document.getElementById('duo-frame-p');
+    if (p) { p.setAttribute('d', framePath(fx, fy, fw, fh, rxT, ryT, rxB, ryB)); ensureFrameGrid(p); if (Object.keys(COL).length) drawDuoGrid(fx, fy, fw, fh); }
+    fitLife();
   }
   /* background grid + crosses over the full frame box (the stage's own #grid canvas can't paint outside its box on iOS) */
   function drawDuoGrid(x, y, w, h) {
@@ -334,6 +400,8 @@
     } catch (e) { /* debug must never break the hud */ }
   }
   function fitStage() {
+    if (isPhone()) { LOCK = false; try { fitFlow(); lockMode = 'flow'; } catch (e) { lockError = String(e && e.message || e); } lockDebug(); return; }
+    document.documentElement.classList.remove('flow', 'flowsa', 'flowport');
     LOCK = ensureLock();
     if (LOCK) {
       let ok = false;
@@ -626,6 +694,7 @@
   const PAN_MS = 4600;
   function resizeGraph() {
     W = top.clientWidth; Hh = top.clientHeight;
+    tipW = tip.offsetWidth || 206;   /* 184 on phone portrait (css) */
     gc.width = Math.round(W * dpr); gc.height = Math.round(Hh * dpr);
     const bw = 1250, bh = 800;
     s0 = Math.min(W / bw, Hh / bh);
@@ -752,11 +821,15 @@
     // place label chip below-left of the node so the leader (up/right) stays clear
     let lx = sx - 30 - tw - 8, ly = sy + 34;
     if (lx < 12) lx = sx + 30;
-    ctx.fillStyle = COL.panel; ctx.fillRect(lx - 5, ly - 9, tw + 10, 18);
-    ctx.strokeStyle = COL.teal; ctx.lineWidth = 1; ctx.strokeRect(lx - 5 + .5, ly - 9 + .5, tw + 10, 18);
-    const head = shown.slice(0, base), tail = shown.slice(base);
-    ctx.fillStyle = COL.ink; ctx.fillText(head, lx, ly + 0.5);
-    ctx.fillStyle = COL.goldtxt; ctx.fillText(tail, lx + ctx.measureText(head).width, ly + 0.5);
+    /* narrow hero (phones): the tooltip card stacks over / under the node and already carries "label / MATCHED", so skip the chip */
+    const stacked = sx + 84 + tipW > W - 12 && sx - 84 - tipW < 12;
+    if (!stacked) {
+      ctx.fillStyle = COL.panel; ctx.fillRect(lx - 5, ly - 9, tw + 10, 18);
+      ctx.strokeStyle = COL.teal; ctx.lineWidth = 1; ctx.strokeRect(lx - 5 + .5, ly - 9 + .5, tw + 10, 18);
+      const head = shown.slice(0, base), tail = shown.slice(base);
+      ctx.fillStyle = COL.ink; ctx.fillText(head, lx, ly + 0.5);
+      ctx.fillStyle = COL.goldtxt; ctx.fillText(tail, lx + ctx.measureText(head).width, ly + 0.5);
+    }
     // leader line to the tooltip
     positionTip(sx, sy, age);
   }
@@ -767,16 +840,21 @@
     // diagonal up/down-right then horizontal to the tooltip's left edge
     const down = sy < 150;
     const dx = 54, dy = down ? 54 : -54;
-    const ex = sx + dx, ey = sy + dy;
+    const ex = sx + dx; let ey = sy + dy;
     let tx = ex + 30;
     let flip = false;
     if (tx + tipW > W - 12) { flip = true; tx = sx - dx - 30 - tipW; }
-    let ty = ey - tipH / 2;
-    ty = clamp(ty, 78, Hh - tipH - 24);
-    const jy = clamp(ey, ty + 12, ty + tipH - 12);
-    const x0 = flip ? sx - 14 * 0.7 : sx + 14 * 0.7, y0 = sy + (down ? 14 * 0.7 : -14 * 0.7);
-    const ex2 = flip ? sx - dx : ex;
-    const jx = flip ? tx + tipW : tx;
+    /* narrow hero (phones): no room on either side, so the card sits above / below the node, clamped inside the graph */
+    const topMin = Math.max(78, ($('hdr') ? $('hdr').offsetHeight : 0) + 8);
+    const stack = flip && tx < 12;
+    let ty = stack ? (down ? sy + 40 : sy - 40 - tipH) : ey - tipH / 2;
+    if (stack) { tx = clamp(sx - tipW * .8, 12, W - tipW - 12); if (ty < topMin) ty = sy + 40; }
+    ty = clamp(ty, topMin, Math.max(topMin, Hh - tipH - 24));
+    const jy = stack ? (ty > sy ? ty : ty + tipH) : clamp(ey, ty + 12, ty + tipH - 12);
+    const x0 = stack ? sx : flip ? sx - 14 * 0.7 : sx + 14 * 0.7, y0 = stack ? sy + (jy > sy ? 14 * 0.7 : -14 * 0.7) : sy + (down ? 14 * 0.7 : -14 * 0.7);
+    const jx = stack ? clamp(sx, tx + 12, tx + tipW - 12) : flip ? tx + tipW : tx;
+    const ex2 = stack ? jx : flip ? sx - dx : ex;
+    if (stack) ey = jy;
     ctx.save();
     ctx.strokeStyle = COL.gold; ctx.lineWidth = 1.2; ctx.globalAlpha = SHOT ? 1 : clamp((age - 0.15) / 0.3, 0, 1);
     ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(ex2, ey); ctx.lineTo(ex2, ey); ctx.lineTo(jx, jy === ey ? ey : jy); ctx.stroke();
@@ -2710,10 +2788,11 @@
     addEventListener('orientationchange', () => { relayout(true); });
     {
       /* locked dashboard: no pinch, no pan, no rubber-band. overlays that scroll (lists, media log, habit grids) keep their own scrolling. */
-      ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => { if (ensureLock()) e.preventDefault(); }, { passive: false }));
+      const pinned = () => ensureLock() || document.documentElement.classList.contains('flowsa');
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => { if (pinned()) e.preventDefault(); }, { passive: false }));
       const scrollable = el => { for (let n = el; n && n !== document.body && n !== document.documentElement; n = n.parentElement) { if (n.nodeType !== 1) continue; const oy = getComputedStyle(n).overflowY; if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight + 1) return true; } return false; };
-      document.addEventListener('touchmove', e => { if (ensureLock() && (e.touches.length > 1 || !scrollable(e.target))) e.preventDefault(); }, { passive: false });
-      addEventListener('scroll', () => { if (ensureLock() && (scrollX || scrollY)) scrollTo(0, 0); }, { passive: true });
+      document.addEventListener('touchmove', e => { if (pinned() && (e.touches.length > 1 || !scrollable(e.target))) e.preventDefault(); }, { passive: false });
+      addEventListener('scroll', () => { if (pinned() && (scrollX || scrollY)) scrollTo(0, 0); }, { passive: true });
       if (window.visualViewport) visualViewport.addEventListener('scroll', () => { relayout(false); });
     }
     if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!pinchedZoom()) relayout(false); });
