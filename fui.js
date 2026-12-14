@@ -14,7 +14,10 @@
   const root = document.documentElement;
   if (SHOT) root.classList.add('shot');
   const DPR = Math.min(2, Math.max(1, devicePixelRatio || 1)) * (Q.get('dpr') ? +Q.get('dpr') / (devicePixelRatio || 1) : 1);
-  const dpr = SHOT ? 2 : Math.min(2, devicePixelRatio || 1);
+  /* canvas backing scale. inside the locked (scaled) dashboard the canvases are drawn in stage px and shrunk by --scale, so the backing
+     store follows devicePixelRatio x scale (one canvas px per device px) instead of a fixed 2x: on the open Duo that is far fewer pixels to fill */
+  const DPR0 = SHOT ? 2 : Math.min(2, devicePixelRatio || 1);
+  let dpr = DPR0;
   const fmt = n => Math.round(n).toLocaleString('en-US');
   const f1 = n => (Math.round(n * 10) / 10).toString();
   const md = s => String(s || '').slice(5).replace('-', '.');
@@ -226,6 +229,7 @@
     } catch (e) { coaxLog.push('coax err'); }
   }
 
+  const lockH = { w: 0, h: 0 };
   function fitLock() {
     const de = document.documentElement, vv = window.visualViewport;
     /* drop anything set by an earlier (portrait) fit before measuring again */
@@ -234,13 +238,18 @@
     stage.style.width = stage.style.height = stage.style.transform = '';
     /* fill the whole screen: use the largest layout-viewport reading (iOS standalone can report one of them short),
        ignore safe-area insets (the Duo status column floats over the right edge), equal LOCK_M margin on all four sides */
-    const vw = lockView().w, vh = lockView().h;
+    const vw = lockView().w; let vh = lockView().h;
+    /* safari's toolbar collapsing / expanding (scroll, tap) only changes the height: at the same width a toolbar-sized change (< 160px)
+       keeps the tallest height seen, so the locked dashboard never rescales with the toolbar; rotation / unfold re-measures */
+    if (lockH.w === vw && Math.abs(vh - lockH.h) < 160) vh = Math.max(vh, lockH.h);
+    lockH.w = vw; lockH.h = vh;
     const land = vw > vh;
     const l = 0, t = 0, b = 0, r = land ? STRIP : 0;
     const x = l + LOCK_M, y = t + LOCK_M;
     const bw = Math.max(1, vw - l - r - 2 * LOCK_M), bh = Math.max(1, vh - t - b - 2 * LOCK_M);
     const k = Math.min(bw / DESIGN_W, bh / DESIGN_H, SCALE_CAP);
     const sw = bw / k, sh = bh / k;
+    dpr = SHOT ? DPR0 : clamp(Math.round((devicePixelRatio || 1) * k * 4) / 4, 1, 2);
     de.style.setProperty('--scale', String(k));
     de.style.setProperty('--sw', sw + 'px'); de.style.setProperty('--sh', sh + 'px');
     de.style.setProperty('--lock-top', y + 'px'); de.style.setProperty('--lock-left', x + 'px');
@@ -300,6 +309,7 @@
     }
     return Math.max(a, b);
   }
+  const flowH = { w: 0, h: 0 };
   function fitFlow() {
     const de = document.documentElement, vv = window.visualViewport, sa = isStandaloneApp();
     de.classList.remove('lock', 'lockfill', 'lockhfull'); de.classList.add('flow'); de.classList.toggle('flowsa', sa);
@@ -307,7 +317,13 @@
     const want = sa ? 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover' : 'width=device-width, initial-scale=1, viewport-fit=cover';
     if (meta && meta.getAttribute('content') !== want) meta.setAttribute('content', want);
     if (vv && vv.scale > 1.01) return;   /* safari pinch-zoom: keep the current layout */
-    const vw = Math.round(vv ? vv.width : (de.clientWidth || innerWidth)), vh = Math.round(vv ? vv.height : (de.clientHeight || innerHeight));
+    const vw = Math.round(vv ? vv.width : (de.clientWidth || innerWidth));
+    let vh = Math.round(vv ? vv.height : (de.clientHeight || innerHeight));
+    /* in-app browsers (threads, instagram) and safari slide their toolbars in and out, which only changes the height. at the same width a
+       toolbar-sized change (< 160px) keeps the tallest height seen, so the hero, the frame and the module grid never resize or jump with
+       the toolbar; a width change (rotation, unfold, split view) or a big height change re-measures from scratch */
+    if (flowH.w === vw && Math.abs(vh - flowH.h) < 160) vh = Math.max(vh, flowH.h);
+    flowH.w = vw; flowH.h = vh;
     const ins = lockInsets(), cs = getComputedStyle(de);
     /* rounded-screen devices always report a bottom inset in standalone (home indicator); home-button phones get a square frame */
     const rounded = sa && ins.b > 0, SR = rounded ? parseFloat(cs.getPropertyValue('--screen-r')) || 0 : 0;
@@ -402,8 +418,9 @@
     } catch (e) { /* debug must never break the hud */ }
   }
   function fitStage() {
-    if (isPhone()) { LOCK = false; try { fitFlow(); lockMode = 'flow'; } catch (e) { lockError = String(e && e.message || e); } lockDebug(); return; }
+    if (isPhone()) { LOCK = false; dpr = DPR0; try { fitFlow(); lockMode = 'flow'; } catch (e) { lockError = String(e && e.message || e); } lockDebug(); return; }
     document.documentElement.classList.remove('flow', 'flowsa', 'flowport');
+    dpr = DPR0;
     LOCK = ensureLock();
     if (LOCK) {
       let ok = false;
@@ -671,7 +688,7 @@
     tipW = tip.offsetWidth || 206;   /* 184 on phone portrait (css) */
     /* GU: hub dots, rings, reticle and brackets scale with the graph box on phones (about .68 at 402, .76 at 440, 1 on desktop and the open Duo); GT thins their strokes */
     GU = FL ? clamp(Math.min(W, Hh) / 560, 0.5, 0.75) : 1; GT = FL ? 0.75 : 1;
-    gc.width = Math.round(W * dpr); gc.height = Math.round(Hh * dpr);
+    const gw = Math.round(W * dpr), gh = Math.round(Hh * dpr); if (gc.width !== gw || gc.height !== gh) { gc.width = gw; gc.height = gh; }
     const bw = 1250, bh = 800;
     s0 = Math.min(W / bw, Hh / bh) * (PH ? 0.9 : 1);
     const gr = gc.getBoundingClientRect();
@@ -682,40 +699,62 @@
   function lobeCol(g) {
     return [COL.teal, COL.teal2, COL.ink2, COL.light ? '#9AA1AD' : '#556070'][g];
   }
+  /* the 5,659 nodes + 5,871 links are static: while the camera rests (most of every focus cycle) they are drawn once into an
+     offscreen layer and blitted, so a settled frame only paints the moving parts (rings, reticle, sweep, labels). while the camera
+     glides they are drawn straight to the canvas, from per-lobe index lists instead of four passes over every node and link. */
+  const layer = document.createElement('canvas'), lctx = layer.getContext('2d');
+  let layerKey = '', LB = null;
+  function lobeBuckets() {
+    if (LB && LB.src === B) return LB;
+    const nodes = [[], [], [], []], links = [[], [], [], []], rad = new Float32Array(B.n);
+    for (let i = 0; i < B.n; i++) { nodes[B.g[i]].push(i); rad[i] = 0.75 + Math.min(3.4, Math.sqrt(B.deg[i]) * 0.2); }
+    for (let e = 0; e < B.m; e++) links[B.g[B.links[2 * e]]].push(e);
+    return (LB = { src: B, nodes: nodes.map(a => Int32Array.from(a)), links: links.map(a => Int32Array.from(a)), rad });
+  }
+  function drawParticles(c, k, ax, ay) {
+    const X = B.x, Y = B.y, L = B.links, Q = lobeBuckets();
+    c.lineWidth = 1;
+    for (let g = 0; g < 4; g++) {
+      const E = Q.links[g]; c.beginPath();
+      for (let j = 0; j < E.length; j++) {
+        const e = E[j], a = L[2 * e], b = L[2 * e + 1];
+        const x1 = (X[a] - cam.x) * k + ax, y1 = (Y[a] - cam.y) * k + ay, x2 = (X[b] - cam.x) * k + ax, y2 = (Y[b] - cam.y) * k + ay;
+        if ((x1 < 0 && x2 < 0) || (x1 > W && x2 > W) || (y1 < 0 && y2 < 0) || (y1 > Hh && y2 > Hh)) continue;
+        c.moveTo(x1, y1); c.lineTo(x2, y2);
+      }
+      c.strokeStyle = lobeCol(g); c.globalAlpha = COL.light ? 0.2 : 0.17; c.stroke();
+    }
+    c.globalAlpha = 1;
+    const rr = Math.min(1.8, Math.sqrt(cam.z));
+    for (let g = 0; g < 4; g++) {
+      const N = Q.nodes[g]; c.fillStyle = lobeCol(g); c.globalAlpha = COL.light ? 0.78 : 0.85;
+      c.beginPath();
+      for (let j = 0; j < N.length; j++) {
+        const i = N[j], sx = (X[i] - cam.x) * k + ax, sy = (Y[i] - cam.y) * k + ay;
+        if (sx < -6 || sx > W + 6 || sy < -6 || sy > Hh + 6) continue;
+        const r = Q.rad[i] * rr;
+        c.moveTo(sx + r, sy); c.arc(sx, sy, r, 0, 6.2832);
+      }
+      c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+  let layerCol = null;
   function drawGraph(now, t) {
     const k = s0 * cam.z, ax = anchorX(), ay = anchorY();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, Hh);
-    const n = B.n, X = B.x, Y = B.y, G = B.g, L = B.links, D = B.deg;
-    // links, one path per lobe color
-    ctx.lineWidth = 1;
-    for (let g = 0; g < 4; g++) {
-      ctx.beginPath();
-      for (let e = 0; e < B.m; e++) {
-        const a = L[2 * e], b = L[2 * e + 1];
-        if (G[a] !== g) continue;
-        const x1 = (X[a] - cam.x) * k + ax, y1 = (Y[a] - cam.y) * k + ay, x2 = (X[b] - cam.x) * k + ax, y2 = (Y[b] - cam.y) * k + ay;
-        if ((x1 < 0 && x2 < 0) || (x1 > W && x2 > W) || (y1 < 0 && y2 < 0) || (y1 > Hh && y2 > Hh)) continue;
-        ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    const n = B.n;
+    const resting = cam.x === camT.x && cam.y === camT.y && cam.z === camT.z;
+    if (resting) {
+      const key = [cam.x, cam.y, cam.z, W, Hh, dpr, gc.width, gc.height].join();
+      if (key !== layerKey || layerCol !== COL) {
+        if (layer.width !== gc.width || layer.height !== gc.height) { layer.width = gc.width; layer.height = gc.height; }
+        lctx.setTransform(dpr, 0, 0, dpr, 0, 0); lctx.clearRect(0, 0, W, Hh);
+        drawParticles(lctx, k, ax, ay); layerKey = key; layerCol = COL;
       }
-      ctx.strokeStyle = lobeCol(g); ctx.globalAlpha = COL.light ? 0.2 : 0.17; ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-    // nodes
-    const rr = Math.min(1.8, Math.sqrt(cam.z));
-    for (let g = 0; g < 4; g++) {
-      ctx.fillStyle = lobeCol(g); ctx.globalAlpha = COL.light ? 0.78 : 0.85;
-      ctx.beginPath();
-      for (let i = 0; i < n; i++) {
-        if (G[i] !== g) continue;
-        const sx = (X[i] - cam.x) * k + ax, sy = (Y[i] - cam.y) * k + ay;
-        if (sx < -6 || sx > W + 6 || sy < -6 || sy > Hh + 6) continue;
-        const r = (0.75 + Math.min(3.4, Math.sqrt(D[i]) * 0.2)) * rr;
-        ctx.moveTo(sx + r, sy); ctx.arc(sx, sy, r, 0, 6.2832);
-      }
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(layer, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    } else drawParticles(ctx, k, ax, ay);
     // kronos domain hubs: links to the life-score hub, orbit
     const life = targets[1];
     const [lx, ly] = toS(life.wx, life.wy);
@@ -758,7 +797,17 @@
     drawActive(t);
   }
   let labelText = '', labelT0 = 0;
-  const GL = 'ABCDEF0123456789#%+/<>';
+  const GL = 'ABCDEFHKMNPRSTUVWXYZ';
+  /* "label / MATCHED" type-in: the label is always whole and the string never changes length (monospace), so the chip keeps its width;
+     the letters of MATCHED resolve left to right, unresolved ones cycle at 15 fps (not every frame) */
+  function typeIn(head, tail, age) {
+    if (SHOT || reduced() || age >= 0.75) return head + tail;
+    const word = tail.replace(/^ \/ /, ''), lead = tail.slice(0, tail.length - word.length);
+    const n = Math.floor(word.length * ease(clamp(age / 0.6, 0, 1))), tick = Math.floor(age * 15);
+    let w = word.slice(0, n);
+    for (let i = n; i < word.length; i++) w += GL[(tick * 7 + i * 13 + head.length) % GL.length];
+    return head + lead + w;
+  }
   function drawActive(t) {
     const T = targets[active];
     const [sx, sy] = toS(ret.x, ret.y);
@@ -791,11 +840,7 @@
     if (FL) { drawPhoneLabels(T, sx, sy, age); return; }
     // glitch / type-in label
     const full = `${T.label} / MATCHED`;
-    let shown = full;
-    if (!SHOT && age < 0.75) {
-      const n = Math.floor(full.length * ease(clamp(age / 0.6, 0, 1)));
-      shown = full.slice(0, n) + Array.from({ length: Math.min(3, full.length - n) }, () => GL[Math.floor(Math.random() * GL.length)]).join('');
-    }
+    const shown = typeIn(T.label, ' / MATCHED', age);
     ctx.font = 'italic 800 10px "JetBrains Mono", monospace'; ctx.textBaseline = 'middle';
     const base = T.label.length; const tw = ctx.measureText(full).width;
     // place label chip below-left of the node so the leader (up/right) stays clear
@@ -815,26 +860,37 @@
   }
   /* phone labels: the active node gets a "label / MATCHED" chip, the main hubs keep a quiet label, every other node shows its label only while active (tap).
      a label that cannot fit without touching another one is skipped. */
+  const LBL = new Map(); let frameDt = 1 / 60;
   function drawPhoneLabels(T, sx, sy, age) {
     /* every label is a rect; a candidate costs the area it shares with a node ring, another label or the canvas edge. the first zero-cost spot wins, the cheapest one is the fallback */
     const placed = [], LH = 14;
     const ov = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
     const cost = a => { const g = { x: a.x - 2, y: a.y - 2, w: a.w + 4, h: a.h + 4 }; let c = 4 * (a.w * a.h - ov(a, { x: 3, y: 3, w: W - 6, h: Hh - 6 })); for (const p of placed) c += ov(g, p); return c; };
-    const place = (w, cands, force) => {
-      let best = null, bc = Infinity;
-      for (const [x, y] of cands) { const a = { x, y: y - LH / 2, w, h: LH }, c = cost(a); if (c === 0) return a; if (c < bc) { bc = c; best = a; } }
-      return force ? { x: clamp(best.x, 3, W - w - 3), y: clamp(best.y, 3, Hh - LH - 3), w, h: LH } : null;
+    /* sticky: a label keeps the spot (candidate index) it had last frame while that spot stays about as good as the best one, so moving
+       nodes, the gliding reticle and the type-in never make it hop between sides frame to frame; it only moves when its spot really fails */
+    const place = (w, cands, force, key) => {
+      const st = LBL.get(key) || {}; let bi = -1, bc = Infinity, fz = -1;
+      const rect = i => ({ x: cands[i][0], y: cands[i][1] - LH / 2, w, h: LH });
+      const cs = cands.map((_, i) => cost(rect(i)));
+      cs.forEach((c, i) => { if (c < bc) { bc = c; bi = i; } if (fz < 0 && c === 0) fz = i; });
+      const slack = 0.12 * w * LH;
+      let i = (st.i != null && st.i < cands.length && cs[st.i] <= bc + slack) ? st.i : (fz >= 0 ? fz : bi);
+      const ok = cs[i] === 0 || (st.on && cs[i] <= slack);
+      st.i = i; st.on = force || ok; LBL.set(key, st);
+      if (!st.on) return null;
+      const a = rect(i);
+      return force ? { x: clamp(a.x, 3, W - w - 3), y: clamp(a.y, 3, Hh - LH - 3), w, h: LH } : a;
     };
     hubs.forEach(h => { const [x, y] = toS(h.wx, h.wy), r = (h.key === 'life' ? 10 : 8) * GU; placed.push({ x: x - r, y: y - r, w: 2 * r, h: 2 * r }); });
     HOLD.forEach(r => placed.push(r));
     ctx.save();
     ctx.font = 'italic 700 10px "JetBrains Mono", monospace'; ctx.textBaseline = 'middle';
     const head = T.label, tail = ' / MATCHED', hw = ctx.measureText(head).width, tw = hw + ctx.measureText(tail).width + 10;
-    const full = head + tail; let shown = full;
-    if (!SHOT && age < 0.75) { const n = Math.floor(full.length * ease(clamp(age / 0.6, 0, 1))); shown = full.slice(0, n) + Array.from({ length: Math.min(3, full.length - n) }, () => GL[Math.floor(Math.random() * GL.length)]).join(''); }
+    const shown = typeIn(head, tail, age);
     const cands = [];
     for (const d0 of [32, 44, 58, 74]) { const d = d0 * Math.max(GU, 0.78); cands.push([sx - tw / 2, sy + d], [sx - tw / 2, sy - d], [sx + d, sy], [sx - d - tw, sy], [sx - 20, sy + d], [sx - tw + 20, sy + d], [sx - 20, sy - d], [sx - tw + 20, sy - d], [sx + d * .7, sy + d], [sx - d * .7 - tw, sy + d], [sx + d * .7, sy - d], [sx - d * .7 - tw, sy - d]); }
-    const ca = place(tw, cands, true);
+    if (LBL.target !== T) { LBL.delete('chip'); LBL.target = T; }
+    const ca = place(tw, cands, true, 'chip');
     placed.push(ca);
     ctx.fillStyle = COL.panel; ctx.fillRect(ca.x, ca.y, ca.w, ca.h);
     ctx.strokeStyle = COL.teal; ctx.lineWidth = 1; ctx.strokeRect(ca.x + .5, ca.y + .5, ca.w - 1, ca.h - 1);
@@ -843,11 +899,16 @@
     hubs.forEach(h => {
       if (h === T || !MAIN_LABELS.has(h.key)) return;
       const [x, y] = toS(h.wx, h.wy), b = h.key === 'life' ? 13 : 10, w = ctx.measureText(h.label).width + 8;   /* b = the node's reserved box */
-      const a = place(w, [[x + b + 3, y], [x - b - 3 - w, y], [x - w / 2, y - b - 10], [x - w / 2, y + b + 10], [x + b + 3, y - 14], [x + b + 3, y + 14], [x - b - 3 - w, y - 14], [x - b - 3 - w, y + 14], [x + b + 16, y], [x - b - 16 - w, y], [x - w / 2, y - b - 22], [x - w / 2, y + b + 22]], false);
-      if (!a) return;
-      placed.push(a);
-      ctx.fillStyle = COL.panel; ctx.fillRect(a.x, a.y, a.w, a.h);
-      ctx.fillStyle = COL.ink2; ctx.fillText(h.label, a.x + 4, a.y + LH / 2 + .5);
+      const a = place(w, [[x + b + 3, y], [x - b - 3 - w, y], [x - w / 2, y - b - 10], [x - w / 2, y + b + 10], [x + b + 3, y - 14], [x + b + 3, y + 14], [x - b - 3 - w, y - 14], [x - b - 3 - w, y + 14], [x + b + 16, y], [x - b - 16 - w, y], [x - w / 2, y - b - 22], [x - w / 2, y + b + 22]], false, h.key);
+      /* quiet hub labels fade in and out (about 0.2s) instead of blinking when a spot opens or closes */
+      const st = LBL.get(h.key); const tgt = a ? 1 : 0;
+      st.al = (SHOT || reduced()) ? tgt : clamp((st.al == null ? tgt : st.al) + (tgt ? 1 : -1) * Math.min(0.2, frameDt * 5), 0, 1);
+      if (a) { placed.push(a); st.r = a; }
+      const R = a || st.r; if (!R || st.al <= 0) return;
+      ctx.globalAlpha = st.al;
+      ctx.fillStyle = COL.panel; ctx.fillRect(R.x, R.y, R.w, R.h);
+      ctx.fillStyle = COL.ink2; ctx.fillText(h.label, R.x + 4, R.y + LH / 2 + .5);
+      ctx.globalAlpha = 1;
     });
     ctx.restore();
   }
@@ -2628,12 +2689,14 @@
     if (!REC) requestAnimationFrame(frame);
     const raw = Math.max(0, (now - last) / 1000), dt = Math.min(0.05, raw); last = now;
     /* easing uses a wider clamp than animation clocks: after a slow frame the glide still lands on time instead of crawling */
-    const dtE = Math.min(0.12, raw);
+    const dtE = Math.min(0.12, raw); frameDt = dtE;
     const t = SHOT ? 2.1 : (now - T0) / 1000;
     if (!SHOT && now > pausedUntil && now - lastPan > PAN_MS) setTarget(active + 1);
     const e = 1 - Math.exp(-dtE * 2.6);
     cam.x += (camT.x - cam.x) * e; cam.y += (camT.y - cam.y) * e; cam.z += (camT.z - cam.z) * e;
-    { const T = targets[active]; if (T) { const er = 1 - Math.exp(-dtE * 8); ret.x += (T.wx - ret.x) * er; ret.y += (T.wy - ret.y) * er; } }
+    { const kk = s0 * Math.max(cam.z, camT.z); if (Math.abs(camT.x - cam.x) * kk < 0.01 && Math.abs(camT.y - cam.y) * kk < 0.01 && Math.abs(camT.z - cam.z) * Math.max(W, Hh) < 0.01) { cam.x = camT.x; cam.y = camT.y; cam.z = camT.z; } }
+    /* the reticle eases at the camera's own rate, so it stays on the screen anchor while the graph glides the new node in under it (no crosshair dash across the screen) */
+    { const T = targets[active]; if (T) { ret.x += (T.wx - ret.x) * e; ret.y += (T.wy - ret.y) * e; if (cam.x === camT.x && cam.y === camT.y) { ret.x = T.wx; ret.y = T.wy; } } }
     const step = (name, fn) => { try { fn(); } catch (err) { console.error(name, err); } };
     step('drawGraph', () => drawGraph(now, t));
     step('drawPulse', () => drawPulse(now, t));
@@ -2722,12 +2785,14 @@
     setTimeout(() => {
       safe('deferred modules', () => { measureFeed(); if (targets[active]) { setFeed(targets[active]); setTooltip(targets[active]); } fitQuote(); fitLife(); renderMlog(); });
     }, 50);
-    const relayout = force => { safe('relayout', () => { fitStage(); resizeGraph(); drawGrid(); measureFeed(); if (targets[active]) setFeed(targets[active]); if (targets[active]) setTooltip(targets[active]); fitQuote(); fitLife(); renderMlog(); drawGlobe(Date.now()); recenter(force); }); };
+    /* a refit whose result is identical (same fit, same graph box) stops after fitStage: no canvas resets, no media-log rebuild */
+    let lastFit = '';
+    const fitKey = () => [document.documentElement.className.replace(/\bready\b/, ''), document.documentElement.dataset.fit || '', gc.clientWidth, gc.clientHeight, top.clientWidth, top.clientHeight, getComputedStyle(document.documentElement).getPropertyValue('--scale')].join('|');
+    const relayout = force => { safe('relayout', () => { fitStage(); const fk = fitKey(); if (!force && fk === lastFit) return; lastFit = fk; resizeGraph(); drawGrid(); measureFeed(); if (targets[active]) setFeed(targets[active]); if (targets[active]) setTooltip(targets[active]); fitQuote(); fitLife(); renderMlog(); drawGlobe(Date.now()); recenter(force); }); };
     safe('fitStage', fitStage);
     safe('resizeGraph', resizeGraph);
     safe('fitLife', fitLife);
-    addEventListener('resize', () => { if (!pinchedZoom()) relayout(false); });
-    addEventListener('orientationchange', () => { relayout(true); });
+    /* resize / visualViewport / orientation events all go through the coalesced refit below (one per frame at most, height-only changes debounced) */
     {
       /* locked dashboard: no pinch, no pan, no rubber-band. overlays that scroll (lists, media log, habit grids) keep their own scrolling. */
       const pinned = () => ensureLock() || document.documentElement.classList.contains('flowsa');
@@ -2735,12 +2800,7 @@
       const scrollable = el => { for (let n = el; n && n !== document.body && n !== document.documentElement; n = n.parentElement) { if (n.nodeType !== 1) continue; const oy = getComputedStyle(n).overflowY; if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight + 1) return true; } return false; };
       document.addEventListener('touchmove', e => { if (pinned() && (e.touches.length > 1 || !scrollable(e.target))) e.preventDefault(); }, { passive: false });
       addEventListener('scroll', () => { if (pinned() && (scrollX || scrollY)) scrollTo(0, 0); }, { passive: true });
-      /* a visualViewport scroll (iOS toolbar nudges, rubber-band) used to rebuild the whole layout every time; refit only when the geometry really changed */
-      let vsig = '';
-      const vgeo = () => { const v = window.visualViewport; return v ? [Math.round(v.width), Math.round(v.height), Math.round(v.scale * 100), innerWidth, innerHeight].join() : ''; };
-      if (window.visualViewport) { vsig = vgeo(); visualViewport.addEventListener('scroll', () => { const g = vgeo(); if (g !== vsig) { vsig = g; relayout(false); } }); }
     }
-    if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!pinchedZoom()) relayout(false); });
     /* the user took over (touch, wheel, keys, pointer): stop auto-recentering on resize so panning and pinch are never fought */
     ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, () => { userPan = true; }, { passive: true, capture: true }));
     safe('setSnap', setSnap);
@@ -2757,9 +2817,12 @@
       const sig = () => { const vv = window.visualViewport; return [innerWidth, innerHeight, document.documentElement.clientWidth, document.documentElement.clientHeight,
           vv ? Math.round(vv.width) : 0, vv ? Math.round(vv.height) : 0, Math.round(probeH('vp-dvh')), Math.round(probeH('vp-probe'))].join(','); };
       let lastSig = '';
-      const refit = force => { const k = sig(); if (!force && k === lastSig) return; lastSig = k; refitCount++; relayout(false); lastSig = sig(); };
+      const refit = force => { if (!force && pinchedZoom()) return; const k = sig(); if (!force && k === lastSig) return; lastSig = k; refitCount++; relayout(!!force); lastSig = sig(); lastW = innerWidth; };
       let rafPending = false, settleTimers = [];
+      /* width changes refit on the next frame; height-only changes (toolbars sliding) wait until the height has been still for 250ms */
+      let lastW = innerWidth, hTimer = 0;
       const settledRefit = () => {
+        if (innerWidth === lastW) { clearTimeout(hTimer); hTimer = setTimeout(() => refit(false), 250); return; }
         if (!rafPending) { rafPending = true; requestAnimationFrame(() => { rafPending = false; refit(false); }); }
       };
       const rotationSettle = () => {
