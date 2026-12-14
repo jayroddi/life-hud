@@ -2581,7 +2581,7 @@
     const n = TWEETS.length;
     /* the list is bottom-anchored (flex-end), so overflowing top rows get clipped: only render as many rows as fully fit */
     if (!n) { feedEl.innerHTML = '<li><span class="k">&gt;</span><span class="x">awaiting first tweet</span></li>'; return; }
-    const row = e => `<li><span class="k">${twStamp(e.created_at)}</span><span class="p">&gt;</span><span class="x">${esc(twLine(e.text))}</span></li>`;
+    const row = e => `<li><span class="p">&gt;</span><span class="x">${esc(twLine(e.text))}</span></li>`;
     const build = k => TWEETS.slice(n - k).map(row).join('');
     /* bottom-anchored list: add older rows upward while each new top row is still fully inside the box */
     const fits = () => { const lis = feedEl.children; if (!lis.length) return true; const f = feedEl.getBoundingClientRect(), l = lis[0].getBoundingClientRect(); return l.top >= f.top - 0.5 && l.bottom <= f.bottom + 0.5; };
