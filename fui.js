@@ -1317,7 +1317,7 @@
   /* 11 DAILY QUOTE full screen: the venice mural from the old site. one star per daily quote; a star turns teal once this device has opened it, and a gold trail leads to today's.
      mural-quote.js / .css and assets/mural/ load the first time it opens, so the hud never pays for them. what it remembers stays on this device (localStorage, optional) */
   const qlb = $('qlb'), qlbBody = $('qlb-body');
-  const MQ_V = '722031ae95';
+  const MQ_V = '5f553c3f16';
   let mq = null, mqLoad = null;
   function loadMq() {
     if (mqLoad) return mqLoad;
