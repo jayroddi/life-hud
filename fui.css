@@ -338,7 +338,7 @@ html.sg-on, html.sg-on body { overflow: hidden; }
 /* ---- 06 habit matrix full screen: old /grind year grids, HUD tokens ---- */
 #hlb { position: fixed; inset: 0; z-index: 45; display: none; flex-direction: column; background: var(--bg); }
 #hlb.on { display: flex; }
-#hlb .lbh { flex: 0 0 auto; background: var(--bg); z-index: 2; }
+#hlb .lbh, #nlb .lbh { flex: 0 0 auto; background: var(--bg); z-index: 2; }
 .hgb { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: calc(16px * var(--ui, 1)) max(16px, env(safe-area-inset-left, 0px)) max(32px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
 #hgrids, .hchain { width: min(960px, 100%); margin: 0 auto; }
 .hchain { list-style: none; margin: 0 auto calc(16px * var(--ui, 1)); padding: calc(10px * var(--ui, 1)) calc(12px * var(--ui, 1)) calc(12px * var(--ui, 1)); width: max-content; max-width: 100%; background: var(--panel); box-shadow: inset 0 0 0 1px rgba(26, 173, 179, 0.42); font-size: calc(12px * var(--ui, 1)); line-height: 1.45; color: var(--ink); text-align: center; }
@@ -553,12 +553,6 @@ html.flow .im, html.flow .pr { white-space: nowrap; overflow: hidden; text-overf
 .gs::before { content: " - "; } .gl { display: none; }
 .coord .cs { display: none; }
 
-/* ---- 07 NOW: the title is a same-tab link (arrow like an external link) ---- */
-.w > header a.ext { display: inline-flex; align-items: center; align-self: stretch; gap: 4px; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
-.w > header a.ext svg { width: 8px; height: 8px; flex: none; color: var(--teal); transition: transform .15s ease, color .15s ease; }
-.w > header a.ext:focus-visible { outline: 1px solid var(--teal); outline-offset: 3px; }
-#w07 > header > span { display: flex; align-items: center; align-self: stretch; }
-@media (hover: hover) { .w > header a.ext:hover { color: var(--teal); } .w > header a.ext:hover svg { transform: translate(1px, -1px); } }
 
 
 /* ---- phone hero (portrait phones only: html.flowport, i.e. <540px wide). desktop and the opened Duo (html.lock) never match.
@@ -581,8 +575,22 @@ html.flow.flowport .mark { order: 3; position: static; padding: 10px 14px 11px; 
 
 /* ---- safe areas, one rule: every overlay clears the Dynamic Island, the home indicator and the rounded corners.
    full-screen overlays pad their header; the framed ones (05 snap lightbox, 04 tweets, 09 quotes) sit inside the safe area, so close button, list and footer all clear it ---- */
-#sg .lbh, #mlb .lbh, #hlb .lbh, #glb .lbh { padding-left: max(calc(10px * var(--ui, 1)), env(safe-area-inset-left, 0px)); padding-right: max(calc(10px * var(--ui, 1)), env(safe-area-inset-right, 0px)); padding-top: max(calc(7px * var(--ui, 1)), env(safe-area-inset-top, 0px)); }
+#sg .lbh, #mlb .lbh, #hlb .lbh, #nlb .lbh, #glb .lbh { padding-left: max(calc(10px * var(--ui, 1)), env(safe-area-inset-left, 0px)); padding-right: max(calc(10px * var(--ui, 1)), env(safe-area-inset-right, 0px)); padding-top: max(calc(7px * var(--ui, 1)), env(safe-area-inset-top, 0px)); }
 #lb, #qlb, #twlb { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+
+/* ---- 07 NOW full screen: the /now text inside the shared overlay frame (.lbh header, .sgb scroller). left aligned, • bullets, mono italic, teal lead line; light/dark follow the hud ---- */
+#nlb { --ng: #FFD700; --nt: #1AADB3; --nt2: #5fd3d8; --nm: #7E8B9A; --nk: #C9D3DD; position: fixed; inset: 0; z-index: 45; display: none; flex-direction: column; background: var(--bg); }
+:root[data-theme="light"] #nlb { --ng: #B8900F; --nt: #0a7176; --nt2: #0c7f84; --nm: #4B5563; --nk: #111317; }
+#nlb.on { display: flex; }
+#nlb-body { outline: none; padding: calc(24px * var(--ui, 1)) max(22px, env(safe-area-inset-right, 0px)) max(40px, env(safe-area-inset-bottom, 0px)) max(22px, env(safe-area-inset-left, 0px)); scrollbar-width: thin; scrollbar-color: var(--teal) transparent; }
+#nlb-body::-webkit-scrollbar { width: 6px; } #nlb-body::-webkit-scrollbar-thumb { background: var(--teal); }
+#nlb-c { width: min(680px, 100%); margin: 0 auto; font-size: calc(clamp(13px, 3.5vw, 14.5px) * var(--ui, 1)); font-style: italic; font-weight: 400; line-height: 1.7; color: var(--nk); }
+#nlb-c p { margin: 0; } #nlb-c .upd { line-height: 1.9; color: var(--nt); } #nlb-c .para, #nlb-c .ado { margin-top: 2.2em; }
+#nlb-c section { margin-top: 3em; } #nlb-c h2 { margin: 0 0 .9em; font: inherit; color: var(--ng); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
+#nlb-c ul { list-style: none; margin: 0; padding: 0; } #nlb-c li { position: relative; margin-top: .85em; padding-left: 3.2ch; } #nlb-c li.gap { margin-top: 2.1em; }
+#nlb-c .b { position: absolute; left: 1.6ch; color: var(--nm); } #nlb-c .n { color: var(--nt2); }
+#nlb-c footer { margin-top: 3.2em; font-size: .85em; color: var(--nm); }
+#nlb-c ::selection { background: rgba(26, 173, 179, .3); }
 
 /* ---- first paint: the markup carries placeholders (dashes, AWAITING, SAMPLE, --). they keep their space but stay invisible until the data is in (html.ready), so nothing flashes or flips ---- */
 html:not(.ready) :is(#w02, #w03, #w05, #w08, #w09, #w11, #w12) .b, html:not(.ready) :is(#t02, #t03, #t05, #t08, #t11) { visibility: hidden; }
@@ -611,7 +619,6 @@ html.flow #twlist a { position: relative; } html.flow #twlist a::after { content
 html.flow #hlb.narrow .graph { --mh: calc(20px * var(--ui, 1)); } html.flow #hlb.narrow .months > span > span { font-size: calc(9px * var(--ui, 1)); }
 html.flow .sp .si { font-size: 10px; }
 
-/* 07 NOW: the title is the link (same arrow treatment as 05, same tab); its ::after stretches over the whole module so the whole card is the tap target */
-#w07 a.ext::after { content: ""; position: absolute; inset: 0; z-index: 1; }
-#w07:hover, #w07:focus-within { box-shadow: inset 0 0 0 1px var(--teal); }
+/* ---- 07 NOW: opens the full-screen /now view (#nlb, same frame as 06). content is now/content.html, built from /now's source.txt, fetched on first open ---- */
+#nowbtn { cursor: pointer; height: 100%; } #nowbtn:focus-visible { outline: none; } #w07:hover, #w07:focus-within { box-shadow: inset 0 0 0 1px var(--teal); }
 #w07 .nw { margin: 0; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; line-height: 1.4; color: var(--ink); text-wrap: balance; }

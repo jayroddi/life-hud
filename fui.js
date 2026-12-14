@@ -2168,6 +2168,7 @@
     ovDismiss('sg');
   }
   ovClosers.qlb = closeQlb; ovClosers.twlb = closeTwlb; ovClosers.hlb = closeHlb; ovClosers.sg = closeGrid; ovClosers.lb = closeLb;
+  ovClosers.nlb = () => closeNlb();
 
   /* ---------- 11 MEDIA LOG ----------
      card: text only, like the old terminal: gold MM.DD + one lowercase line per log, newest at the bottom, as many as fit.
@@ -2509,13 +2510,13 @@
     const land = innerWidth > innerHeight, a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), dev = land ? b : a;
     const ui = Math.max(1, Math.min(3.2, W / Math.min(dev || W, W)));
     document.documentElement.style.setProperty('--ui', ui.toFixed(3));
-    ['sg', 'mlb', 'lb', 'qlb', 'twlb', 'hlb', 'glb'].forEach(id => {
+    ['sg', 'mlb', 'lb', 'qlb', 'twlb', 'hlb', 'nlb', 'glb'].forEach(id => {
       const o = document.getElementById(id); if (!o) return;
       if (o.classList.contains('on')) { o.style.inset = 'auto'; o.style.left = L + 'px'; o.style.top = T + 'px'; o.style.width = W + 'px'; o.style.height = H + 'px'; }
       else { o.style.inset = ''; o.style.left = o.style.top = o.style.width = o.style.height = ''; }
     });
   }
-  ['sg', 'mlb', 'lb', 'qlb', 'twlb', 'hlb', 'glb'].forEach(id => { const o = document.getElementById(id); if (o) new MutationObserver(fitOverlays).observe(o, { attributes: true, attributeFilter: ['class'] }); });
+  ['sg', 'mlb', 'lb', 'qlb', 'twlb', 'hlb', 'nlb', 'glb'].forEach(id => { const o = document.getElementById(id); if (o) new MutationObserver(fitOverlays).observe(o, { attributes: true, attributeFilter: ['class'] }); });
   addEventListener('resize', () => { fitOverlays(); relayoutGrid(); relayoutMl(); relayoutGlb(); }); addEventListener('orientationchange', () => { fitOverlays(); relayoutGrid(); relayoutMl(); relayoutGlb(); });
   if (window.visualViewport) { visualViewport.addEventListener('resize', () => { fitOverlays(); relayoutGlb(); }); visualViewport.addEventListener('scroll', () => { fitOverlays(); relayoutGlb(); }); }
   fitOverlays();
@@ -2628,6 +2629,43 @@
     else if (e.key === 'PageDown') { e.preventDefault(); twlist.scrollBy({ top: twlist.clientHeight * .85 }); } else if (e.key === 'PageUp') { e.preventDefault(); twlist.scrollBy({ top: -twlist.clientHeight * .85 }); }
     else if (e.key === 'Home') { e.preventDefault(); twlist.scrollTop = 0; } else if (e.key === 'End') { e.preventDefault(); twlist.scrollTop = twlist.scrollHeight; }
   });
+  /* 07 NOW full screen: same frame, ESC / close button, back-stack and visual-viewport fit as 06 and 05. the text (now/content.html, built from now/source.txt with the /now page) is fetched the first time it opens, never before, then kept.
+     /now/ and /#now open the hud with it already open (the /now/ page redirects here when scripts run; without them it stays a plain page) */
+  const nlb = $('nlb'), nlbBody = $('nlb-body'), nlbC = $('nlb-c');
+  let nowHtml = null, nowReq = false;
+  function paintNow() { if (nowHtml != null) nlbC.innerHTML = nowHtml; }
+  function loadNow() {
+    if (nowHtml != null) { if (!nlbC.firstChild) paintNow(); return; }
+    if (nowReq) return;
+    nowReq = true;
+    fetch('now/content.html', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(h => { nowHtml = h; paintNow(); })
+      .catch(() => { nlbC.textContent = "couldn't load /now - close and try again"; })
+      .finally(() => { nowReq = false; });
+  }
+  function openNlb() {
+    const was = nlb.classList.contains('on');
+    nlb.classList.add('on'); nlb.setAttribute('aria-hidden', 'false');
+    nlbBody.scrollTop = 0; nlbBody.focus({ preventScroll: true });
+    if (!was) ovPush('nlb');
+    loadNow();
+  }
+  function closeNlb() {
+    if (!nlb.classList.contains('on')) return;
+    nlb.classList.remove('on'); nlb.setAttribute('aria-hidden', 'true');
+    ovDismiss('nlb');
+  }
+  nlb.addEventListener('click', e => { if (e.target === nlb || e.target.closest('#nlb-x')) closeNlb(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && nlb.classList.contains('on')) { e.preventDefault(); closeNlb(); } });
+  $('nowbtn').addEventListener('click', openNlb);
+  $('nowbtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNlb(); } });
+  function nowFromHash() {
+    if (location.hash !== '#now') return;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    openNlb();
+  }
+  nowFromHash(); addEventListener('hashchange', nowFromHash);
+
   $('twbtn').addEventListener('click', openTwlb);
   $('twbtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTwlb(); } });
 
@@ -2721,7 +2759,7 @@
 
   /* ---------- tests / hooks ---------- */
   window.__fui = {
-    recenter, fitStage, pinchedZoom, pollSnap, pollSpotify, get spotify() { return NP(); }, qlbOpen: () => qlb.classList.contains('on'), hlbOpen: () => hlb.classList.contains('on'), openQlb, closeQlb, openHlb, closeHlb, ovStack: () => ovStack.slice(), quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'), sgOpen: () => sg.classList.contains('on'), mlOpen: () => mlb.classList.contains('on'), openMl, closeMl, setMlFilter, mlFilter: () => mlFilter, mlCount: () => ML().length, openMlSearch, closeMlSearch, mlSearchOpen: () => mlSearchOpen, mlQuery: () => mlQuery, setMlQuery: v => { if (!mlSearchOpen) openMlSearch(false); mlSetQuery(v); }, openGrid, closeGrid, openLb, closeLb, stepLb, snapCols, snapStamp,
+    recenter, fitStage, pinchedZoom, pollSnap, pollSpotify, get spotify() { return NP(); }, qlbOpen: () => qlb.classList.contains('on'), hlbOpen: () => hlb.classList.contains('on'), nlbOpen: () => nlb.classList.contains('on'), openNlb, closeNlb, openQlb, closeQlb, openHlb, closeHlb, ovStack: () => ovStack.slice(), quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'), sgOpen: () => sg.classList.contains('on'), mlOpen: () => mlb.classList.contains('on'), openMl, closeMl, setMlFilter, mlFilter: () => mlFilter, mlCount: () => ML().length, openMlSearch, closeMlSearch, mlSearchOpen: () => mlSearchOpen, mlQuery: () => mlQuery, setMlQuery: v => { if (!mlSearchOpen) openMlSearch(false); mlSetQuery(v); }, openGrid, closeGrid, openLb, closeLb, stepLb, snapCols, snapStamp,
     get reticle() { return toS(ret.x, ret.y); }, get targets() { return targets.map(t => t.label); }, setTarget, get active() { return active; },
     overflow() {
       const bad = [];
