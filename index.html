@@ -28,13 +28,13 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background:ra
 #f{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #f rect{fill:none;stroke:var(--teal);stroke-width:1;stroke-dasharray:3 3}
 #sai{position:fixed;visibility:hidden;padding:var(--sa-t) var(--sa-r) var(--sa-b) var(--sa-l)}
-h1{position:relative;font:inherit;letter-spacing:.3em;padding-left:.3em;white-space:nowrap;text-shadow:0 0 1em rgba(26,173,179,.3)}
+h1{position:relative;font:inherit;letter-spacing:.3em;padding-left:.3em;white-space:nowrap;text-align:center;line-height:1.7;text-shadow:0 0 1em rgba(26,173,179,.3)}
 </style>
 </head>
 <body>
 <svg id="f" aria-hidden="true"><rect id="r"/></svg>
 <div id="sai" aria-hidden="true"></div>
-<h1>list of projects coming soon</h1>
+<h1>list of projects<br>coming soon</h1>
 <script>
 (function(){
 var R=document.getElementById('r'),P=document.getElementById('sai'),D=document.documentElement;
