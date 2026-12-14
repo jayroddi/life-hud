@@ -515,7 +515,7 @@
     const nid = i => B.ids ? B.ids[i] : B.id[i];
     const lobeNode = [topIn(0, vaultHub), topIn(1, vaultHub), topIn(2, vaultHub), topIn(3, vaultHub)];
         const rj = (k) => K.sparks[k];
-    const ring = { sleep: [-150, 1], steps: [-113, 1], training: [-77, 1], faith: [-40, 1], build: [-3, 1], medialog: [33, 1], now: [70, 1], quotes: [107, 1], btc: [143, 1], names: [180, 1] };
+    const ring = { sleep: [-150, 1], steps: [-113, 1], training: [-77, 1], faith: [-40, 1], build: [-3, 1], quotes: [33, 1], now: [70, 1], medialog: [107, 1], btc: [143, 1], names: [180, 1] };
     const rx = 440, ry = 255;
     const pos = k => { const a = ring[k][0] * Math.PI / 180; return [Math.cos(a) * rx, Math.sin(a) * ry]; };
     const q0 = K.quotes[0];
@@ -588,7 +588,7 @@
       sum: `${fmt(lobeCount[3])} notes · lobe 3`, desc: `food & drink, agents, circle and root lobe. anonymous node id ${nid(lobeNode[3])}, ${fmt(B.deg[lobeNode[3]])} links`, ratio: { n: fmt(lobeCount[3]), c: pct(lobeCount[3], B.n), l: `OF ${fmt(B.n)} NOTES` }, kpi: `agents ${fmt(lobeCount[3])} notes` });
     // reorder: put the lobe targets between domains for variety
     const byKey = k => T.find(t => t.key === k);
-    targets = ['vault', 'life', 'sleep', 'steps', 'training', 'faith', 'journal', 'build', 'medialog', 'moments', 'quotes', 'now', 'btc', 'names', 'media', 'slate'].map(byKey);
+    targets = ['vault', 'life', 'sleep', 'steps', 'training', 'faith', 'journal', 'build', 'quotes', 'moments', 'medialog', 'now', 'btc', 'names', 'media', 'slate'].map(byKey);
     // hubs (kronos domain nodes) are the targets that have a hub position; brain targets use real node positions
     hubs = targets.filter(t => t.hub);
     targets.forEach((t, i) => {
@@ -1314,31 +1314,35 @@
   }
   try { initGlobe(); } catch (e) { console.error('initGlobe', e); }
 
-  /* quote lightbox: every daily quote, oldest at the top, NEWEST AT THE BOTTOM, opens scrolled to the newest */
-  const qlb = $('qlb'), qlist = $('qlist');
-  function renderQlb() {
-    const n = K.quotes.length;
-    $('qlb-n').textContent = `${n} ${n === 1 ? 'QUOTE' : 'QUOTES'}`;
-    qlist.innerHTML = K.quotes.slice().reverse().map(q => `<div class="qe"><span class="qd">${esc(String(q.date).replace(/-/g, '.'))}</span><span class="qx">“${esc(q.text)}”<b>— ${esc(q.author)}</b></span></div>`).join('');
+  /* 11 DAILY QUOTE full screen: the venice mural from the old site. one star per daily quote; a star turns teal once this device has opened it, and a gold trail leads to today's.
+     mural-quote.js / .css and assets/mural/ load the first time it opens, so the hud never pays for them. what it remembers stays on this device (localStorage, optional) */
+  const qlb = $('qlb'), qlbBody = $('qlb-body');
+  const MQ_V = '722031ae95';
+  let mq = null, mqLoad = null;
+  function loadMq() {
+    if (mqLoad) return mqLoad;
+    const css = new Promise(res => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'mural-quote.css?v=' + MQ_V; l.onload = l.onerror = res; document.head.appendChild(l); });
+    mqLoad = Promise.all([import('./mural-quote.js?v=' + MQ_V), css]).then(r => (mq = r[0].create({ body: qlbBody, count: $('qlb-n'), quotes: () => K.quotes, ovPush, ovDismiss, ovClosers })), e => { mqLoad = null; throw e; });
+    return mqLoad;
   }
   function openQlb() {
-    renderQlb();
+    if (!K || !K.quotes.length) return;
     const was = qlb.classList.contains('on');
-    qlb.classList.add('on'); qlb.setAttribute('aria-hidden', 'false'); qlist.scrollTop = qlist.scrollHeight; qlist.focus({ preventScroll: true });
+    $('qlb-n').textContent = K.quotes.length + (K.quotes.length === 1 ? ' QUOTE' : ' QUOTES');
+    qlb.classList.add('on'); qlb.setAttribute('aria-hidden', 'false'); document.documentElement.classList.add('qlb-on');
     if (!was) ovPush('qlb');
+    loadMq().then(m => { if (qlb.classList.contains('on')) m.open(); }, () => { if (!qlbBody.firstChild) qlbBody.innerHTML = '<p class="qlb-err">couldn’t load the mural. close and try again.</p>'; });
   }
   function closeQlb() {
     if (!qlb.classList.contains('on')) return;
-    qlb.classList.remove('on'); qlb.setAttribute('aria-hidden', 'true');
+    if (mq) mq.close();
+    qlb.classList.remove('on'); qlb.setAttribute('aria-hidden', 'true'); document.documentElement.classList.remove('qlb-on');
     ovDismiss('qlb');
   }
-  qlb.addEventListener('click', e => { if (e.target === qlb || e.target.closest('#qlb-x')) closeQlb(); });
+  qlb.addEventListener('click', e => { if (e.target.closest('#qlb-x')) closeQlb(); });
   addEventListener('keydown', e => {
     if (!qlb.classList.contains('on')) return;
-    if (e.key === 'Escape') closeQlb();
-    else if (e.key === 'ArrowDown') { e.preventDefault(); qlist.scrollBy({ top: 70 }); } else if (e.key === 'ArrowUp') { e.preventDefault(); qlist.scrollBy({ top: -70 }); }
-    else if (e.key === 'PageDown') { e.preventDefault(); qlist.scrollBy({ top: qlist.clientHeight * .85 }); } else if (e.key === 'PageUp') { e.preventDefault(); qlist.scrollBy({ top: -qlist.clientHeight * .85 }); }
-    else if (e.key === 'Home') { e.preventDefault(); qlist.scrollTop = 0; } else if (e.key === 'End') { e.preventDefault(); qlist.scrollTop = qlist.scrollHeight; }
+    if (e.key === 'Escape') { if (mq && mq.cardOpen()) mq.closeCard(); else closeQlb(); } else if (mq) mq.key(e);
   });
   $('qbtn').addEventListener('click', openQlb);
   $('qbtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openQlb(); } });
@@ -2170,7 +2174,7 @@
   ovClosers.qlb = closeQlb; ovClosers.twlb = closeTwlb; ovClosers.hlb = closeHlb; ovClosers.sg = closeGrid; ovClosers.lb = closeLb;
   ovClosers.nlb = () => closeNlb();
 
-  /* ---------- 11 MEDIA LOG ----------
+  /* ---------- 09 MEDIA LOG ----------
      card: text only, like the old terminal: gold MM.DD + one lowercase line per log, newest at the bottom, as many as fit.
        albums `artist // title`, books `title // author`, movies / shows / games title only.
      full screen: the old jayroddi.dev /log cover wall (category chips with counts, year headings, gold glow favorites, `title // author`
@@ -2191,7 +2195,7 @@
   }
   function renderMlog() {
     const items = ML(), n = items.length;
-    $('t11').textContent = n ? String(n) : '—';
+    $('t09').textContent = n ? String(n) : '—';
     if (!n) { mlogEl.innerHTML = '<div class="pl">awaiting first log</div>'; return; }
     const row = e => `<div class="ln"><span class="ts">${esc(mlDate(e.d))}</span><span class="tx">${esc(mlLine(e))}</span></div>`;
     const build = k => items.slice(0, k).reverse().map(row).join('');
@@ -2603,7 +2607,7 @@
     } catch (e) { /* keep last good copy */ }
   }
 
-  /* tweets full screen: mirrors the 09 DAILY QUOTE lightbox (same frame, list, scroll-to-newest, keys, back-stack) */
+  /* tweets full screen: same frame, list, scroll-to-newest, keys and back-stack as the lightbox the old 09 quote card opened */
   const twlb = $('twlb'), twlist = $('twlist');
   function renderTwlb() {
     const n = TWEETS.length;
@@ -2673,14 +2677,14 @@
   let qIdx = 0, qTimer = 0, qTyped = 0, qCur = null;
   const qT = $('q-t'), qA = $('q-a');
   const quotePool = () => K.quotes.filter(q => q.text.length <= 125);
-  /* slot 09 DAILY QUOTE: always the newest quote in the file (today's), typed once; every past day is in the lightbox */
+  /* slot 11 DAILY QUOTE: always the newest quote in the file (today's), typed once; every past day is a star in the mural */
   let qShown = null;
   const todayCT = () => ctParts(new Date().toISOString()).d;
   function setQuote() {
     const q = K.quotes[0]; if (!q) return;
     if (qShown === q) { fitQuote(); return; }
     qShown = q;
-    qCur = { text: `“${q.text}”`, author: `— ${q.author} · ${md(q.date)}` }; $('t09').textContent = q.date === todayCT() ? 'TODAY' : md(q.date);
+    qCur = { text: `“${q.text}”`, author: `— ${q.author} · ${md(q.date)}` }; $('t11').textContent = q.date === todayCT() ? 'TODAY' : md(q.date);
     qTyped = SHOT ? 1e9 : 0; qA.innerHTML = `<span class="qa-n">— ${esc(q.author)}</span> · <span class="qa-d">${esc(md(q.date))}</span>`; fitQuote(); showQuote(SHOT ? qCur.text.length : 0);
   }
   /* typed part visible, the rest invisible but still laid out, so the centered block never jumps while typing */

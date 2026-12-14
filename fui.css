@@ -91,8 +91,8 @@ html.shot .live i { animation: none; }
 .w canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
 .term { display: flex; height: 100%; gap: 8px; }
-/* 11 MEDIA LOG card: same look as the old terminal (gold MM.DD, white italic text, newest at the bottom) */
-#mlogbtn { cursor: pointer; } #mlogbtn:hover, #mlogbtn:focus-visible { outline: none; } #w11:hover, #w11:focus-within { box-shadow: inset 0 0 0 1px var(--teal); }
+/* 09 MEDIA LOG card: same look as the old terminal (gold MM.DD, white italic text, newest at the bottom) */
+#mlogbtn { cursor: pointer; } #mlogbtn:hover, #mlogbtn:focus-visible { outline: none; } #w09:hover, #w09:focus-within { box-shadow: inset 0 0 0 1px var(--teal); }
 #mlog { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 2px; font-size: 9.5px; line-height: 1.42; overflow: hidden; color: var(--ink); }
 #mlog .pl { white-space: nowrap; color: var(--ink2); }
 #mlog .ln { min-width: 0; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 6px; }
@@ -264,11 +264,16 @@ i.c3 { left: 2px; bottom: 2px; border-bottom-width: 1.5px; border-left-width: 1.
 @keyframes nudgel { 0%, 100% { margin-left: 2px; } 50% { margin-left: -3px; } } @keyframes nudger { 0%, 100% { margin-left: -2px; } 50% { margin-left: 3px; } }
 html.shot .lba i { animation: none; }
 
-/* ---- lightbox shell (09 quotes, 04 tweets) ---- */
-#qbtn { cursor: pointer; } #qbtn:focus-visible { outline: none; } #w09:hover { box-shadow: inset 0 0 0 1px var(--teal); }
-#qlb { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(7,9,12,.82); backdrop-filter: blur(3px); }
-:root[data-theme="light"] #qlb { background: rgba(250,250,250,.86); }
-#qlb.on { display: flex; }
+/* ---- lightbox shell (04 tweets) ---- */
+#qbtn { cursor: pointer; } #qbtn:focus-visible { outline: none; } #w11:hover, #w11:focus-within { box-shadow: inset 0 0 0 1px var(--teal); }
+/* 11 DAILY QUOTE full screen = the venice mural: same frame as the other full screens (header, ESC / CLOSE, scroll lock); its parts live in mural-quote.css and load on first open */
+#qlb { position: fixed; inset: 0; z-index: 46; display: none; flex-direction: column; background: var(--bg); }
+#qlb.on { display: flex; padding: 0; }
+html.qlb-on, html.qlb-on body { overflow: hidden; }
+#qlb .lbh { flex: 0 0 auto; background: var(--bg); z-index: 2; }
+#qlb .lbh { padding-left: max(calc(10px * var(--ui, 1)), env(safe-area-inset-left, 0px)); padding-right: max(calc(10px * var(--ui, 1)), env(safe-area-inset-right, 0px)); padding-top: max(calc(7px * var(--ui, 1)), env(safe-area-inset-top, 0px)); }
+#qlb-body { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; background: #102028; }
+.qlb-err { margin: 0; padding: 24px; color: var(--ink2); font-size: 11px; }
 .lbf.tf { width: min(760px, 92vw); max-height: 88vh; }
 .tlist { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 6px 14px; outline: none; font-size: 11px; line-height: 1.5; scrollbar-width: thin; scrollbar-color: var(--teal) transparent; overscroll-behavior: contain; }
 .tlist::-webkit-scrollbar { width: 6px; } .tlist::-webkit-scrollbar-thumb { background: var(--teal); }
@@ -396,7 +401,7 @@ html.shot #hlb.ready .cell.today:not(.sweep) { animation: none; opacity: 1; }
 #hlb.narrow .stats .stat:nth-child(5) { grid-column: 4 / span 2; }
 
 
-/* ---- 11 MEDIA LOG full screen: the old /log cover wall (chips, year headings, gold glow favorites, captions on hover / tap)
+/* ---- 09 MEDIA LOG full screen: the old /log cover wall (chips, year headings, gold glow favorites, captions on hover / tap)
    laid out like the 05 snap masonry (round-robin columns, 6 desktop / 3 phone, 2px gutters). albums square, everything else 2:3 ---- */
 #mlb { position: fixed; inset: 0; z-index: 46; display: none; flex-direction: column; background: var(--bg); }
 #mlb.on { display: flex; }
@@ -476,7 +481,7 @@ html.glb-on, html.glb-on body { overflow: hidden; }
 #feed.tw .p { color: var(--teal); font-weight: 800; }
 #feed.tw .k { color: var(--teal); font-weight: 800; letter-spacing: .04em; white-space: pre; }
 #feed.tw .x { color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-/* full-screen tweets: same frame / list as the 09 DAILY QUOTE lightbox */
+/* full-screen tweets: the framed list (the old 09 quote lightbox frame) */
 #twlb { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(7,9,12,.82); backdrop-filter: blur(3px); }
 :root[data-theme="light"] #twlb { background: rgba(250,250,250,.86); }
 #twlb.on { display: flex; }
@@ -538,7 +543,7 @@ html.flow #duo-frame { display: block; position: fixed; left: 0; top: 0; width: 
 html.flow #duo-frame path { fill: none; stroke: var(--teal); stroke-width: 1; stroke-dasharray: 3 3; }
 html.flow #duo-grid { display: block; position: fixed; }
 /* flow: wide modules span the full row (same pattern fills 2 columns in portrait and 4 in landscape) */
-html.flow #w01, html.flow #w04, html.flow #w11, html.flow #w12 { grid-column: span 2; }
+html.flow #w01, html.flow #w04, html.flow #w09, html.flow #w12 { grid-column: span 2; }
 /* flow header: title, crumb and count on top, clock + live row under them (portrait); landscape keeps the desktop two-sided header */
 html.flow #hdr { padding: 12px 14px 0; }
 html.flow .h1 { letter-spacing: .12em; white-space: nowrap; }
@@ -593,7 +598,7 @@ html.flow.flowport .mark { order: 3; position: static; padding: 10px 14px 11px; 
 #nlb-c ::selection { background: rgba(26, 173, 179, .3); }
 
 /* ---- first paint: the markup carries placeholders (dashes, AWAITING, SAMPLE, --). they keep their space but stay invisible until the data is in (html.ready), so nothing flashes or flips ---- */
-html:not(.ready) :is(#w02, #w03, #w05, #w08, #w09, #w11, #w12) .b, html:not(.ready) :is(#t02, #t03, #t05, #t08, #t11) { visibility: hidden; }
+html:not(.ready) :is(#w02, #w03, #w05, #w08, #w09, #w11, #w12) .b, html:not(.ready) :is(#t02, #t03, #t05, #t08, #t09) { visibility: hidden; }
 
 /* ---- 05 corner brackets stay visible in light mode (the light gold was too pale on the photo) ---- */
 :root[data-theme="light"] i.c1, :root[data-theme="light"] i.c2, :root[data-theme="light"] i.c3, :root[data-theme="light"] i.c4 { border-color: #9A7400; }
