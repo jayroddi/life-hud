@@ -553,14 +553,13 @@ html.flow .im, html.flow .pr { white-space: nowrap; overflow: hidden; text-overf
 .gs::before { content: " - "; } .gl { display: none; }
 .coord .cs { display: none; }
 
-/* ---- 05 title is a link out to straightouttafuji.com (all layouts) ---- */
+/* ---- 07 NOW: the title is a same-tab link (arrow like an external link) ---- */
 .w > header a.ext { display: inline-flex; align-items: center; align-self: stretch; gap: 4px; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .w > header a.ext svg { width: 8px; height: 8px; flex: none; color: var(--teal); transition: transform .15s ease, color .15s ease; }
 .w > header a.ext:focus-visible { outline: 1px solid var(--teal); outline-offset: 3px; }
-#w05 > header > span, #w07 > header > span { display: flex; align-items: center; align-self: stretch; }
+#w07 > header > span { display: flex; align-items: center; align-self: stretch; }
 @media (hover: hover) { .w > header a.ext:hover { color: var(--teal); } .w > header a.ext:hover svg { transform: translate(1px, -1px); } }
-/* narrow cells: the title + arrow take the row, the date is in the lightbox caption; the taller header is the tap target */
-html.flow #w05 > header { min-height: 32px; } html.flow #w05 a.ext { margin-top: -5px; padding-top: 5px; } html.flow #w05 > header em { display: none; }
+
 
 /* ---- phone hero (portrait phones only: html.flowport, i.e. <540px wide). desktop and the opened Duo (html.lock) never match.
    #top becomes a column: status bar, title block, the graph in its own square, contact line. #hdr dissolves (display: contents) so

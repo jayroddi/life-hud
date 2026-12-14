@@ -95,9 +95,11 @@
   /* re-evaluated (not a const): if the head script missed standalone, fui.js adds html.lock itself */
   /* phones: both sides < 540 in every reading (rotation never flips the class) */
   function isPhone() { return !bigScreen(); }
+  /* touch tablets / foldables in a browser tab lock to the screen like the home-screen app (primary pointer coarse = no mouse) */
+  function isTouchScreen() { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } }
   function ensureLock() {
     const de = document.documentElement;
-    if (!de.classList.contains('lock') && isStandaloneApp() && bigScreen()) {
+    if (!de.classList.contains('lock') && (isStandaloneApp() || isTouchScreen()) && bigScreen()) {
       de.classList.add('lock');
       const m = document.querySelector('meta[name=viewport]');
       if (m) m.setAttribute('content', 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
@@ -655,15 +657,20 @@
   let W = 0, Hh = 0, s0 = 1;
   const cam = { x: 0, y: 0, z: 1 };
   let camT = { x: 0, y: 0, z: 1 };
+  /* the reticle (rings, crosshair, brackets) eases through world space to the focused node, so a focus change glides instead of teleporting; it rides the camera like every other node */
+  const ret = { x: 0, y: 0 };
+  const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   let pausedUntil = 0, lastPan = 0;
   const PAN_MS = 4600;
   /* portrait phones (html.flowport): the graph lives in its own square canvas below the title, labels are collision-placed, no tooltip card */
-  let PH = false, FL = false, HOLD = [];   /* PH: portrait card (own square canvas); FL: any phone layout (collision-placed labels, no tip card); HOLD: header/mark rects the labels keep clear of in landscape */
+  let PH = false, FL = false, HOLD = [], GU = 1, GT = 1;   /* PH: portrait card (own square canvas); FL: any phone layout (collision-placed labels, no tip card); HOLD: header/mark rects the labels keep clear of in landscape */
   const MAIN_LABELS = new Set(['life', 'medialog', 'build', 'sleep', 'steps']);
   function resizeGraph() {
     FL = document.documentElement.classList.contains('flow'); PH = FL && document.documentElement.classList.contains('flowport');
     W = PH ? gc.clientWidth : top.clientWidth; Hh = PH ? gc.clientHeight : top.clientHeight;
     tipW = tip.offsetWidth || 206;   /* 184 on phone portrait (css) */
+    /* GU: hub dots, rings, reticle and brackets scale with the graph box on phones (about .68 at 402, .76 at 440, 1 on desktop and the open Duo); GT thins their strokes */
+    GU = FL ? clamp(Math.min(W, Hh) / 560, 0.5, 0.75) : 1; GT = FL ? 0.75 : 1;
     gc.width = Math.round(W * dpr); gc.height = Math.round(Hh * dpr);
     const bw = 1250, bh = 800;
     s0 = Math.min(W / bw, Hh / bh) * (PH ? 0.9 : 1);
@@ -719,7 +726,7 @@
       if (h.key === 'life') return;
       const [sx, sy] = toS(h.wx, h.wy);
       const on = h === targets[active];
-      ctx.strokeStyle = on ? COL.gold : COL.teal; ctx.globalAlpha = on ? 0.95 : 0.5; ctx.lineWidth = on ? 1.4 : 1;
+      ctx.strokeStyle = on ? COL.gold : COL.teal; ctx.globalAlpha = on ? 0.95 : 0.5; ctx.lineWidth = (on ? 1.4 : 1) * GT;
       ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(sx, sy); ctx.stroke();
     });
     ctx.globalAlpha = 1;
@@ -728,13 +735,13 @@
     hubs.forEach(h => {
       const [sx, sy] = toS(h.wx, h.wy);
       if (sx < -20 || sx > W + 20 || sy < -20 || sy > Hh + 20) return;
-      const on = h === targets[active], r = h.key === 'life' ? 7 : 4.6;
-      ctx.fillStyle = COL.bg; ctx.beginPath(); ctx.arc(sx, sy, r + 2.5, 0, 6.2832); ctx.fill();
+      const on = h === targets[active], r = (h.key === 'life' ? 5.4 : 3.4) * GU;
+      ctx.fillStyle = COL.bg; ctx.beginPath(); ctx.arc(sx, sy, r + 2 * GU, 0, 6.2832); ctx.fill();
       ctx.fillStyle = on ? COL.gold : COL.teal;
-      if (!COL.light) { ctx.shadowColor = on ? COL.gold : COL.teal; ctx.shadowBlur = on ? 14 : 8; }
+      if (!COL.light) { ctx.shadowColor = on ? COL.gold : COL.teal; ctx.shadowBlur = (on ? 10 : 6) * GU; }
       ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.2832); ctx.fill(); ctx.shadowBlur = 0;
-      ctx.strokeStyle = COL.gold; ctx.lineWidth = 1; ctx.globalAlpha = on ? 1 : 0.7;
-      ctx.beginPath(); ctx.arc(sx, sy, r + 3.2, 0, 6.2832); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = COL.gold; ctx.lineWidth = GT; ctx.globalAlpha = on ? 1 : 0.7;
+      ctx.beginPath(); ctx.arc(sx, sy, r + 2.6 * GU, 0, 6.2832); ctx.stroke(); ctx.globalAlpha = 1;
       if (!on && !FL) {
         const txt = h.label; const tw = ctx.measureText(txt).width;
         let lxp = sx + r + 7; if (lxp + tw + 6 > W - 6) lxp = sx - r - 7 - tw - 6; ctx.fillStyle = COL.panel; ctx.fillRect(lxp - 3, sy - 7, tw + 6, 14);
@@ -754,30 +761,31 @@
   const GL = 'ABCDEF0123456789#%+/<>';
   function drawActive(t) {
     const T = targets[active];
-    const [sx, sy] = toS(T.wx, T.wy);
+    const [sx, sy] = toS(ret.x, ret.y);
     const age = SHOT ? 9 : (NOW() - activeT0) / 1000;
     // reticle: expanding concentric teal rings + gold hairline crosshair
     ctx.save();
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.1 * GT;
     for (let i = 0; i < 3; i++) {
       const ph = SHOT ? (0.12 + i * 0.33) : (((t * 0.55) + i / 3) % 1);
-      const r = 12 + ph * 46;
-      ctx.strokeStyle = COL.teal; ctx.globalAlpha = (1 - ph) * 0.95;
+      const r = (9 + ph * 34) * GU;
+      ctx.strokeStyle = COL.teal; ctx.globalAlpha = (1 - ph) * 0.9;
       ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.2832); ctx.stroke();
     }
-    ctx.globalAlpha = 1; ctx.strokeStyle = COL.teal; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(sx, sy, 12, 0, 6.2832); ctx.stroke();
-    ctx.strokeStyle = COL.gold; ctx.lineWidth = 1;
+    ctx.globalAlpha = 1; ctx.strokeStyle = COL.teal; ctx.lineWidth = 1.1 * GT;
+    ctx.beginPath(); ctx.arc(sx, sy, 9 * GU, 0, 6.2832); ctx.stroke();
+    /* crosshair + brackets: hairlines on the device-pixel grid, centred on the (eased) node */
+    const px = v => (Math.round(v * dpr - 0.5) + 0.5) / dpr, hx = px(sx), hy = px(sy);
+    ctx.strokeStyle = COL.gold; ctx.lineWidth = Math.max(1 / dpr, GT);
     const lock = SHOT ? 1 : clamp(age / 0.5, 0, 1); const e = ease(lock);
-    const o1 = 17, o2 = 17 + 78 * e;
+    const o1 = 13 * GU, o2 = (13 + 38 * e) * GU;
     ctx.beginPath();
-    ctx.moveTo(sx - o2, sy + .5); ctx.lineTo(sx - o1, sy + .5); ctx.moveTo(sx + o1, sy + .5); ctx.lineTo(sx + o2, sy + .5);
-    ctx.moveTo(sx + .5, sy - o2); ctx.lineTo(sx + .5, sy - o1); ctx.moveTo(sx + .5, sy + o1); ctx.lineTo(sx + .5, sy + o2);
+    ctx.moveTo(hx - o2, hy); ctx.lineTo(hx - o1, hy); ctx.moveTo(hx + o1, hy); ctx.lineTo(hx + o2, hy);
+    ctx.moveTo(hx, hy - o2); ctx.lineTo(hx, hy - o1); ctx.moveTo(hx, hy + o1); ctx.lineTo(hx, hy + o2);
     ctx.stroke();
-    // corner brackets
-    const b = 22, bl = 7;
+    const b = 17 * GU, bl = Math.max(3, 5 * GU);
     ctx.beginPath();
-    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([dx, dy]) => { ctx.moveTo(sx + dx * b, sy + dy * (b - bl)); ctx.lineTo(sx + dx * b, sy + dy * b); ctx.lineTo(sx + dx * (b - bl), sy + dy * b); });
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([dx, dy]) => { ctx.moveTo(hx + dx * b, hy + dy * (b - bl)); ctx.lineTo(hx + dx * b, hy + dy * b); ctx.lineTo(hx + dx * (b - bl), hy + dy * b); });
     ctx.stroke();
     ctx.restore();
     if (FL) { drawPhoneLabels(T, sx, sy, age); return; }
@@ -817,7 +825,7 @@
       for (const [x, y] of cands) { const a = { x, y: y - LH / 2, w, h: LH }, c = cost(a); if (c === 0) return a; if (c < bc) { bc = c; best = a; } }
       return force ? { x: clamp(best.x, 3, W - w - 3), y: clamp(best.y, 3, Hh - LH - 3), w, h: LH } : null;
     };
-    hubs.forEach(h => { const [x, y] = toS(h.wx, h.wy), r = h.key === 'life' ? 13 : 10; placed.push({ x: x - r, y: y - r, w: 2 * r, h: 2 * r }); });
+    hubs.forEach(h => { const [x, y] = toS(h.wx, h.wy), r = (h.key === 'life' ? 10 : 8) * GU; placed.push({ x: x - r, y: y - r, w: 2 * r, h: 2 * r }); });
     HOLD.forEach(r => placed.push(r));
     ctx.save();
     ctx.font = 'italic 700 10px "JetBrains Mono", monospace'; ctx.textBaseline = 'middle';
@@ -825,7 +833,7 @@
     const full = head + tail; let shown = full;
     if (!SHOT && age < 0.75) { const n = Math.floor(full.length * ease(clamp(age / 0.6, 0, 1))); shown = full.slice(0, n) + Array.from({ length: Math.min(3, full.length - n) }, () => GL[Math.floor(Math.random() * GL.length)]).join(''); }
     const cands = [];
-    for (const d of [32, 44, 58, 74]) cands.push([sx - tw / 2, sy + d], [sx - tw / 2, sy - d], [sx + d, sy], [sx - d - tw, sy], [sx - 20, sy + d], [sx - tw + 20, sy + d], [sx - 20, sy - d], [sx - tw + 20, sy - d], [sx + d * .7, sy + d], [sx - d * .7 - tw, sy + d], [sx + d * .7, sy - d], [sx - d * .7 - tw, sy - d]);
+    for (const d0 of [32, 44, 58, 74]) { const d = d0 * Math.max(GU, 0.78); cands.push([sx - tw / 2, sy + d], [sx - tw / 2, sy - d], [sx + d, sy], [sx - d - tw, sy], [sx - 20, sy + d], [sx - tw + 20, sy + d], [sx - 20, sy - d], [sx - tw + 20, sy - d], [sx + d * .7, sy + d], [sx - d * .7 - tw, sy + d], [sx + d * .7, sy - d], [sx - d * .7 - tw, sy - d]); }
     const ca = place(tw, cands, true);
     placed.push(ca);
     ctx.fillStyle = COL.panel; ctx.fillRect(ca.x, ca.y, ca.w, ca.h);
@@ -1428,7 +1436,7 @@
     if (!SHOT) rMode = (rMode + 1) % 3;
     const m = MODES[rMode]; $('t01').textContent = m[0];
     rt = AX.map(a => (K.life[m[1]][a] || 0) * 100);
-    if (SHOT) { rv = rt.slice(); }
+    if (SHOT || reduced()) { rv = rt.slice(); }
   }
   function drawRadar(dt) {
     const [w, h] = sizeCanvas(radarC); rctx.setTransform(dpr, 0, 0, dpr, 0, 0); rctx.clearRect(0, 0, w, h);
@@ -2590,7 +2598,7 @@
     active = (i + targets.length) % targets.length; const T = targets[active];
     activeT0 = NOW(); lastPan = activeT0;
     camT = { x: T.wx, y: T.wy, z: T.zoom };
-    if (immediate || SHOT) { cam.x = camT.x; cam.y = camT.y; cam.z = camT.z; }
+    if (immediate || SHOT || reduced()) { cam.x = camT.x; cam.y = camT.y; cam.z = camT.z; ret.x = T.wx; ret.y = T.wy; }
     $('crumb').textContent = `> ${T.crumb}`;
     setTooltip(T); setInspector(T); setTags(T); setLife(T); setStat(T); setPulse(T); setRadar(T); setFeed(T); updateBars(T);
     setQuote();
@@ -2601,10 +2609,12 @@
   let last = NOW();
   // clock must not depend on data init or font loading: start it immediately so a hung
   // document.fonts.ready (safari/webkit, and sometimes chrome) cannot freeze the header.
+  let clkSec = -1, clkFmt = null;
   function writeClock(now) {
     try {
       const d = new Date(REC ? recBase + (now == null ? Date.now() : now) : Date.now());
-      const tp = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }).formatToParts(d);
+      const sec = Math.floor(d.getTime() / 1000); if (sec === clkSec) return; clkSec = sec; /* once a second, not once a frame */
+      const tp = (clkFmt || (clkFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }))).formatToParts(d);
       const tg = k => (tp.find(x => x.type === k) || {}).value || '';
       const mer = /^p/i.test(tg('dayPeriod')) ? 'pm' : 'am';
       const hour = (tg('hour') || '0').padStart(2, ' ');
@@ -2616,15 +2626,18 @@
 
   function frame(now) {
     if (!REC) requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const raw = Math.max(0, (now - last) / 1000), dt = Math.min(0.05, raw); last = now;
+    /* easing uses a wider clamp than animation clocks: after a slow frame the glide still lands on time instead of crawling */
+    const dtE = Math.min(0.12, raw);
     const t = SHOT ? 2.1 : (now - T0) / 1000;
     if (!SHOT && now > pausedUntil && now - lastPan > PAN_MS) setTarget(active + 1);
-    const e = 1 - Math.exp(-dt * 2.6);
+    const e = 1 - Math.exp(-dtE * 2.6);
     cam.x += (camT.x - cam.x) * e; cam.y += (camT.y - cam.y) * e; cam.z += (camT.z - cam.z) * e;
+    { const T = targets[active]; if (T) { const er = 1 - Math.exp(-dtE * 8); ret.x += (T.wx - ret.x) * er; ret.y += (T.wy - ret.y) * er; } }
     const step = (name, fn) => { try { fn(); } catch (err) { console.error(name, err); } };
     step('drawGraph', () => drawGraph(now, t));
     step('drawPulse', () => drawPulse(now, t));
-    step('drawRadar', () => drawRadar(dt));
+    step('drawRadar', () => drawRadar(dtE));
     step('drawHabit', () => drawHabit(now));
     step('globe', () => stepGlobe(now));
     step('spotify', () => { if (!SHOT && (spN = (spN + 1) % 30) === 0) setTags(); else if (!SHOT) tickSp(); });
@@ -2646,7 +2659,7 @@
   /* ---------- tests / hooks ---------- */
   window.__fui = {
     recenter, fitStage, pinchedZoom, pollSnap, pollSpotify, get spotify() { return NP(); }, qlbOpen: () => qlb.classList.contains('on'), hlbOpen: () => hlb.classList.contains('on'), openQlb, closeQlb, openHlb, closeHlb, ovStack: () => ovStack.slice(), quoteCount: () => K.quotes.length, get snaps() { return SNAPS; }, lbIndex: () => lbI, lbOpen: () => lb.classList.contains('on'), sgOpen: () => sg.classList.contains('on'), mlOpen: () => mlb.classList.contains('on'), openMl, closeMl, setMlFilter, mlFilter: () => mlFilter, mlCount: () => ML().length, openMlSearch, closeMlSearch, mlSearchOpen: () => mlSearchOpen, mlQuery: () => mlQuery, setMlQuery: v => { if (!mlSearchOpen) openMlSearch(false); mlSetQuery(v); }, openGrid, closeGrid, openLb, closeLb, stepLb, snapCols, snapStamp,
-    get targets() { return targets.map(t => t.label); }, setTarget, get active() { return active; },
+    get reticle() { return toS(ret.x, ret.y); }, get targets() { return targets.map(t => t.label); }, setTarget, get active() { return active; },
     overflow() {
       const bad = [];
       document.querySelectorAll('.w, .w *, #tip, #tip *, #hdr *').forEach(el => {
@@ -2704,7 +2717,7 @@
     safe('drawGrid', drawGrid);
     safe('measureFeed', measureFeed);
     const fq = Q.get('focus'); const fi = fq != null && fq !== '' ? clamp(parseInt(fq, 10) || 0, 0, Math.max(0, targets.length - 1)) : (SHOT ? 2 : 0);
-    safe('setTarget', () => { setTarget(fi, true); cam.x = camT.x; cam.y = camT.y; cam.z = camT.z; });
+    safe('setTarget', () => { setTarget(fi, true); cam.x = camT.x; cam.y = camT.y; cam.z = camT.z; ret.x = camT.x; ret.y = camT.y; });
     if (Q.get('focus') != null) pausedUntil = Infinity;
     setTimeout(() => {
       safe('deferred modules', () => { measureFeed(); if (targets[active]) { setFeed(targets[active]); setTooltip(targets[active]); } fitQuote(); fitLife(); renderMlog(); });
@@ -2722,7 +2735,10 @@
       const scrollable = el => { for (let n = el; n && n !== document.body && n !== document.documentElement; n = n.parentElement) { if (n.nodeType !== 1) continue; const oy = getComputedStyle(n).overflowY; if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight + 1) return true; } return false; };
       document.addEventListener('touchmove', e => { if (pinned() && (e.touches.length > 1 || !scrollable(e.target))) e.preventDefault(); }, { passive: false });
       addEventListener('scroll', () => { if (pinned() && (scrollX || scrollY)) scrollTo(0, 0); }, { passive: true });
-      if (window.visualViewport) visualViewport.addEventListener('scroll', () => { relayout(false); });
+      /* a visualViewport scroll (iOS toolbar nudges, rubber-band) used to rebuild the whole layout every time; refit only when the geometry really changed */
+      let vsig = '';
+      const vgeo = () => { const v = window.visualViewport; return v ? [Math.round(v.width), Math.round(v.height), Math.round(v.scale * 100), innerWidth, innerHeight].join() : ''; };
+      if (window.visualViewport) { vsig = vgeo(); visualViewport.addEventListener('scroll', () => { const g = vgeo(); if (g !== vsig) { vsig = g; relayout(false); } }); }
     }
     if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!pinchedZoom()) relayout(false); });
     /* the user took over (touch, wheel, keys, pointer): stop auto-recentering on resize so panning and pinch are never fought */
