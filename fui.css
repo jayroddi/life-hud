@@ -615,9 +615,3 @@ html.flow .sp .si { font-size: 10px; }
 #w07 a.ext::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 #w07:hover, #w07:focus-within { box-shadow: inset 0 0 0 1px var(--teal); }
 #w07 .nw { margin: 0; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; line-height: 1.4; color: var(--ink); text-wrap: balance; }
-
-/* TEMP-DISCLAIMER: temporary note asking visitors to report odd rendering. absolute (out of flow) except on portrait phones, where it follows the contact line in flow; the stage box and fit math are untouched. remove this block + the #temp-disclaimer element in index.html when the jitter fix ships. */
-.tmpdisc { position: absolute; left: 14px; bottom: 8px; z-index: 2; margin: 0; padding: 2px 5px; background: var(--panel); font-size: 9px; letter-spacing: .12em; color: var(--ink2); white-space: nowrap; pointer-events: none; }
-html.flow .tmpdisc { font-size: 10px; letter-spacing: .04em; }
-html.flow.flowport .tmpdisc { position: static; order: 4; padding: 0 14px 10px; background: none; text-align: center; white-space: normal; text-wrap: balance; }
-/* /TEMP-DISCLAIMER */
