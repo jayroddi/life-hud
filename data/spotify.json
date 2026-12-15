@@ -1,16 +1,24 @@
 {
   "is_sample": false,
   "status": "RECENT",
-  "track": "The Little Things Give You Away",
-  "artist": "Linkin Park",
-  "album": "Minutes to Midnight",
+  "track": "Outside",
+  "artist": "Childish Gambino",
+  "album": "Camp",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/48QYP8a8gEqbtvjOTMSpiD",
+  "spotify_url": "https://open.spotify.com/track/7gEdleVWw2RrImYlvXImch",
   "progress_ms": null,
-  "duration_ms": 383506,
-  "played_at": "2026-12-14T22:53:59-06:00",
-  "updated_at": "2026-12-15T00:16:32-06:00",
+  "duration_ms": 270053,
+  "played_at": "2026-12-15T08:16:36-06:00",
+  "updated_at": "2026-12-15T08:27:10-06:00",
   "recent": [
+    {
+      "track": "Outside",
+      "artist": "Childish Gambino",
+      "album": "Camp",
+      "spotify_url": "https://open.spotify.com/track/7gEdleVWw2RrImYlvXImch",
+      "duration_ms": 270053,
+      "played_at": "2026-12-15T08:16:36-06:00"
+    },
     {
       "track": "The Little Things Give You Away",
       "artist": "Linkin Park",
@@ -42,14 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/2vfshZvISOKy2Je7wQBWOV",
       "duration_ms": 196840,
       "played_at": "2026-12-14T22:34:17-06:00"
-    },
-    {
-      "track": "No More Sorrow",
-      "artist": "Linkin Park",
-      "album": "Minutes to Midnight",
-      "spotify_url": "https://open.spotify.com/track/4CWhc9FaMMfBTt4ANjfbOf",
-      "duration_ms": 221693,
-      "played_at": "2026-12-14T22:31:00-06:00"
     }
   ]
 }
