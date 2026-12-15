@@ -1,55 +1,55 @@
 {
   "is_sample": false,
-  "status": "RECENT",
-  "track": "Outside",
-  "artist": "Childish Gambino",
-  "album": "Camp",
+  "status": "PLAYING",
+  "track": "Shadow of the Day",
+  "artist": "Linkin Park",
+  "album": "Minutes to Midnight",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/7gEdleVWw2RrImYlvXImch",
-  "progress_ms": null,
-  "duration_ms": 270053,
-  "played_at": "2026-12-15T08:16:36-06:00",
-  "updated_at": "2026-12-15T08:27:10-06:00",
+  "spotify_url": "https://open.spotify.com/track/0OYcEfskah1egYHjYRvbg1",
+  "progress_ms": 68664,
+  "duration_ms": 289906,
+  "played_at": null,
+  "updated_at": "2026-12-15T09:28:21-06:00",
   "recent": [
     {
-      "track": "Outside",
-      "artist": "Childish Gambino",
-      "album": "Camp",
-      "spotify_url": "https://open.spotify.com/track/7gEdleVWw2RrImYlvXImch",
-      "duration_ms": 270053,
-      "played_at": "2026-12-15T08:16:36-06:00"
-    },
-    {
-      "track": "The Little Things Give You Away",
+      "track": "Bleed It Out",
       "artist": "Linkin Park",
       "album": "Minutes to Midnight",
-      "spotify_url": "https://open.spotify.com/track/48QYP8a8gEqbtvjOTMSpiD",
-      "duration_ms": 383506,
-      "played_at": "2026-12-14T22:53:59-06:00"
+      "spotify_url": "https://open.spotify.com/track/0UFDKFqW2oGspYeYqo9wjA",
+      "duration_ms": 164426,
+      "played_at": "2026-12-15T09:27:11-06:00"
     },
     {
-      "track": "In Pieces",
+      "track": "Leave Out All The Rest",
       "artist": "Linkin Park",
       "album": "Minutes to Midnight",
-      "spotify_url": "https://open.spotify.com/track/7jeI6EdY0elPSNz80mAKS8",
-      "duration_ms": 218013,
-      "played_at": "2026-12-14T22:41:11-06:00"
+      "spotify_url": "https://open.spotify.com/track/0sp00HSXkQyqTa6QqM0O8V",
+      "duration_ms": 209306,
+      "played_at": "2026-12-15T09:24:27-06:00"
     },
     {
-      "track": "In Between",
+      "track": "Bleed It Out",
       "artist": "Linkin Park",
       "album": "Minutes to Midnight",
-      "spotify_url": "https://open.spotify.com/track/2ysXuQd8uOfSMZcMRR5Ux4",
-      "duration_ms": 196746,
-      "played_at": "2026-12-14T22:37:33-06:00"
+      "spotify_url": "https://open.spotify.com/track/0UFDKFqW2oGspYeYqo9wjA",
+      "duration_ms": 164426,
+      "played_at": "2026-12-15T09:19:39-06:00"
     },
     {
-      "track": "Valentine's Day",
+      "track": "Leave Out All The Rest",
       "artist": "Linkin Park",
       "album": "Minutes to Midnight",
-      "spotify_url": "https://open.spotify.com/track/2vfshZvISOKy2Je7wQBWOV",
-      "duration_ms": 196840,
-      "played_at": "2026-12-14T22:34:17-06:00"
+      "spotify_url": "https://open.spotify.com/track/0sp00HSXkQyqTa6QqM0O8V",
+      "duration_ms": 209306,
+      "played_at": "2026-12-15T09:15:43-06:00"
+    },
+    {
+      "track": "LIVIN' LAUGHIN' LOVIN'",
+      "artist": "Bilmuri, Hastings",
+      "album": "AMERICAN MOTOR SPORTS (420CC EDITION)",
+      "spotify_url": "https://open.spotify.com/track/2u3jnaIRnbyi7H7Faedr0x",
+      "duration_ms": 166959,
+      "played_at": "2026-12-15T09:10:48-06:00"
     }
   ]
 }
