@@ -6,11 +6,35 @@
   "album": "Minutes to Midnight",
   "cover": "assets/spotify-cover.jpg",
   "spotify_url": "https://open.spotify.com/track/0OYcEfskah1egYHjYRvbg1",
-  "progress_ms": 68664,
+  "progress_ms": 231520,
   "duration_ms": 289906,
   "played_at": null,
-  "updated_at": "2026-12-15T09:28:21-06:00",
+  "updated_at": "2026-12-15T09:43:26-06:00",
   "recent": [
+    {
+      "track": "Bleed It Out",
+      "artist": "Linkin Park",
+      "album": "Minutes to Midnight",
+      "spotify_url": "https://open.spotify.com/track/0UFDKFqW2oGspYeYqo9wjA",
+      "duration_ms": 164426,
+      "played_at": "2026-12-15T09:39:34-06:00"
+    },
+    {
+      "track": "Leave Out All The Rest",
+      "artist": "Linkin Park",
+      "album": "Minutes to Midnight",
+      "spotify_url": "https://open.spotify.com/track/0sp00HSXkQyqTa6QqM0O8V",
+      "duration_ms": 209306,
+      "played_at": "2026-12-15T09:36:49-06:00"
+    },
+    {
+      "track": "Shadow of the Day",
+      "artist": "Linkin Park",
+      "album": "Minutes to Midnight",
+      "spotify_url": "https://open.spotify.com/track/0OYcEfskah1egYHjYRvbg1",
+      "duration_ms": 289906,
+      "played_at": "2026-12-15T09:32:01-06:00"
+    },
     {
       "track": "Bleed It Out",
       "artist": "Linkin Park",
@@ -26,30 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/0sp00HSXkQyqTa6QqM0O8V",
       "duration_ms": 209306,
       "played_at": "2026-12-15T09:24:27-06:00"
-    },
-    {
-      "track": "Bleed It Out",
-      "artist": "Linkin Park",
-      "album": "Minutes to Midnight",
-      "spotify_url": "https://open.spotify.com/track/0UFDKFqW2oGspYeYqo9wjA",
-      "duration_ms": 164426,
-      "played_at": "2026-12-15T09:19:39-06:00"
-    },
-    {
-      "track": "Leave Out All The Rest",
-      "artist": "Linkin Park",
-      "album": "Minutes to Midnight",
-      "spotify_url": "https://open.spotify.com/track/0sp00HSXkQyqTa6QqM0O8V",
-      "duration_ms": 209306,
-      "played_at": "2026-12-15T09:15:43-06:00"
-    },
-    {
-      "track": "LIVIN' LAUGHIN' LOVIN'",
-      "artist": "Bilmuri, Hastings",
-      "album": "AMERICAN MOTOR SPORTS (420CC EDITION)",
-      "spotify_url": "https://open.spotify.com/track/2u3jnaIRnbyi7H7Faedr0x",
-      "duration_ms": 166959,
-      "played_at": "2026-12-15T09:10:48-06:00"
     }
   ]
 }
