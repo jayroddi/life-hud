@@ -1,16 +1,40 @@
 {
   "is_sample": false,
   "status": "RECENT",
-  "track": "20191009 I Like Her",
-  "artist": "Mac DeMarco",
-  "album": "One Wayne G",
+  "track": "Syndicated Reality",
+  "artist": "Search The City",
+  "album": "Flight",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/3oUn55qKRZ1JFzfQNbJjS1",
+  "spotify_url": "https://open.spotify.com/track/1Qt75ZSQgSKwIC2eTAp624",
   "progress_ms": null,
-  "duration_ms": 136888,
-  "played_at": "2026-12-14T18:23:05-06:00",
-  "updated_at": "2026-12-14T18:44:12-06:00",
+  "duration_ms": 200549,
+  "played_at": "2026-12-14T20:08:49-06:00",
+  "updated_at": "2026-12-14T20:47:56-06:00",
   "recent": [
+    {
+      "track": "Syndicated Reality",
+      "artist": "Search The City",
+      "album": "Flight",
+      "spotify_url": "https://open.spotify.com/track/1Qt75ZSQgSKwIC2eTAp624",
+      "duration_ms": 200549,
+      "played_at": "2026-12-14T20:08:49-06:00"
+    },
+    {
+      "track": "Memory Lane",
+      "artist": "Delialah El-Atwi",
+      "album": "Memory Lane",
+      "spotify_url": "https://open.spotify.com/track/6oFDqv2BVbhCIPsOdkLXA3",
+      "duration_ms": 205841,
+      "played_at": "2026-12-14T18:53:33-06:00"
+    },
+    {
+      "track": "Forrest Gump",
+      "artist": "Rachel Bobbitt, Justice Der",
+      "album": "Forrest Gump/Japanese Denim",
+      "spotify_url": "https://open.spotify.com/track/3TTXPEz2sePRAjPWBbF8pe",
+      "duration_ms": 194433,
+      "played_at": "2026-12-14T18:49:53-06:00"
+    },
     {
       "track": "20191009 I Like Her",
       "artist": "Mac DeMarco",
@@ -26,30 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/0RD3NWnHlyBCRwgNZy8QAn",
       "duration_ms": 306271,
       "played_at": "2026-12-14T18:20:48-06:00"
-    },
-    {
-      "track": "January",
-      "artist": "Loving",
-      "album": "If I Am Only My Thoughts",
-      "spotify_url": "https://open.spotify.com/track/27k7ivvsyRlFqrVLRiyInD",
-      "duration_ms": 114211,
-      "played_at": "2026-12-14T18:15:41-06:00"
-    },
-    {
-      "track": "Twilight",
-      "artist": "Spencer Hunt",
-      "album": "Twilight",
-      "spotify_url": "https://open.spotify.com/track/5zdX61XxwYC4PYaPiLtnxq",
-      "duration_ms": 188375,
-      "played_at": "2026-12-14T18:13:46-06:00"
-    },
-    {
-      "track": "Apocalypse",
-      "artist": "Cigarettes After Sex",
-      "album": "Cigarettes After Sex",
-      "spotify_url": "https://open.spotify.com/track/1oAwsWBovWRIp7qLMGPIet",
-      "duration_ms": 290146,
-      "played_at": "2026-12-14T18:10:37-06:00"
     }
   ]
 }
