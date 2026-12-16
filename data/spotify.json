@@ -1,16 +1,24 @@
 {
   "is_sample": false,
   "status": "RECENT",
-  "track": "Namaste Bitches",
-  "artist": "Fuzzy Butt Bassel",
-  "album": "Namaste Bitches",
+  "track": "Golden Bird",
+  "artist": "Alan Walker, 刘宇, Chuanzi",
+  "album": "Golden Bird",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/5BZrkXJ4k4fhts8cwZFE88",
+  "spotify_url": "https://open.spotify.com/track/4xN8kkpF1chwOwRYkcFBTm",
   "progress_ms": null,
-  "duration_ms": 147719,
-  "played_at": "2026-12-16T15:42:14-06:00",
-  "updated_at": "2026-12-16T15:49:50-06:00",
+  "duration_ms": 210113,
+  "played_at": "2026-12-16T15:42:28-06:00",
+  "updated_at": "2026-12-16T16:46:49-06:00",
   "recent": [
+    {
+      "track": "Golden Bird",
+      "artist": "Alan Walker, 刘宇, Chuanzi",
+      "album": "Golden Bird",
+      "spotify_url": "https://open.spotify.com/track/4xN8kkpF1chwOwRYkcFBTm",
+      "duration_ms": 210113,
+      "played_at": "2026-12-16T15:42:28-06:00"
+    },
     {
       "track": "Namaste Bitches",
       "artist": "Fuzzy Butt Bassel",
@@ -42,14 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/5BZrkXJ4k4fhts8cwZFE88",
       "duration_ms": 147719,
       "played_at": "2026-12-16T15:28:25-06:00"
-    },
-    {
-      "track": "The Haunting",
-      "artist": "Anberlin",
-      "album": "Lost Songs",
-      "spotify_url": "https://open.spotify.com/track/1UJNO7vtxxR14joJjsHAjX",
-      "duration_ms": 349066,
-      "played_at": "2026-12-15T13:39:02-06:00"
     }
   ]
 }
