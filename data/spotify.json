@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "RECENT",
-  "track": "Buoyant",
-  "artist": "Manic Focus",
-  "album": "Never Not Blue",
+  "track": "Starting From Zero (feat. Michael McDonald) [From GTAVI: Original Score]",
+  "artist": "Justice, Michael McDonald, Grand Theft Auto VI",
+  "album": "Starting From Zero (feat. Michael McDonald) [From GTAVI: Original Score]",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/1v4WeozqQXPBnxiA87C3vP",
+  "spotify_url": "https://open.spotify.com/track/1akuT1qSIAoOhpPhUxGpyR",
   "progress_ms": null,
-  "duration_ms": 198262,
-  "played_at": "2026-12-16T23:47:42-06:00",
-  "updated_at": "2026-12-17T00:26:23-06:00",
+  "duration_ms": 190538,
+  "played_at": "2026-12-17T09:22:06-06:00",
+  "updated_at": "2026-12-17T09:28:00-06:00",
   "recent": [
     {
-      "track": "Buoyant",
-      "artist": "Manic Focus",
-      "album": "Never Not Blue",
-      "spotify_url": "https://open.spotify.com/track/1v4WeozqQXPBnxiA87C3vP",
-      "duration_ms": 198262,
-      "played_at": "2026-12-16T23:47:42-06:00"
+      "track": "Starting From Zero (feat. Michael McDonald) [From GTAVI: Original Score]",
+      "artist": "Justice, Michael McDonald, Grand Theft Auto VI",
+      "album": "Starting From Zero (feat. Michael McDonald) [From GTAVI: Original Score]",
+      "spotify_url": "https://open.spotify.com/track/1akuT1qSIAoOhpPhUxGpyR",
+      "duration_ms": 190538,
+      "played_at": "2026-12-17T09:22:06-06:00"
     },
     {
-      "track": "FVK (money)",
-      "artist": "Atticus Rush",
-      "album": "FVK (money)",
-      "spotify_url": "https://open.spotify.com/track/5ShR0uuO5hHX3ZV0nE8VpS",
-      "duration_ms": 195692,
-      "played_at": "2026-12-16T23:44:23-06:00"
+      "track": "Red Kingdom",
+      "artist": "Tech N9ne",
+      "album": "Red Kingdom",
+      "spotify_url": "https://open.spotify.com/track/5buj0D6E7rCRFi3xV9STYo",
+      "duration_ms": 141714,
+      "played_at": "2026-12-17T08:22:29-06:00"
     },
     {
-      "track": "Thank You",
-      "artist": "Skeler",
-      "album": "N i g h t D r i v e スケラーPART III",
-      "spotify_url": "https://open.spotify.com/track/4c1I0kwmCRZ5mKbb1sjmfe",
-      "duration_ms": 198677,
-      "played_at": "2026-12-16T23:41:07-06:00"
+      "track": "Peter (feat. Tech N9ne)",
+      "artist": "Token, Tech N9ne",
+      "album": "I’m Not Supposed To Be Here",
+      "spotify_url": "https://open.spotify.com/track/2g4p2WtBT2Pvy7tNwoQYvI",
+      "duration_ms": 214078,
+      "played_at": "2026-12-17T08:20:07-06:00"
     },
     {
-      "track": "Kinkao",
-      "artist": "Perkulat0r",
-      "album": "Tales of Wakaan",
-      "spotify_url": "https://open.spotify.com/track/6ncgXIoRzvvEKw7DEFzw6j",
-      "duration_ms": 254430,
-      "played_at": "2026-12-16T23:37:48-06:00"
+      "track": "The Beast (Album Version (Explicit))",
+      "artist": "Tech N9ne",
+      "album": "Everready",
+      "spotify_url": "https://open.spotify.com/track/470oq4Gp1WAczVeuYri9ZU",
+      "duration_ms": 219573,
+      "played_at": "2026-12-17T08:16:32-06:00"
     },
     {
-      "track": "An Unwritten Story",
-      "artist": "Mfinity",
-      "album": "An Unwritten Story",
-      "spotify_url": "https://open.spotify.com/track/6C8cbGis2SQqxUXyW08mIn",
-      "duration_ms": 255216,
-      "played_at": "2026-12-16T23:33:33-06:00"
+      "track": "Fragile",
+      "artist": "Tech N9ne, Kendrick Lamar, ¡MAYDAY!, Kendall Morgan",
+      "album": "Something Else",
+      "spotify_url": "https://open.spotify.com/track/7L3YDa0Fd8pmzpAyu6EKOS",
+      "duration_ms": 236373,
+      "played_at": "2026-12-17T08:12:52-06:00"
     }
   ]
 }
