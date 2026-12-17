@@ -1,55 +1,55 @@
 {
   "is_sample": false,
   "status": "RECENT",
-  "track": "Starting From Zero (feat. Michael McDonald) [From GTAVI: Original Score]",
-  "artist": "Justice, Michael McDonald, Grand Theft Auto VI",
-  "album": "Starting From Zero (feat. Michael McDonald) [From GTAVI: Original Score]",
+  "track": "Make It",
+  "artist": "Dezzy Hollow, Keak Da Sneak",
+  "album": "O To The O",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/1akuT1qSIAoOhpPhUxGpyR",
+  "spotify_url": "https://open.spotify.com/track/2yb5VU931PilB1lcNXY3V3",
   "progress_ms": null,
-  "duration_ms": 190538,
-  "played_at": "2026-12-17T09:22:06-06:00",
-  "updated_at": "2026-12-17T09:28:00-06:00",
+  "duration_ms": 199982,
+  "played_at": "2026-12-17T10:46:32-06:00",
+  "updated_at": "2026-12-17T11:50:23-06:00",
   "recent": [
     {
-      "track": "Starting From Zero (feat. Michael McDonald) [From GTAVI: Original Score]",
-      "artist": "Justice, Michael McDonald, Grand Theft Auto VI",
-      "album": "Starting From Zero (feat. Michael McDonald) [From GTAVI: Original Score]",
-      "spotify_url": "https://open.spotify.com/track/1akuT1qSIAoOhpPhUxGpyR",
-      "duration_ms": 190538,
-      "played_at": "2026-12-17T09:22:06-06:00"
+      "track": "Make It",
+      "artist": "Dezzy Hollow, Keak Da Sneak",
+      "album": "O To The O",
+      "spotify_url": "https://open.spotify.com/track/2yb5VU931PilB1lcNXY3V3",
+      "duration_ms": 199982,
+      "played_at": "2026-12-17T10:46:32-06:00"
     },
     {
-      "track": "Red Kingdom",
-      "artist": "Tech N9ne",
-      "album": "Red Kingdom",
-      "spotify_url": "https://open.spotify.com/track/5buj0D6E7rCRFi3xV9STYo",
-      "duration_ms": 141714,
-      "played_at": "2026-12-17T08:22:29-06:00"
+      "track": "T-Shirt, Blue Jeans n Nikes",
+      "artist": "Keak Da Sneak",
+      "album": "Oaklandary Volume 1",
+      "spotify_url": "https://open.spotify.com/track/1DalIepMVhrwSw8O4CK1Rd",
+      "duration_ms": 204565,
+      "played_at": "2026-12-17T10:13:59-06:00"
     },
     {
-      "track": "Peter (feat. Tech N9ne)",
-      "artist": "Token, Tech N9ne",
-      "album": "I’m Not Supposed To Be Here",
-      "spotify_url": "https://open.spotify.com/track/2g4p2WtBT2Pvy7tNwoQYvI",
-      "duration_ms": 214078,
-      "played_at": "2026-12-17T08:20:07-06:00"
+      "track": "Ima Keep It Goin' (feat. E-40)",
+      "artist": "Keak Da Sneak, E-40",
+      "album": "Withdrawl",
+      "spotify_url": "https://open.spotify.com/track/4AHzngHT4vaelHwurM5zQU",
+      "duration_ms": 237367,
+      "played_at": "2026-12-17T10:10:34-06:00"
     },
     {
-      "track": "The Beast (Album Version (Explicit))",
-      "artist": "Tech N9ne",
-      "album": "Everready",
-      "spotify_url": "https://open.spotify.com/track/470oq4Gp1WAczVeuYri9ZU",
-      "duration_ms": 219573,
-      "played_at": "2026-12-17T08:16:32-06:00"
+      "track": "41510",
+      "artist": "Black C, Keak Da Sneak",
+      "album": "3X Ruthless",
+      "spotify_url": "https://open.spotify.com/track/7MgLu280wy5W0CAh2r7jQN",
+      "duration_ms": 202221,
+      "played_at": "2026-12-17T10:06:36-06:00"
     },
     {
-      "track": "Fragile",
-      "artist": "Tech N9ne, Kendrick Lamar, ¡MAYDAY!, Kendall Morgan",
-      "album": "Something Else",
-      "spotify_url": "https://open.spotify.com/track/7L3YDa0Fd8pmzpAyu6EKOS",
-      "duration_ms": 236373,
-      "played_at": "2026-12-17T08:12:52-06:00"
+      "track": "Like That",
+      "artist": "Dezzy Hollow, Keak Da Sneak",
+      "album": "O To The O",
+      "spotify_url": "https://open.spotify.com/track/3UrfPkr4aKK7arjsCPlift",
+      "duration_ms": 235004,
+      "played_at": "2026-12-17T10:03:13-06:00"
     }
   ]
 }
