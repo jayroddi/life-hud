@@ -1,55 +1,55 @@
 {
   "is_sample": false,
-  "status": "RECENT",
-  "track": "Golden Bird",
-  "artist": "Alan Walker, 刘宇, Chuanzi",
-  "album": "Golden Bird",
+  "status": "PLAYING",
+  "track": "Rosyln",
+  "artist": "Bon Iver, St. Vincent",
+  "album": "The Twilight Saga: New Moon (Original Motion Picture Soundtrack)",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/4xN8kkpF1chwOwRYkcFBTm",
-  "progress_ms": null,
-  "duration_ms": 210113,
-  "played_at": "2026-12-16T15:42:28-06:00",
-  "updated_at": "2026-12-16T16:46:49-06:00",
+  "spotify_url": "https://open.spotify.com/track/4k7x3QKrc3h3U0Viqk0uop",
+  "progress_ms": 80434,
+  "duration_ms": 289560,
+  "played_at": null,
+  "updated_at": "2026-12-16T20:47:26-06:00",
   "recent": [
     {
-      "track": "Golden Bird",
-      "artist": "Alan Walker, 刘宇, Chuanzi",
-      "album": "Golden Bird",
-      "spotify_url": "https://open.spotify.com/track/4xN8kkpF1chwOwRYkcFBTm",
-      "duration_ms": 210113,
-      "played_at": "2026-12-16T15:42:28-06:00"
+      "track": "二十歳の恋",
+      "artist": "Lamp",
+      "album": "ランプ幻想",
+      "spotify_url": "https://open.spotify.com/track/1EA40FX9aBaKIXwIp83WzL",
+      "duration_ms": 193466,
+      "played_at": "2026-12-16T20:46:05-06:00"
     },
     {
-      "track": "Namaste Bitches",
-      "artist": "Fuzzy Butt Bassel",
-      "album": "Namaste Bitches",
-      "spotify_url": "https://open.spotify.com/track/5BZrkXJ4k4fhts8cwZFE88",
-      "duration_ms": 147719,
-      "played_at": "2026-12-16T15:42:14-06:00"
+      "track": "Her",
+      "artist": "The American Dawn",
+      "album": "Her",
+      "spotify_url": "https://open.spotify.com/track/2vlkTkPqdATznKHu9gD2c1",
+      "duration_ms": 214086,
+      "played_at": "2026-12-16T20:42:51-06:00"
     },
     {
-      "track": "Namaste Bitches",
-      "artist": "Fuzzy Butt Bassel",
-      "album": "Namaste Bitches",
-      "spotify_url": "https://open.spotify.com/track/5BZrkXJ4k4fhts8cwZFE88",
-      "duration_ms": 147719,
-      "played_at": "2026-12-16T15:34:38-06:00"
+      "track": "3rr0r - Live Performance",
+      "artist": "Rowena Fysx, Justice Der",
+      "album": "3rr0r (Live Performance)",
+      "spotify_url": "https://open.spotify.com/track/6bCWqb8grCUiglr6QFCvKG",
+      "duration_ms": 247823,
+      "played_at": "2026-12-16T20:39:16-06:00"
     },
     {
-      "track": "Drift Away",
-      "artist": "Akishi",
-      "album": "Drift Away",
-      "spotify_url": "https://open.spotify.com/track/2UpMYnOujjpVlxHjhO2W9r",
-      "duration_ms": 249057,
-      "played_at": "2026-12-16T15:32:09-06:00"
+      "track": "Je Rêverai à Toi",
+      "artist": "Kate Bollinger",
+      "album": "I Don't Wanna Lose",
+      "spotify_url": "https://open.spotify.com/track/4LMXwndsV358jpvP12rRaE",
+      "duration_ms": 147968,
+      "played_at": "2026-12-16T20:35:08-06:00"
     },
     {
-      "track": "Namaste Bitches",
-      "artist": "Fuzzy Butt Bassel",
-      "album": "Namaste Bitches",
-      "spotify_url": "https://open.spotify.com/track/5BZrkXJ4k4fhts8cwZFE88",
-      "duration_ms": 147719,
-      "played_at": "2026-12-16T15:28:25-06:00"
+      "track": "Stall",
+      "artist": "Rachel Bobbitt, Justice Der",
+      "album": "When This Plane Goes Down",
+      "spotify_url": "https://open.spotify.com/track/5iktMDHaRnOmnmEckwlEQZ",
+      "duration_ms": 83142,
+      "played_at": "2026-12-16T20:32:40-06:00"
     }
   ]
 }
