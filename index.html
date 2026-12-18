@@ -1,97 +1,86 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <script src="/assets/ga.js?v=1"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-G8DYYL3KYM"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05080a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="jayroddi.dev // second brain">
-<meta name="theme-color" content="#07090C" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)">
 <link rel="manifest" href="manifest.json?v=radar08">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=radar08" sizes="180x180">
-<title>jayroddi.dev // second brain</title>
-<script>
-/* desktop (mouse) in a browser: 1180x820 landscape dashboard, contain-fitted. touch tablets and the Duo lock to the screen instead (see below) */
-/* home-screen app on a tablet / foldable (Duo) is a locked dashboard: native device-width viewport, no zoom, fit-to-screen done in fui.js (html.lock).
-   phones (home-screen app or safari) get html.flow: device-width hero + 2 / 4 column module grid, fitted in fui.js fitFlow. */
-(function(){var sa=false;try{sa=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){}
-/* size from the layout viewport (device-width here), not screen.*: the unfolded Duo can report the outer display (466x678) in screen.* */
-var vv=window.visualViewport, ds=[Math.min(document.documentElement.clientWidth||0,document.documentElement.clientHeight||0),Math.min(innerWidth||0,innerHeight||0),vv?Math.min(vv.width,vv.height):0,Math.min(screen.width,screen.height)];
-var big=Math.max.apply(null,ds)>=540;
-var m=document.querySelector('meta[name=viewport]');
-var LK='width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
-/* touch tablets / the open Duo in a Safari tab get the same locked fit-to-screen dashboard as the home-screen app (the 1180x820 stage only filled ~55% of a portrait screen) */
-var touch=false;try{touch=matchMedia('(pointer: coarse)').matches}catch(e){}
-if(big&&(sa||touch)){document.documentElement.classList.add('lock');m.setAttribute('content',LK)}
-/* phones (both sides < 540, any orientation): native-width flow layout, hero + scrolling module grid inside the screen-hugging frame */
-else if(!big){document.documentElement.classList.add('flow');if(sa)document.documentElement.classList.add('flowsa');m.setAttribute('content',sa?LK:'width=device-width, initial-scale=1, viewport-fit=cover')}
-else if (Math.min(screen.width, innerWidth) < 1180) m.setAttribute('content', 'width=1180, viewport-fit=cover');})();
-/* theme before paint: follow prefers-color-scheme; drop any leftover saved toggle */
-(function(){try{localStorage.removeItem('kronos-fui-theme')}catch(e){}
-document.documentElement.setAttribute('data-theme',matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})();
-</script>
 <link rel="icon" href="favicon.svg?v=radar08" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png?v=radar08" type="image/png" sizes="32x32">
-<link rel="preload" href="fonts/JetBrainsMono-Italic.woff2" as="font" type="font/woff2" crossorigin>
-<script>/* start the two big data files now, not after fui.js has downloaded and run (a <link rel=preload> was not reused by the no-cache fetch and downloaded both files twice) */
-window.__kb=["data/kronos.json","data/brain-layout.json"].map(function(u){return fetch(u,{cache:"no-cache"}).then(function(r){return r.json()})});</script>
-<link rel="stylesheet" href="fui.css?v=7ee68df940">
+<title>jayroddi.dev // paused</title>
+<style>@font-face{font-family:'JBM';src:url(data:font/woff2;base64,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) format('woff2');font-weight:400;font-style:normal;font-display:block}
+:root{--teal:#1AADB3;--ink:#cfe6e6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#05080a;color:var(--ink);font-family:'JBM','JetBrains Mono',ui-monospace,monospace;overflow:hidden;-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:100%;height:100vh;height:100dvh;display:grid;place-items:center;isolation:isolate;
+ background:
+  radial-gradient(ellipse 70% 55% at 50% 48%, rgba(26,173,179,.07), transparent 70%),
+  radial-gradient(ellipse at 50% 50%, #0a1114 0%, #05080a 60%, #020304 100%);}
+/* faint codec grid */
+.grid{position:absolute;inset:0;z-index:-2;opacity:.55;
+ background-image:linear-gradient(rgba(26,173,179,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(26,173,179,.045) 1px,transparent 1px);
+ background-size:48px 48px;background-position:center;
+ -webkit-mask-image:radial-gradient(ellipse 75% 70% at 50% 50%,#000 30%,transparent 100%);mask-image:radial-gradient(ellipse 75% 70% at 50% 50%,#000 30%,transparent 100%)}
+/* scanlines */
+.scan{position:absolute;inset:0;z-index:5;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.30) 2px 3px);mix-blend-mode:multiply}
+.scan2{position:absolute;inset:0;z-index:5;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(207,230,230,.018) 0 1px,transparent 1px 3px)}
+/* codec frame */
+.frame{position:absolute;inset:28px;border:1px solid rgba(26,173,179,.10);z-index:-1}
+.c{position:absolute;width:22px;height:22px;border:0 solid rgba(26,173,179,.55)}
+.c.tl{top:-1px;left:-1px;border-top-width:1px;border-left-width:1px}
+.c.tr{top:-1px;right:-1px;border-top-width:1px;border-right-width:1px}
+.c.bl{bottom:-1px;left:-1px;border-bottom-width:1px;border-left-width:1px}
+.c.br{bottom:-1px;right:-1px;border-bottom-width:1px;border-right-width:1px}
+.tag{position:absolute;font-size:11px;letter-spacing:.28em;color:rgba(26,173,179,.55);text-transform:uppercase;white-space:nowrap}
+.tag.tl{top:44px;left:48px}
+.tag.tr{top:44px;right:48px}
+.tag.bl{bottom:44px;left:48px;color:rgba(207,230,230,.32)}
+.tag.br{bottom:44px;right:48px;color:rgba(207,230,230,.32)}
+.core{display:flex;flex-direction:column;align-items:center;text-align:center}
+.paused{font-weight:400;font-size:clamp(44px,6.2vw,88px);letter-spacing:.42em;margin-right:-.42em;line-height:1;color:#e6f4f4;
+ text-shadow:0 0 18px rgba(26,173,179,.35),0 0 2px rgba(26,173,179,.25)}
+.rule{display:flex;align-items:center;gap:10px;margin:34px 0 22px;width:min(340px,62vw)}
+.rule i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(26,173,179,.55))}
+.rule i:last-child{background:linear-gradient(90deg,rgba(26,173,179,.55),transparent)}
+.rule b{width:5px;height:5px;background:var(--teal);transform:rotate(45deg);box-shadow:0 0 8px rgba(26,173,179,.8)}
+.status{font-size:12px;letter-spacing:.36em;margin-right:-.36em;color:rgba(26,173,179,.85);text-transform:uppercase}
+.site{position:absolute;bottom:calc(50% - min(30vh,250px));left:0;right:0;text-align:center;font-size:12px;letter-spacing:.3em;margin-right:-.3em;color:rgba(207,230,230,.38)}
+@media (max-width:600px){
+ .frame{inset:16px}
+ .c{width:16px;height:16px}
+ .tag{font-size:9.5px;letter-spacing:.24em}
+ .tag.tl{top:28px;left:28px}.tag.tr{top:28px;right:28px}.tag.bl{bottom:28px;left:28px}.tag.br{bottom:28px;right:28px}
+ .grid{background-size:36px 36px}
+ .paused{font-size:48px}
+ .rule{margin:28px 0 18px}
+ .status{font-size:10.5px}
+ .site{bottom:72px;font-size:11px}
+}
+</style>
 </head>
 <body>
-<div id="vp-probe" aria-hidden="true"></div><div id="vp-dvh" aria-hidden="true"></div><div id="vp-svh" aria-hidden="true"></div><div id="lock-root" aria-hidden="true"></div>
-<svg id="duo-frame" aria-hidden="true"><path id="duo-frame-p" d=""/></svg>
-<div id="sai" aria-hidden="true"></div>
-<div id="stage-slot"><div id="stage">
-<canvas id="grid" aria-hidden="true"></canvas>
-<main id="shell">
-  <section id="top">
-    <canvas id="graph"></canvas>
-    <header id="hdr">
-      <div class="hl">
-        <div class="h1">jayroddi.dev // second brain</div>
-        <div class="crumb"><span id="crumb">&gt; OBSIDIAN BRAIN</span></div>
-        <div class="gcount" id="gcount">GRAPH / 5,659 NODES<i class="gs"></i>5,871 LINKS<span class="gl"><i class="gs"></i>4 LOBES</span></div>
-      </div>
-      <div class="hr">
-        <div class="tc"><span id="tc">00:00:00 am</span><em>ct</em></div>
-        <div class="row2"><span class="live"><i></i>LIVE 1/1</span><span class="coord"><span class="ll">LAT </span>33.15<span class="ll"> : LON </span><span class="cs">, </span>-96.82</span></div>
-      </div>
-    </header>
-    <div id="tip" aria-hidden="true"><div class="tt"><b id="tip-t">—</b><span id="tip-s">MATCHED</span></div><dl id="tip-kv"></dl></div>
-    <div class="mark" id="mark">@jayroddi // hi@jayroddi.dev</div>
-  </section>
-  <section id="bottom">
-    <article class="w" id="w01"><header><b>01</b><span>LIFE RADAR</span><em id="t01">7D</em></header><div class="b"><canvas id="radar"></canvas></div></article>
-    <article class="w" id="w02"><header><b>02</b><span>NODE INSPECTOR</span><em id="t02">MATCHED</em></header><div class="b"><div class="insp"><div class="it" id="i-t">—</div><div class="im" id="i-m">—</div><div class="id" id="i-d">—</div></div></div></article>
-    <article class="w" id="w03"><header><b>03</b><span>PULSE STREAM</span><em id="t03">—</em></header><div class="b"><div class="pulse"><canvas id="pulse"></canvas><div class="pr" id="pr">—</div></div></div></article>
-    <article class="w" id="w04"><header><b>04</b><span>TWEETS</span><em>@jayroddi</em></header><div class="b" id="twbtn" role="button" tabindex="0" aria-label="open all tweets"><ol id="feed" class="tw"></ol></div></article>
-    <article class="w" id="w05"><header><b>05</b><span>DAILY SNAP</span><em id="t05">AWAITING</em></header><div class="b"><div id="snap"></div></div></article>
-    <article class="w" id="w06"><header><b>06</b><span>HABIT MATRIX</span><em>30D</em></header><div class="b" id="habitbtn" role="button" tabindex="0" aria-label="open habit grids"><canvas id="habit"></canvas></div></article>
-    <article class="w" id="w07"><header><b>07</b><span>now</span></header><div class="b" id="nowbtn" role="button" tabindex="0" aria-label="open now: what i'm up to now"><p class="nw">what i'm up to now</p></div></article>
-    <article class="w" id="w08"><header><b>08</b><span>SPOTIFY</span><em id="t08">SAMPLE</em></header><div class="b"><div id="sp" class="sp"></div></div></article>
-    <article class="w" id="w09"><header><b>09</b><span>MEDIA LOG</span><em id="t09">—</em></header><div class="b" id="mlogbtn" role="button" tabindex="0" aria-label="open media log"><div class="term"><div id="mlog"></div></div></div></article>
-    <article class="w" id="w10"><header><b>10</b><span>CURRENT LOCATION</span><em>LIVE</em></header><div class="b" id="globebtn" role="button" tabindex="0" aria-label="open current location"><div class="loc"><span class="cv"><img src="assets/jay.webp" alt="jay" width="156" height="156" decoding="async" draggable="false"></span><div id="globe-box"><canvas id="globe" width="400" height="220" aria-hidden="true"></canvas></div></div></div></article>
-    <article class="w" id="w11"><header><b>11</b><span>DAILY QUOTE</span><em id="t11">TODAY</em></header><div class="b" id="qbtn" role="button" tabindex="0" aria-label="open all daily quotes"><div class="qn" id="qn"><p id="q-t">—</p><div id="q-a">—</div></div></div></article>
-    <article class="w" id="w12"><header><b>12</b><span>LIFE SCORE</span><em id="t12">INDEX</em></header><div class="b"><div class="big ls"><div class="ls-grid" id="ls-grid"><b id="ls-n" class="d ls-v">—</b><i class="ls-sep" aria-hidden="true">//</i><b id="ls-7" class="s7 ls-v">—</b><i class="ls-sep" aria-hidden="true">//</i><b id="ls-30" class="s30 ls-v">—</b><span id="ls-a" class="d ls-l">—</span><i class="ls-sep ls-lsep" aria-hidden="true">//</i><span class="s7 ls-l">7d</span><i class="ls-sep ls-lsep" aria-hidden="true">//</i><span class="s30 ls-l">30d</span></div><div class="ls-parts" id="ls-b">—</div></div></div></article>
-  </section>
-</main>
-<div id="stage-frame" aria-hidden="true"></div>
+<div class="stage">
+ <div class="grid"></div>
+ <div class="frame"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></div>
+ <div class="tag tl">codec // 140.85</div>
+ <div class="tag tr">signal hold</div>
+ <main class="core">
+  <h1 class="paused">paused</h1>
+  <div class="rule"><i></i><b></b><i></i></div>
+  <p class="status">offline</p>
+ </main>
+ <div class="site">jayroddi.dev</div>
+ <div class="scan"></div><div class="scan2"></div>
 </div>
-</div>
-<div id="sg" aria-hidden="true"><div class="lbh"><b>05</b><span>DAILY SNAP</span><em id="sg-n" class="n">—</em><button id="sg-x" type="button" aria-label="close">ESC / CLOSE</button></div><div class="sgb" id="sg-body"><div class="sg-gallery" id="sg-gallery"></div></div></div>
-<div id="mlb" aria-hidden="true"><div class="lbh"><b>09</b><span>MEDIA LOG</span><em id="mlb-n" class="n">—</em><button id="mlb-q" type="button" aria-label="search the log" aria-controls="ml-search" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.25" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.2 15.2 20.5 20.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="mlb-x" type="button" aria-label="close">ESC / CLOSE</button></div><form class="ml-search" id="ml-search" role="search"><label class="ml-search-label" for="ml-q">search the log</label><input id="ml-q" type="search" placeholder="search the log" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="search the log"><button type="button" class="ml-search-x" id="ml-qx" aria-label="clear search" hidden></button></form><div class="sgb" id="mlb-body"><div class="ml-chips" id="ml-chips" role="toolbar" aria-label="filter media log"></div><div class="sg-gallery" id="ml-gallery"></div></div></div>
-<div id="lb" aria-hidden="true"><div class="lbf" role="dialog" aria-label="daily snap"><div class="lbh"><b>05</b><span>DAILY SNAP</span><em id="lb-n" class="n">—</em><button id="lb-x" type="button" aria-label="close">ESC / CLOSE</button></div><div class="lbi" id="lb-box"><div class="lbp" id="lb-pic"><img id="lb-img" alt="snap"><button class="lba prev" id="lb-prev" type="button" aria-label="newer snap"><i></i></button><button class="lba next" id="lb-next" type="button" aria-label="older snap"><i></i></button></div><div class="lbc" id="lb-c"></div></div><div class="lbk">← NEWER  ·  OLDER →</div></div></div>
-<div id="qlb" aria-hidden="true"><div class="lbh"><b>11</b><span>DAILY QUOTE</span><em id="qlb-n" class="n">0 QUOTES</em><button id="qlb-x" type="button" aria-label="close">ESC / CLOSE</button></div><div id="qlb-body" role="region" aria-label="daily quotes, venice beach mural"></div></div>
-<div id="twlb" aria-hidden="true"><div class="lbf tf" role="dialog" aria-label="tweets"><div class="lbh"><b>04</b><span>TWEETS</span><em id="twlb-n" class="n">0 TWEETS</em><button id="twlb-x" type="button" aria-label="close">ESC / CLOSE</button></div><div class="tlist" id="twlist" tabindex="0"></div><div class="lbk">NEWEST AT THE BOTTOM - SCROLL UP / ↑ FOR OLDER TWEETS</div></div></div>
-<div id="hlb" aria-hidden="true"><div class="lbh"><b>06</b><span>HABIT MATRIX</span><em id="hlb-n" class="n">YEAR</em><button id="hlb-x" type="button" aria-label="close">ESC / CLOSE</button></div><div class="hgb" id="hgb"><ol class="hchain" aria-hidden="true"><li><span class="from thoughts">thoughts</span><span class="arrow"> → </span><span class="carry">words</span></li><li><span class="from">words</span><span class="arrow"> → </span><span class="carry">actions</span></li><li><span class="from">actions</span><span class="arrow"> → </span><span class="carry">behaviors</span></li><li><span class="from">behaviors</span><span class="arrow"> → </span><span class="carry">habits</span></li><li><span class="from">habits</span><span class="arrow"> → </span><span class="carry">character</span></li><li><span class="from">character</span><span class="arrow"> → </span><span class="carry destiny">destiny</span></li></ol><div class="trackers" id="hgrids"></div></div></div>
-<div id="nlb" aria-hidden="true"><div class="lbh"><b>07</b><span>NOW</span><button id="nlb-x" type="button" aria-label="close">ESC / CLOSE</button></div><div class="sgb" id="nlb-body" tabindex="0"><div id="nlb-c"></div></div></div>
-<div id="glb" aria-hidden="true"><div class="lbh"><b>10</b><span>CURRENT LOCATION</span><em class="n">LIVE</em><button id="glb-x" type="button" aria-label="close">ESC / CLOSE</button></div><div id="glb-body"><canvas id="globe-full" aria-hidden="true"></canvas></div></div>
-<script src="fui.js?v=7ee68df940"></script>
 </body>
 </html>
