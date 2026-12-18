@@ -1,55 +1,55 @@
 {
   "is_sample": false,
-  "status": "RECENT",
-  "track": "Make It",
-  "artist": "Dezzy Hollow, Keak Da Sneak",
-  "album": "O To The O",
+  "status": "PLAYING",
+  "track": "Castles In The Sky",
+  "artist": "Ian van Dahl, Marsha",
+  "album": "Vocal Trance Hits - The Anthems",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/2yb5VU931PilB1lcNXY3V3",
-  "progress_ms": null,
-  "duration_ms": 199982,
-  "played_at": "2026-12-17T10:46:32-06:00",
-  "updated_at": "2026-12-17T11:50:23-06:00",
+  "spotify_url": "https://open.spotify.com/track/3uMZMYC0GurzpeTf9QvPe0",
+  "progress_ms": 98589,
+  "duration_ms": 227133,
+  "played_at": null,
+  "updated_at": "2026-12-18T11:07:25-06:00",
   "recent": [
     {
-      "track": "Make It",
-      "artist": "Dezzy Hollow, Keak Da Sneak",
-      "album": "O To The O",
-      "spotify_url": "https://open.spotify.com/track/2yb5VU931PilB1lcNXY3V3",
-      "duration_ms": 199982,
-      "played_at": "2026-12-17T10:46:32-06:00"
+      "track": "Around the World",
+      "artist": "Daft Punk",
+      "album": "Homework",
+      "spotify_url": "https://open.spotify.com/track/1pKYYY0dkg23sQQXi0Q5zN",
+      "duration_ms": 429533,
+      "played_at": "2026-12-18T10:37:52-06:00"
     },
     {
-      "track": "T-Shirt, Blue Jeans n Nikes",
-      "artist": "Keak Da Sneak",
-      "album": "Oaklandary Volume 1",
-      "spotify_url": "https://open.spotify.com/track/1DalIepMVhrwSw8O4CK1Rd",
-      "duration_ms": 204565,
-      "played_at": "2026-12-17T10:13:59-06:00"
+      "track": "Say It Right",
+      "artist": "Nelly Furtado",
+      "album": "Loose",
+      "spotify_url": "https://open.spotify.com/track/2aI21FnmY7TJVKeMaoQZ0t",
+      "duration_ms": 223080,
+      "played_at": "2026-12-18T10:29:33-06:00"
     },
     {
-      "track": "Ima Keep It Goin' (feat. E-40)",
-      "artist": "Keak Da Sneak, E-40",
-      "album": "Withdrawl",
-      "spotify_url": "https://open.spotify.com/track/4AHzngHT4vaelHwurM5zQU",
-      "duration_ms": 237367,
-      "played_at": "2026-12-17T10:10:34-06:00"
+      "track": "Big Dawgs (feat. Kalmi)",
+      "artist": "Hanumankind, Kalmi",
+      "album": "Monsoon Season",
+      "spotify_url": "https://open.spotify.com/track/4nLZSSwHqgNFib0Ww91o1S",
+      "duration_ms": 190666,
+      "played_at": "2026-12-18T10:25:50-06:00"
     },
     {
-      "track": "41510",
-      "artist": "Black C, Keak Da Sneak",
-      "album": "3X Ruthless",
-      "spotify_url": "https://open.spotify.com/track/7MgLu280wy5W0CAh2r7jQN",
-      "duration_ms": 202221,
-      "played_at": "2026-12-17T10:06:36-06:00"
+      "track": "Astronaut In The Ocean",
+      "artist": "Masked Wolf",
+      "album": "Astronomical",
+      "spotify_url": "https://open.spotify.com/track/6E90gq0KO6FYZVOXx8kCcC",
+      "duration_ms": 132780,
+      "played_at": "2026-12-18T10:22:39-06:00"
     },
     {
-      "track": "Like That",
-      "artist": "Dezzy Hollow, Keak Da Sneak",
-      "album": "O To The O",
-      "spotify_url": "https://open.spotify.com/track/3UrfPkr4aKK7arjsCPlift",
-      "duration_ms": 235004,
-      "played_at": "2026-12-17T10:03:13-06:00"
+      "track": "Victory Lap",
+      "artist": "Fred again.., Skepta, PlaqueBoyMax",
+      "album": "Victory Lap",
+      "spotify_url": "https://open.spotify.com/track/1lbNgoJ5iMrMluCyhI4OQP",
+      "duration_ms": 165857,
+      "played_at": "2026-12-18T10:20:25-06:00"
     }
   ]
 }
