@@ -1,16 +1,40 @@
 {
   "is_sample": false,
-  "status": "PLAYING",
-  "track": "That's The Way Love Goes",
-  "artist": "Janet Jackson",
-  "album": "Janet",
+  "status": "RECENT",
+  "track": "Blowin' Me Up (With Her Love)",
+  "artist": "JC Chasez",
+  "album": "Schizophrenic",
   "cover": "assets/spotify-cover.jpg",
-  "spotify_url": "https://open.spotify.com/track/29rQJydAlO0uMyWvRIZxQg",
-  "progress_ms": 105699,
-  "duration_ms": 265106,
-  "played_at": null,
-  "updated_at": "2026-12-18T21:41:23-06:00",
+  "spotify_url": "https://open.spotify.com/track/5nOMJVZ4rsY5PpYiKD15BS",
+  "progress_ms": null,
+  "duration_ms": 290200,
+  "played_at": "2026-12-18T21:48:19-06:00",
+  "updated_at": "2026-12-19T07:32:15-06:00",
   "recent": [
+    {
+      "track": "Blowin' Me Up (With Her Love)",
+      "artist": "JC Chasez",
+      "album": "Schizophrenic",
+      "spotify_url": "https://open.spotify.com/track/5nOMJVZ4rsY5PpYiKD15BS",
+      "duration_ms": 290200,
+      "played_at": "2026-12-18T21:48:19-06:00"
+    },
+    {
+      "track": "I'm A Slave 4 U",
+      "artist": "Britney Spears",
+      "album": "Britney (Digital Deluxe Version)",
+      "spotify_url": "https://open.spotify.com/track/6ldwfK0yWgTAlmIfuQkTYN",
+      "duration_ms": 203600,
+      "played_at": "2026-12-18T21:47:26-06:00"
+    },
+    {
+      "track": "That's The Way Love Goes",
+      "artist": "Janet Jackson",
+      "album": "Janet",
+      "spotify_url": "https://open.spotify.com/track/29rQJydAlO0uMyWvRIZxQg",
+      "duration_ms": 265106,
+      "played_at": "2026-12-18T21:44:02-06:00"
+    },
     {
       "track": "Feel Good Drag",
       "artist": "Anberlin",
@@ -26,30 +50,6 @@
       "spotify_url": "https://open.spotify.com/track/0BzTjRJQjOxMZpCAGnPXhp",
       "duration_ms": 177512,
       "played_at": "2026-12-18T20:28:41-06:00"
-    },
-    {
-      "track": "Harder, Better, Faster, Stronger",
-      "artist": "Daft Punk",
-      "album": "Discovery",
-      "spotify_url": "https://open.spotify.com/track/5W3cjX2J3tjhG8zb6u0qHn",
-      "duration_ms": 226413,
-      "played_at": "2026-12-18T20:25:43-06:00"
-    },
-    {
-      "track": "The Haunting",
-      "artist": "Anberlin",
-      "album": "Lost Songs",
-      "spotify_url": "https://open.spotify.com/track/1UJNO7vtxxR14joJjsHAjX",
-      "duration_ms": 349066,
-      "played_at": "2026-12-18T20:21:56-06:00"
-    },
-    {
-      "track": "There for You",
-      "artist": "Martin Garrix, Troye Sivan",
-      "album": "There for You",
-      "spotify_url": "https://open.spotify.com/track/6jA8HL9i4QGzsj6fjoxp8Y",
-      "duration_ms": 221904,
-      "played_at": "2026-12-18T15:52:44-06:00"
     }
   ]
 }
