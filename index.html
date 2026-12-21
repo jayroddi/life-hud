@@ -47,24 +47,43 @@ body{background:#05080a;color:var(--ink);font-family:'JBM','JetBrains Mono',ui-m
 .tag.bl{bottom:44px;left:48px;color:rgba(207,230,230,.32)}
 .tag.br{bottom:44px;right:48px;color:rgba(207,230,230,.32)}
 .core{display:flex;flex-direction:column;align-items:center;text-align:center}
-.paused{font-weight:400;font-size:clamp(44px,6.2vw,88px);letter-spacing:.42em;margin-right:-.42em;line-height:1;color:#e6f4f4;
+.paused{font-weight:400;font-size:clamp(34px,4.4vw,60px);letter-spacing:.42em;margin-right:-.42em;line-height:1;color:#e6f4f4;
  text-shadow:0 0 18px rgba(26,173,179,.35),0 0 2px rgba(26,173,179,.25)}
-.rule{display:flex;align-items:center;gap:10px;margin:34px 0 22px;width:min(340px,62vw)}
+.note{max-width:min(620px,78vw);font-size:13.5px;line-height:1.85;letter-spacing:.03em;color:rgba(207,230,230,.82);text-wrap:balance}
+.cover{display:block;width:132px;height:132px;margin-top:26px;border-radius:8px;overflow:hidden;border:1px solid rgba(26,173,179,.28);box-shadow:0 0 28px rgba(26,173,179,.10)}
+.cover,.links{position:relative;z-index:6}
+.cover img{display:block;width:100%;height:100%}
+.links{display:flex;gap:14px;margin-top:14px}
+.links a{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:rgba(207,230,230,.72);transition:color .18s ease,transform .18s ease}
+.links a:hover,.links a:focus-visible{color:#e6f4f4;transform:translateY(-2px)}
+.links a:focus-visible{outline:1px solid rgba(26,173,179,.7);outline-offset:2px}
+.links svg{width:30px;height:30px;display:block}
+.rule{display:flex;align-items:center;gap:10px;margin:26px 0 24px;width:min(340px,62vw)}
 .rule i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(26,173,179,.55))}
 .rule i:last-child{background:linear-gradient(90deg,rgba(26,173,179,.55),transparent)}
 .rule b{width:5px;height:5px;background:var(--teal);transform:rotate(45deg);box-shadow:0 0 8px rgba(26,173,179,.8)}
-.status{font-size:12px;letter-spacing:.36em;margin-right:-.36em;color:rgba(26,173,179,.85);text-transform:uppercase}
-.site{position:absolute;bottom:calc(50% - min(30vh,250px));left:0;right:0;text-align:center;font-size:12px;letter-spacing:.3em;margin-right:-.3em;color:rgba(207,230,230,.38)}
+.site{position:absolute;bottom:calc(50% - min(38vh,320px));left:0;right:0;text-align:center;font-size:12px;letter-spacing:.3em;margin-right:-.3em;color:rgba(207,230,230,.38)}
 @media (max-width:600px){
  .frame{inset:16px}
  .c{width:16px;height:16px}
  .tag{font-size:9.5px;letter-spacing:.24em}
  .tag.tl{top:28px;left:28px}.tag.tr{top:28px;right:28px}.tag.bl{bottom:28px;left:28px}.tag.br{bottom:28px;right:28px}
  .grid{background-size:36px 36px}
- .paused{font-size:48px}
- .rule{margin:28px 0 18px}
- .status{font-size:10.5px}
- .site{bottom:72px;font-size:11px}
+ .paused{font-size:40px}
+ .rule{margin:24px 0 20px}
+ .note{font-size:12.5px;max-width:80vw}
+ .cover{width:120px;height:120px;margin-top:22px}
+ .site{bottom:40px;font-size:11px}
+}
+/* short screens (e.g. phones in landscape): tighten so nothing clips */
+@media (max-height:600px){
+ .stage{overflow-y:auto}
+ .paused{font-size:32px}
+ .rule{margin:14px 0 12px}
+ .note{font-size:12px;line-height:1.7}
+ .cover{width:96px;height:96px;margin-top:12px}
+ .links{margin-top:6px}
+ .site{display:none}
 }
 </style>
 </head>
@@ -77,7 +96,15 @@ body{background:#05080a;color:var(--ink);font-family:'JBM','JetBrains Mono',ui-m
  <main class="core">
   <h1 class="paused">paused</h1>
   <div class="rule"><i></i><b></b><i></i></div>
-  <p class="status">offline</p>
+  <p class="note">jayroddi.dev V3 coming soon, but until then - please check out this podcast from the strongest, most impressive human I met in 2026:</p>
+  <picture class="cover">
+   <source srcset="assets/spend-some-time-cover.webp" type="image/webp">
+   <img src="assets/spend-some-time-cover.jpg" width="132" height="132" alt="Spend Some Time: The Podcast cover art">
+  </picture>
+  <nav class="links" aria-label="Listen to Spend Some Time: The Podcast">
+   <a href="https://open.spotify.com/show/023VEbjst4kA8YgWvANQxh" target="_blank" rel="noopener noreferrer" aria-label="Listen on Spotify"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.62-1.02 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-2.001-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.02.6-1.14 4.439-1.38 9.96-.72 13.74 1.56.42.18.479.659.301 1.02zm.12-3.36C15.24 8.4 8.82 8.82 5.16 9.96c-.6.18-1.2-.18-1.38-.72-.18-.6.18-1.2.72-1.38 4.26-1.32 11.28-.84 15.18 1.44.6.3.78 1.02.42 1.62z"/></svg></a>
+   <a href="https://podcasts.apple.com/us/podcast/spend-some-time-the-podcast/id1796079235" target="_blank" rel="noopener noreferrer" aria-label="Listen on Apple Podcasts"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.34 0A5.328 5.328 0 0 0 0 5.34v13.32A5.328 5.328 0 0 0 5.34 24h13.32A5.328 5.328 0 0 0 24 18.66V5.34A5.328 5.328 0 0 0 18.66 0Zm6.525 2.568c2.336 0 4.448.902 6.056 2.587a8.745 8.745 0 0 1 2.542 6.134 8.71 8.71 0 0 1-2.159 5.763c-.239.272-.626.297-.882.048-.255-.25-.271-.628-.033-.9a7.498 7.498 0 0 0 1.876-4.955 7.522 7.522 0 0 0-2.19-5.27 7.429 7.429 0 0 0-5.21-2.223 7.43 7.43 0 0 0-5.21 2.223 7.522 7.522 0 0 0-2.19 5.27c0 1.81.65 3.53 1.877 4.955.238.272.222.65-.033.9-.256.25-.643.224-.882-.048a8.71 8.71 0 0 1-2.16-5.763 8.745 8.745 0 0 1 2.543-6.134c1.608-1.685 3.72-2.587 6.055-2.587zM12 6.99c1.454 0 2.786.623 3.723 1.71a5.546 5.546 0 0 1 1.542 3.784 5.41 5.41 0 0 1-1.376 3.647c-.23.28-.618.327-.888.104-.27-.224-.31-.61-.088-.89a4.2 4.2 0 0 0 1.07-2.828 4.326 4.326 0 0 0-1.205-2.954A4.14 4.14 0 0 0 12 8.274a4.14 4.14 0 0 0-2.778 1.29 4.326 4.326 0 0 0-1.205 2.953c0 1.036.36 2.028 1.07 2.83.222.278.182.665-.088.889-.27.223-.658.176-.888-.104a5.41 5.41 0 0 1-1.376-3.648A5.546 5.546 0 0 1 8.277 8.7 5.07 5.07 0 0 1 12 6.99zm.072 3.108c.874 0 1.584.708 1.584 1.582 0 .648-.396 1.235-.996 1.482l.792 5.76a1.388 1.388 0 0 1-1.38 1.578 1.388 1.388 0 0 1-1.38-1.578l.792-5.76a1.58 1.58 0 0 1-.996-1.482c0-.874.71-1.582 1.584-1.582z"/></svg></a>
+  </nav>
  </main>
  <div class="site">jayroddi.dev</div>
  <div class="scan"></div><div class="scan2"></div>
