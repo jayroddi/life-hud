@@ -76,15 +76,34 @@ body{background:#05080a;color:var(--ink);font-family:'JBM','JetBrains Mono',ui-m
  .cover{width:184px;height:184px;margin-top:22px}
  .site{bottom:40px;font-size:11px}
 }
-/* short screens (e.g. phones in landscape): tighten so nothing clips */
+/* short screens: tighten vertical spacing so nothing clips */
 @media (max-height:600px){
  .stage{overflow-y:auto}
  .paused{font-size:32px}
  .rule{margin:14px 0 12px}
  .note{font-size:12px;line-height:1.7}
+ .site{display:none}
+}
+/* short portrait (e.g. Duo front screen): keep the cover big */
+@media (max-height:600px) and (orientation:portrait){
+ .cover{width:184px;height:184px;margin-top:16px}
+ .links{margin-top:12px}
+}
+/* very short portrait: tighten further so the big cover still fits */
+@media (max-height:500px) and (orientation:portrait){
+ .paused{font-size:28px}
+ .rule{margin:8px 0 6px}
+ .note{line-height:1.55}
+ .note+.note{margin-top:1.1em}
+ .cover{margin-top:10px}
+ .links{margin-top:8px}
+ .links a{width:42px;height:42px}
+ .links svg{width:27px;height:27px}
+}
+/* very short landscape: shrink the cover so everything fits */
+@media (max-height:600px) and (orientation:landscape){
  .cover{width:96px;height:96px;margin-top:12px}
  .links{margin-top:6px}
- .site{display:none}
 }
 </style>
 </head>
