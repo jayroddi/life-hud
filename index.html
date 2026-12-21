@@ -50,6 +50,7 @@ body{background:#05080a;color:var(--ink);font-family:'JBM','JetBrains Mono',ui-m
 .paused{font-weight:400;font-size:clamp(34px,4.4vw,60px);letter-spacing:.42em;margin-right:-.42em;line-height:1;color:#e6f4f4;
  text-shadow:0 0 18px rgba(26,173,179,.35),0 0 2px rgba(26,173,179,.25)}
 .note{max-width:min(620px,78vw);font-size:13.5px;line-height:1.85;letter-spacing:.03em;color:rgba(207,230,230,.82);text-wrap:balance}
+.note+.note{margin-top:1.85em}
 .cover{display:block;width:132px;height:132px;margin-top:26px;border-radius:8px;overflow:hidden;border:1px solid rgba(26,173,179,.28);box-shadow:0 0 28px rgba(26,173,179,.10)}
 .cover,.links{position:relative;z-index:6}
 .cover img{display:block;width:100%;height:100%}
@@ -96,7 +97,8 @@ body{background:#05080a;color:var(--ink);font-family:'JBM','JetBrains Mono',ui-m
  <main class="core">
   <h1 class="paused">paused</h1>
   <div class="rule"><i></i><b></b><i></i></div>
-  <p class="note">jayroddi.dev V3 coming in 2027, but until then - feel free to check out the podcast that helped me reach jayOS 4.0 Lion a year earlier than planned:</p>
+  <p class="note">jayroddi.dev V3 coming in 2027</p>
+  <p class="note">until then - feel free to check out the podcast that helped us develop &amp; launch jayOS 4.0 Lion 15 months early:</p>
   <picture class="cover">
    <source srcset="assets/spend-some-time-cover.webp" type="image/webp">
    <img src="assets/spend-some-time-cover.jpg" width="132" height="132" alt="Spend Some Time: The Podcast cover art">
